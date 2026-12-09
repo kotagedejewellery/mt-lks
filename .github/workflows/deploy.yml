@@ -20,6 +20,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 30m
           script: |
             set -eu
 
@@ -41,6 +42,17 @@ jobs:
 
             $COMPOSE build
             $COMPOSE up -d --remove-orphans
+
+            # Container app menjalankan composer install sebelum php-fpm; tunggu sampai php-fpm siap.
+            ready=0
+            for attempt in $(seq 1 120); do
+              if $COMPOSE logs app 2>/dev/null | grep -q "ready to handle connections"; then ready=1; break; fi
+              sleep 5
+            done
+            [ "$ready" = 1 ] || { echo "Container app belum siap setelah 10 menit." >&2; $COMPOSE logs --tail 50 app >&2; exit 1; }
+
+            # Pasang dependency yang berubah sejak deploy sebelumnya.
+            $COMPOSE exec -T app composer install --no-interaction --no-progress
 
             # Backup sebelum migrasi.
             mkdir -p "$BACKUP_DIR"
