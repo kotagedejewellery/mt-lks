@@ -23,7 +23,7 @@ jobs:
           script: |
             set -eu
 
-            APP_DIR=/opt/apps/sistem-mt-lks/mt-lks
+            APP_DIR=/opt/apps/sistem-mt-lks
             BACKUP_DIR=/opt/apps/sistem-mt-lks/backups
             COMPOSE="docker compose -p mt-lks"
 

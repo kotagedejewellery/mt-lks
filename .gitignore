@@ -6,6 +6,9 @@
 /backend/.env.*
 !/backend/.env.example
 
+# Database backups created by the deploy workflow
+/backups/
+
 # Dependencies
 /node_modules/
 /frontend/node_modules/
