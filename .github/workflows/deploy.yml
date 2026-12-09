@@ -1,9 +1,13 @@
-name: Deploy Production
+name: Deploy Production MT LKS
 
 on:
   push:
     branches:
       - main
+
+concurrency:
+  group: deploy-mt-lks
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -17,14 +21,31 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            set -e
+            set -eu
 
-            cd /opt/apps/sistem-lks-sk/management-lks-sk
+            APP_DIR=/opt/apps/sistem-mt-lks/mt-lks
+            BACKUP_DIR=/opt/apps/sistem-mt-lks/backups
+            COMPOSE="docker compose -p mt-lks"
+
+            cd "$APP_DIR"
+
+            # Pengaman: berhenti bila folder ini bukan MT LKS.
+            case "$(git remote get-url origin)" in
+              *kotagedejewellery/mt-lks*) ;;
+              *) echo "Remote git bukan mt-lks, deploy dibatalkan." >&2; exit 1 ;;
+            esac
+            grep -qx 'name: mt-lks' compose.yml || { echo "compose.yml bukan project mt-lks." >&2; exit 1; }
+            test -f .env || { echo ".env root belum ada." >&2; exit 1; }
 
             git pull --ff-only origin main
 
-            docker compose build
-            docker compose up -d --remove-orphans
+            $COMPOSE build
+            $COMPOSE up -d --remove-orphans
 
-            docker compose exec -T app php artisan migrate --force
-            docker compose exec -T app php artisan optimize:clear
+            # Backup sebelum migrasi.
+            mkdir -p "$BACKUP_DIR"
+            $COMPOSE exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+              > "$BACKUP_DIR/mt_lks_$(date +%Y%m%d_%H%M%S).dump"
+
+            $COMPOSE exec -T app php artisan migrate --force
+            $COMPOSE exec -T app php artisan optimize:clear

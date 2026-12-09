@@ -1,8 +1,8 @@
 {
   "AGENTS.md": {
-    "mtime": 1795157175.0868917,
-    "seen": 1795157188.5153034,
-    "ast_hash": "6b414949c3dfd7915e41aae1271a983f",
+    "mtime": 1796783416.94744,
+    "seen": 1796783474.0296092,
+    "ast_hash": "f43ef08f880d9676b63ab5bd8a5dbfa2",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
-    "mtime": 1796279009.0730011,
-    "seen": 1796279478.806221,
-    "ast_hash": "09eea529543327a9fbcd7756dc2f1c54",
+    "mtime": 1796783417.2214305,
+    "seen": 1796783474.029667,
+    "ast_hash": "ecfc38290afd82dbd8f05e082b933a5b",
     "semantic_hash": ""
   },
   "backend/app/Actions/Fortify/CreateNewUser.php": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   "compose.yml": {
-    "mtime": 1790732813.1658108,
-    "seen": 1790732861.630378,
-    "ast_hash": "0d5b2c1ab63ba933b81f8d02e9918c24",
+    "mtime": 1796783410.6195352,
+    "seen": 1796783474.029633,
+    "ast_hash": "027875cefd22b8185fd293520bada54b",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_09_29_000000_create_lks_identity_and_organization_tables.php": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1790910897.173231,
-    "seen": 1790910917.9972768,
-    "ast_hash": "b565912d75d09522d81fc7fa8a12195f",
+    "mtime": 1796783410.855678,
+    "seen": 1796783474.0295973,
+    "ast_hash": "c90fba8708c3783f152131a10b86523c",
     "semantic_hash": ""
   },
   "backend/app/Http/Middleware/EnsureUserIsActive.php": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "scripts/test-personal-history.sh": {
-    "mtime": 1796279330.36815,
-    "seen": 1796279478.8061464,
-    "ast_hash": "2c63b413fcd1d21541c891ae997dd77f",
+    "mtime": 1796783417.0340762,
+    "seen": 1796783474.0295916,
+    "ast_hash": "98970c86600795c2b6453eb4dbb38847",
     "semantic_hash": ""
   },
   "backend/resources/views/pdf/lks-scoped-summary.blade.php": {

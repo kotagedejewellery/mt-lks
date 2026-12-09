@@ -65,6 +65,28 @@ Gunakan migration forward-only dan non-destruktif secara default. Sebelum migrat
 
 Deploy, build, startup, CI/CD, Dockerfile, entrypoint, dan post-deploy tidak boleh berisi reset database.
 
+## Aturan Docker
+
+Service project di `compose.yml`: `app` (PHP-FPM/Laravel), `nginx`, `postgres`, dan `node` (Vite). Volume persisten: `postgres_data` (database development `mt_lks`) dan `node_modules`.
+
+1. **Gunakan container existing bila cukup.** Untuk command aplikasi, formatter, lint, unit test, atau validasi sederhana, gunakan service yang sudah berjalan melalui `docker compose exec`, misalnya `app` untuk `php artisan`, Pint, dan PHPStan, serta `node` untuk npm/Vite. Jangan membuat container atau image temporary tanpa kebutuhan isolasi yang jelas.
+2. **Gunakan environment test terisolasi bila diperlukan.** Integration test, migration test, atau operasi database yang disposable wajib memakai container atau database test terpisah. Jangan gunakan database development, staging, atau production untuk test destruktif.
+   - Suite Pest memakai `RefreshDatabase`, dan service `app` membawa env `DB_CONNECTION=pgsql` serta `DB_DATABASE=mt_lks`. Nilai `<env>` di `phpunit.xml` tidak memaksa override, sehingga test di container `app` dapat me-reset database development. Jalankan test dengan override eksplisit, misalnya `docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: app php artisan test`, atau gunakan database test terpisah.
+   - Sebelum test atau migration, verifikasi koneksi dan database target yang benar-benar dipakai.
+3. **Temporary resource wajib dibersihkan.** Container, network, image, atau volume temporary untuk testing atau validasi harus memakai `--rm` bila memungkinkan, atau dibersihkan setelah task selesai. Beri nama yang mudah dikenali agar pembersihan tidak menyentuh resource project.
+4. **Lindungi persistent data.** Tanpa persetujuan eksplisit pengguna, jangan menjalankan `docker compose down -v`, `docker system prune --volumes`, `docker volume rm`, atau menghapus volume `postgres_data`, maupun tindakan lain yang dapat menghapus data project.
+5. **Jangan mengganggu service existing.** Jangan stop, recreate, remove, rebuild, atau mengubah container/service project yang tidak terkait langsung dengan task. Hindari `docker compose up --force-recreate`, `down`, atau `restart` pada service di luar scope.
+
+Prinsip:
+
+```text
+Existing command → existing container
+Isolated test → disposable test container
+Destructive DB test → isolated test database
+Task selesai → cleanup temporary resources
+Persistent project data → never delete without approval
+```
+
 ## Validasi dan dokumentasi
 
 1. Uji secara proporsional terhadap risiko. Prioritaskan aturan bisnis, permission, perhitungan, mutasi data, migration, perilaku bersama, dan regresi bug.
