@@ -110,10 +110,13 @@ Konfigurasi sensitif berada pada `.env`, tidak dikomit. Contoh environment yang 
 
 ```text
 Internet
-  → HTTPS / Nginx
+  → HTTPS / Traefik (network Docker `proxy`, sertifikat Let's Encrypt)
+  → Nginx (container `mt-lks-nginx-1`)
   → PHP-FPM / Laravel application
   → PostgreSQL
 ```
+
+Produksi MT LKS berjalan di `/opt/apps/sistem-mt-lks` dengan project Compose `mt-lks` dan domain `mt-lks.kotagedejewellery.tech`. `.env` root di VPS memuat `COMPOSE_FILE=compose.yml:compose.production.yml`; `compose.production.yml` menambahkan label router Traefik `mt-lks` pada service `nginx`. Lingkungan lokal hanya memakai `compose.yml`.
 
 Kebutuhan produksi minimum:
 

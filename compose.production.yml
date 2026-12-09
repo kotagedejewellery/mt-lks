@@ -1,0 +1,23 @@
+# Override khusus VPS: menghubungkan nginx MT LKS ke Traefik (network "proxy").
+# Aktifkan di VPS lewat .env root: COMPOSE_FILE=compose.yml:compose.production.yml
+services:
+  nginx:
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.mt-lks.rule=Host(`mt-lks.kotagedejewellery.tech`)"
+      - "traefik.http.routers.mt-lks.entrypoints=websecure"
+      - "traefik.http.routers.mt-lks.tls=true"
+      - "traefik.http.routers.mt-lks.tls.certresolver=letsencrypt"
+      - "traefik.http.services.mt-lks.loadbalancer.server.port=80"
+      - "traefik.http.middlewares.mt-lks-https.redirectscheme.scheme=https"
+      - "traefik.http.routers.mt-lks-http.entrypoints=web"
+      - "traefik.http.routers.mt-lks-http.rule=Host(`mt-lks.kotagedejewellery.tech`)"
+      - "traefik.http.routers.mt-lks-http.middlewares=mt-lks-https"
+
+networks:
+  proxy:
+    external: true

@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
-    "mtime": 1796783417.2214305,
-    "seen": 1796783474.029667,
-    "ast_hash": "ecfc38290afd82dbd8f05e082b933a5b",
+    "mtime": 1796791082.493065,
+    "seen": 1796791111.3964882,
+    "ast_hash": "bae889c2f9c5d7d9e21bdf527c54ff0e",
     "semantic_hash": ""
   },
   "backend/app/Actions/Fortify/CreateNewUser.php": {
@@ -1299,6 +1299,12 @@
     "mtime": 1796279152.4267652,
     "seen": 1796279478.806143,
     "ast_hash": "c44f09d71d7c1af7f5165bc408903563",
+    "semantic_hash": ""
+  },
+  "compose.production.yml": {
+    "mtime": 1796791081.6855288,
+    "seen": 1796791111.3964436,
+    "ast_hash": "4d2aca8066f689b3384e02ebb6c54a43",
     "semantic_hash": ""
   }
 }

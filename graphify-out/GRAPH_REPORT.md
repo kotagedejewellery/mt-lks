@@ -1,9 +1,9 @@
-# Graph Report - lks-santri-karya  (2026-12-04)
+# Graph Report - lks-mantee  (2026-12-09)
 
 ## Corpus Check
-- 203 files · ~121,513 words
+- 203 files · ~121,784 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 28 file(s) not represented in the graph (top: (none) 18, .css 5, .example 1)
+- Unclassified: 29 file(s) not represented in the graph (top: (none) 18, .css 5, .example 2)
 
 ## Summary
 - 1803 nodes · 3948 edges · 155 communities (83 shown, 72 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `05fb9c5a`
+- Built from commit: `a4c2a925`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

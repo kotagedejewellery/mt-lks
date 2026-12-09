@@ -17146,7 +17146,7 @@
       "node_kind": "heading",
       "norm_label": "7. batas evolusi",
       "source_file": "docs/Tech Stack.md",
-      "source_location": "L130"
+      "source_location": "L133"
     },
     {
       "id": "docs_tech_stack_backend",
@@ -57341,7 +57341,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/Tech Stack.md",
-      "source_location": "L130",
+      "source_location": "L133",
       "weight": 1.0
     },
     {
@@ -67071,5 +67071,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "05fb9c5ab2cc2aa28b84940c9e63ac66e9f9e635"
+  "built_at_commit": "a4c2a9257a828d6be053a0e45c3e02ad042eac76"
 }
