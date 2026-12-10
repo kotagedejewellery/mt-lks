@@ -11,7 +11,7 @@ class LksParticipantRankingTest extends TestCase
     public function test_it_ranks_only_staff_by_gender_without_repeating_top_participants(): void
     {
         $scores = new Collection([
-            ['name' => 'Leader Ikhwan', 'level' => 'leader', 'gender' => 'ikhwan', 'final_percentage' => 100],
+            ['name' => 'Mentor Ikhwan', 'level' => 'leader', 'gender' => 'ikhwan', 'final_percentage' => 100],
             ['name' => 'Ahmad', 'level' => 'staff', 'gender' => 'ikhwan', 'final_percentage' => 100],
             ['name' => 'Budi', 'level' => 'staff', 'gender' => 'ikhwan', 'final_percentage' => 90],
             ['name' => 'Candra', 'level' => 'staff', 'gender' => 'ikhwan', 'final_percentage' => 90],

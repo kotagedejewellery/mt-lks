@@ -253,8 +253,8 @@ class RecapController extends Controller
             $name = match ($dimension) {
                 'leader' => $first['leader'] ?? 'Belum ditetapkan',
                 'gender' => ['ikhwan' => 'Ikhwan', 'akhwat' => 'Akhwat'][$id] ?? 'Tidak dicatat',
-                'category' => $id === 'magang' ? 'Magang' : 'Reguler',
-                default => $first['department'] ?? 'Tanpa departemen',
+                'category' => $id === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan',
+                default => $first['department'] ?? 'Tanpa brand',
             };
 
             return [

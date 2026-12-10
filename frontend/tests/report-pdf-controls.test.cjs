@@ -5,7 +5,7 @@ const source = fs.readFileSync(require('node:path').join(__dirname, '../app.js')
 const context = { apiBase: '/api/lks', URL, URLSearchParams, leaderReportSort: 'team', reportPdfState: { periodId: 'period-1', type: 'department', department: 'a' }, escapeHtml: (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') };
 vm.runInNewContext(source.slice(source.indexOf('function renderReportPdfControls('), source.indexOf("\ndocument.addEventListener('change', (event) => {\n  if (event.target.matches('[data-report-pdf-type]")), context);
 const html = context.renderReportPdfControls({ id: 'period-1' }, [{ department_id: 'a', department: '<Selling>' }, { department_id: 'a', department: '<Selling>' }, { department_id: null, department: null }]);
-assert.ok(html.includes('&lt;Selling>') && html.includes('Tanpa departemen'));
+assert.ok(html.includes('&lt;Selling>') && html.includes('Tanpa brand'));
 assert.equal((html.match(/value="a"/g) ?? []).length, 1);
 assert.ok(html.includes('value="department" selected') && html.includes('value="a" selected'));
 assert.ok(html.includes('Preview Excel Rekap') && html.includes('/spreadsheet'));

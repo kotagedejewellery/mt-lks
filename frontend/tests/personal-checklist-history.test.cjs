@@ -31,11 +31,11 @@ assert.ok(context.renderPersonalChecklistResult({ date: '2026-11-30', before_par
 Object.assign(context, { historyScope: 'personal', viewer: { id: 'owner' }, historyParticipantId: '', renderHistoryParticipantDetail: () => 'DETAIL', percentage: () => '0%' });
 vm.runInNewContext(source.slice(source.indexOf('function renderHistoryDetail('), source.indexOf('\nasync function loadHistory(')), context);
 const history = context.renderHistoryDetail({ period: { ...period, name: 'Test' }, participants: [{ user_id: 'owner' }], summary: {} });
-assert.ok(!history.includes('Tidak ada anggota dalam cakupan tim'));
+assert.ok(!history.includes('Tidak ada anggota dalam cakupan kelompok'));
 assert.ok(history.includes('Lihat checklist per tanggal'));
 context.historyScope = 'team';
 const teamHistory = context.renderHistoryDetail({ period: { ...period, name: 'Test' }, participants: [], summary: { participant_count: 0, tuntas_count: 0, belum_tuntas_count: 0, average_percentage: 0 } });
-assert.ok(teamHistory.includes('Tidak ada anggota dalam cakupan tim'));
+assert.ok(teamHistory.includes('Tidak ada anggota dalam cakupan kelompok'));
 assert.ok(!teamHistory.includes('Lihat checklist per tanggal'));
 const listeners = {};
 const resultNode = { textContent: '', innerHTML: '', setAttribute() {}, removeAttribute() {} };

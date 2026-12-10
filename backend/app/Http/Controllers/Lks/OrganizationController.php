@@ -168,7 +168,7 @@ class OrganizationController extends Controller
         ]);
 
         if (($data['is_active'] ?? true) === false && $department->teams()->where('is_active', true)->exists()) {
-            throw ValidationException::withMessages(['is_active' => 'Arsipkan atau nonaktifkan seluruh tim aktif di departemen ini terlebih dahulu.']);
+            throw ValidationException::withMessages(['is_active' => 'Arsipkan atau nonaktifkan seluruh kelompok aktif di brand ini terlebih dahulu.']);
         }
 
         $department->update($data);
@@ -191,7 +191,7 @@ class OrganizationController extends Controller
         ]);
 
         if (($data['is_active'] ?? true) === false && $team->santriProfiles()->where('status', 'active')->exists()) {
-            throw ValidationException::withMessages(['is_active' => 'Pindahkan atau nonaktifkan seluruh Santri Karya aktif di tim ini terlebih dahulu.']);
+            throw ValidationException::withMessages(['is_active' => 'Pindahkan atau nonaktifkan seluruh Peserta aktif di kelompok ini terlebih dahulu.']);
         }
 
         $previousLeader = $team->leader_user_id;
@@ -220,7 +220,7 @@ class OrganizationController extends Controller
         $this->ensureAdmin($request);
         if ($department->teams()->exists() || $department->santriProfiles()->exists()
             || PeriodParticipantSnapshot::query()->where('department_id_snapshot', $department->getKey())->exists()) {
-            throw ValidationException::withMessages(['department' => 'Departemen yang sudah memiliki tim, Santri Karya, atau riwayat periode tidak dapat dihapus. Arsipkan departemen ini sebagai gantinya.']);
+            throw ValidationException::withMessages(['department' => 'Brand yang sudah memiliki kelompok, Peserta, atau riwayat periode tidak dapat dihapus. Arsipkan brand ini sebagai gantinya.']);
         }
 
         $before = $department->only(['id', 'code', 'name']);
@@ -237,7 +237,7 @@ class OrganizationController extends Controller
         $this->ensureAdmin($request);
         if ($team->santriProfiles()->exists()
             || PeriodParticipantSnapshot::query()->where('team_id_snapshot', $team->getKey())->exists()) {
-            throw ValidationException::withMessages(['team' => 'Tim yang sudah memiliki Santri Karya atau riwayat periode tidak dapat dihapus. Arsipkan tim ini sebagai gantinya.']);
+            throw ValidationException::withMessages(['team' => 'Kelompok yang sudah memiliki Peserta atau riwayat periode tidak dapat dihapus. Arsipkan kelompok ini sebagai gantinya.']);
         }
 
         $before = $team->only(['id', 'code', 'name', 'department_id']);
@@ -319,19 +319,19 @@ class OrganizationController extends Controller
 
         $team = Team::query()->where('is_active', true)->find($data['team_id']);
         if ($team === null) {
-            throw ValidationException::withMessages(['team_id' => 'Pilih tim yang masih aktif untuk penempatan Santri Karya.']);
+            throw ValidationException::withMessages(['team_id' => 'Pilih kelompok yang masih aktif untuk penempatan Peserta.']);
         }
 
         if ($data['level'] === 'staff' && Team::query()->where('leader_user_id', $profile->getKey())->exists()) {
-            throw ValidationException::withMessages(['level' => 'Pilih Leader Tim pengganti sebelum mengubah level jabatan menjadi Staff.']);
+            throw ValidationException::withMessages(['level' => 'Pilih Mentor Kelompok pengganti sebelum mengubah peran menjadi Mentee.']);
         }
 
         if ($data['status'] === 'inactive' && Team::query()->where('leader_user_id', $profile->getKey())->exists()) {
-            throw ValidationException::withMessages(['status' => 'Pilih Leader Tim pengganti sebelum menonaktifkan akun ini.']);
+            throw ValidationException::withMessages(['status' => 'Pilih Mentor Kelompok pengganti sebelum menonaktifkan akun ini.']);
         }
 
         if (Team::query()->where('leader_user_id', $profile->getKey())->where('id', '!=', $team->getKey())->exists()) {
-            throw ValidationException::withMessages(['team_id' => 'Pilih Leader Tim pengganti sebelum memindahkan akun ini ke tim lain.']);
+            throw ValidationException::withMessages(['team_id' => 'Pilih Mentor Kelompok pengganti sebelum memindahkan akun ini ke kelompok lain.']);
         }
 
         $roleIds = $this->requiredRoleIds(['santri', 'leader']);
@@ -381,7 +381,7 @@ class OrganizationController extends Controller
         $profile->loadMissing('user');
         $user = $profile->user;
         if ($profile->status !== 'active' || $user === null || ! $user->is_active) {
-            throw ValidationException::withMessages(['santri' => 'Aktifkan akun Santri Karya sebelum mengatur ulang password.']);
+            throw ValidationException::withMessages(['santri' => 'Aktifkan akun Peserta sebelum mengatur ulang password.']);
         }
 
         $previousMustChangePassword = $user->must_change_password;
@@ -430,10 +430,10 @@ class OrganizationController extends Controller
         $this->ensureAdmin($request);
         $profile = SantriProfile::query()->where('user_id', $user->getKey())->first();
         if ($profile === null) {
-            throw ValidationException::withMessages(['santri' => 'Profil Santri Karya untuk akun ini sudah tidak tersedia. Muat ulang data dan coba kembali.']);
+            throw ValidationException::withMessages(['santri' => 'Profil Peserta untuk akun ini sudah tidak tersedia. Muat ulang data dan coba kembali.']);
         }
         if ($user->getKey() === $request->user()->getKey() || $user->isAdmin()) {
-            throw ValidationException::withMessages(['santri' => 'Akun Admin tidak dapat dihapus dari Pengaturan Santri Karya.']);
+            throw ValidationException::withMessages(['santri' => 'Akun Admin tidak dapat dihapus dari Pengaturan Peserta.']);
         }
         $data = $request->validate(['confirmation' => ['required', 'string'], 'reason' => ['required', Rule::in(['Keluar perusahaan', 'Kesalahan data', 'Lainnya'])]]);
         if ($data['confirmation'] !== $user->email) {
@@ -445,7 +445,7 @@ class OrganizationController extends Controller
             $participantIds = PeriodParticipantSnapshot::query()->where('user_id', $user->getKey())->orderBy('id')->lockForUpdate()->pluck('id');
             $user = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             if (Team::query()->where('leader_user_id', $user->getKey())->exists()) {
-                throw ValidationException::withMessages(['santri' => 'Pilih Leader Tim pengganti sebelum menghapus akun ini.']);
+                throw ValidationException::withMessages(['santri' => 'Pilih Mentor Kelompok pengganti sebelum menghapus akun ini.']);
             }
             $checklistIds = DB::table('lks_checklists')->whereIn('period_participant_id', $participantIds)->pluck('id');
             $dispensationIds = DB::table('period_menstruation_dispensations')->whereIn('period_participant_id', $participantIds)->pluck('id');
@@ -501,7 +501,7 @@ class OrganizationController extends Controller
      */
     private function requiredRoleIds(array $roleCodes): array
     {
-        $roleNames = ['admin' => 'Admin', 'leader' => 'Leader', 'santri' => 'Santri Karya'];
+        $roleNames = ['admin' => 'Admin', 'leader' => 'Mentor', 'santri' => 'Peserta'];
         $roleIds = [];
 
         foreach ($roleCodes as $code) {
@@ -535,7 +535,7 @@ class OrganizationController extends Controller
             ->exists();
 
         if (! $isEligible) {
-            throw ValidationException::withMessages(['leader_user_id' => 'Pilih Santri Karya Reguler aktif dengan level jabatan Leader dari tim ini.']);
+            throw ValidationException::withMessages(['leader_user_id' => 'Pilih Peserta Tahap Lanjutan aktif dengan peran Mentor dari kelompok ini.']);
         }
     }
 
@@ -543,7 +543,7 @@ class OrganizationController extends Controller
     {
         if ($category === 'magang' && $level === 'leader') {
             throw ValidationException::withMessages([
-                'category' => 'Santri Karya Magang tidak dapat menjadi Leader. Pilih Staff atau ubah jenis LKS menjadi Reguler.',
+                'category' => 'Peserta Tahap Awal tidak dapat menjadi Mentor. Pilih Mentee atau ubah tahap mentoring menjadi Tahap Lanjutan.',
             ]);
         }
     }

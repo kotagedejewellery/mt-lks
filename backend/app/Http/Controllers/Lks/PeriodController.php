@@ -267,7 +267,7 @@ class PeriodController extends Controller
 
             foreach ($scoredPeriod['scores'] as $score) {
                 $value = (float) $score['final_percentage'];
-                $department = $score['department'] ?: 'Tanpa departemen';
+                $department = $score['department'] ?: 'Tanpa brand';
                 if (! isset($departments[$department])) {
                     $departments[$department] = ['name' => $department, 'cells' => []];
                 }

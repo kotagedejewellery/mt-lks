@@ -27,10 +27,10 @@ class PeriodSpreadsheetController extends Controller
         $report = $filters['report'] ?? 'all';
         $scores = $calculator->calculatePeriod($period);
         $title = match ($report) {
-            'all' => 'Seluruh organisasi - Staff',
-            'department' => 'Rekap departemen',
-            'leaders' => 'Rekap Leader',
-            'staff' => 'Peringkat Staff Ikhwan dan Akhwat',
+            'all' => 'Seluruh organisasi - Mentee',
+            'department' => 'Rekap brand',
+            'leaders' => 'Rekap Mentor',
+            'staff' => 'Peringkat Mentee Ikhwan dan Akhwat',
         };
         $rows = [
             [$title],
@@ -46,24 +46,24 @@ class PeriodSpreadsheetController extends Controller
             )->values();
             if ($report === 'department' && $selected->isEmpty()) abort(404);
             if ($report === 'department') {
-                $title = 'Rekap departemen - '.($selected->first()['department'] ?? 'Tanpa departemen');
+                $title = 'Rekap brand - '.($selected->first()['department'] ?? 'Tanpa brand');
                 $rows[0] = [$title];
             }
             $columns = $period->periodActivities->filter(fn ($activity): bool => $activity->is_active || $activity->magang_is_active)->values();
             if ($report === 'all') {
-                $rows[] = ['Jumlah Staff', $selected->count(), 'Rata-rata (%)', round($selected->avg('final_percentage') ?? 0, 2), 'Tuntas', $selected->where('final_status', 'tuntas')->count(), 'Belum tuntas', $selected->where('final_status', 'belum_tuntas')->count()];
+                $rows[] = ['Jumlah Mentee', $selected->count(), 'Rata-rata (%)', round($selected->avg('final_percentage') ?? 0, 2), 'Tuntas', $selected->where('final_status', 'tuntas')->count(), 'Belum tuntas', $selected->where('final_status', 'belum_tuntas')->count()];
             }
             $groups = $selected->groupBy(fn (array $score): string => $score['department_id'] ?? 'unassigned')
-                ->sort(fn (Collection $left, Collection $right): int => strnatcasecmp($left->first()['department'] ?? 'Tanpa departemen', $right->first()['department'] ?? 'Tanpa departemen'));
+                ->sort(fn (Collection $left, Collection $right): int => strnatcasecmp($left->first()['department'] ?? 'Tanpa brand', $right->first()['department'] ?? 'Tanpa brand'));
             foreach ($groups as $group) {
-                $rows[] = ['Departemen', $group->first()['department'] ?? 'Tanpa departemen', 'Peserta', $group->count(), 'Rata-rata (%)', round($group->avg('final_percentage') ?? 0, 2), 'Tuntas', $group->where('final_status', 'tuntas')->count(), 'Belum tuntas', $group->where('final_status', 'belum_tuntas')->count()];
-                $rows[] = ['Nama', 'Jenis kelamin', 'Tim', 'Level', 'Jenis LKS', ...$columns->pluck('activity_name_snapshot')->all(), 'Total nilai aktivitas', 'Nilai (%)', 'Ambang (%)', 'Status', 'Predikat', 'Rekomendasi'];
+                $rows[] = ['Brand', $group->first()['department'] ?? 'Tanpa brand', 'Peserta', $group->count(), 'Rata-rata (%)', round($group->avg('final_percentage') ?? 0, 2), 'Tuntas', $group->where('final_status', 'tuntas')->count(), 'Belum tuntas', $group->where('final_status', 'belum_tuntas')->count()];
+                $rows[] = ['Nama', 'Jenis kelamin', 'Kelompok', 'Level', 'Tahap Mentoring', ...$columns->pluck('activity_name_snapshot')->all(), 'Total nilai aktivitas', 'Nilai (%)', 'Ambang (%)', 'Status', 'Predikat', 'Rekomendasi'];
                 foreach ($group->sort(fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name'])) as $score) {
                     $activities = collect($score['activities'])->keyBy('id');
-                    $rows[] = [$score['name'], $score['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan', $score['team'] ?? '—', $score['level'] === 'leader' ? 'Leader' : 'Staff', $score['category'] === 'magang' ? 'Magang' : 'Reguler', ...$columns->map(fn ($column) => $activities->get($column->id)['percentage'] ?? '—')->all(), round($activities->sum('percentage'), 2), (float) $score['final_percentage'], (float) $score['passing_threshold'], $score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas', $score['grade'] ?? '—', $score['recommendation'] ?? ''];
+                    $rows[] = [$score['name'], $score['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan', $score['team'] ?? '—', $score['level'] === 'leader' ? 'Mentor' : 'Mentee', $score['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan', ...$columns->map(fn ($column) => $activities->get($column->id)['percentage'] ?? '—')->all(), round($activities->sum('percentage'), 2), (float) $score['final_percentage'], (float) $score['passing_threshold'], $score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas', $score['grade'] ?? '—', $score['recommendation'] ?? ''];
                 }
             }
-            if ($groups->isEmpty()) $rows[] = ['Tidak ada Staff pada periode ini.'];
+            if ($groups->isEmpty()) $rows[] = ['Tidak ada Mentee pada periode ini.'];
         } elseif ($report === 'leaders') {
             $teamGroups = $scores->groupBy(fn (array $score): string => $score['leader_user_id'] ?? 'unassigned');
             $teamAverages = $teamGroups->map(fn (Collection $group): float => round($group->avg('final_percentage') ?? 0, 2));
@@ -90,27 +90,27 @@ class PeriodSpreadsheetController extends Controller
                 }
                 return $collator ? $collator->compare($a['name'], $b['name']) : strcasecmp($a['name'], $b['name']);
             });
-            $rows[] = ['Nama', 'Departemen', 'Tim', 'Jenis LKS', 'Nilai individu (%)', 'Rata-rata tim (%)', 'Ambang (%)', 'Status', 'Tim tuntas', 'Jumlah tim'];
+            $rows[] = ['Nama', 'Brand', 'Kelompok', 'Tahap Mentoring', 'Nilai individu (%)', 'Rata-rata kelompok (%)', 'Ambang (%)', 'Status', 'Kelompok tuntas', 'Jumlah kelompok'];
             foreach ($leaders as $leader) {
                 $score = $leader['score'];
                 $team = $teamGroups->get($leader['id']);
                 $rows[] = [
                     $leader['name'], $score['department'] ?? '—', $score['team'] ?? '—',
-                    $score === null ? '—' : ($score['category'] === 'magang' ? 'Magang' : 'Reguler'),
+                    $score === null ? '—' : ($score['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan'),
                     $score === null ? '—' : (float) $score['final_percentage'], $leader['team_average'] ?? '—',
                     $score === null ? '—' : (float) $score['passing_threshold'],
-                    $score === null ? ($leader['id'] === 'unassigned' ? 'Leader belum ditetapkan' : 'Leader tidak tercatat sebagai peserta') : ($score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas'),
+                    $score === null ? ($leader['id'] === 'unassigned' ? 'Mentor belum ditetapkan' : 'Mentor tidak tercatat sebagai peserta') : ($score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas'),
                     $team === null ? '—' : $team->where('final_status', 'tuntas')->count(), $team === null ? '—' : $team->count(),
                 ];
             }
-            if ($leaders->isEmpty()) $rows[] = ['Tidak ada Leader pada periode ini.'];
+            if ($leaders->isEmpty()) $rows[] = ['Tidak ada Mentor pada periode ini.'];
         }
         if ($report === 'staff' || $report === 'all') {
             foreach ($ranking->forScores($scores) as $gender => $groups) {
                 foreach (['highest' => 'Tertinggi', 'lowest' => 'Terendah'] as $key => $label) {
-                    $rows[] = ['Staff '.ucfirst($gender).' - '.$label];
-                    $rows[] = ['Nama', 'Departemen', 'Tim', 'Jenis LKS', 'Nilai (%)', 'Ambang (%)', 'Status'];
-                    foreach ($groups[$key] as $score) $rows[] = [$score['name'], $score['department'] ?? '—', $score['team'] ?? '—', $score['category'] === 'magang' ? 'Magang' : 'Reguler', (float) $score['final_percentage'], (float) $score['passing_threshold'], $score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas'];
+                    $rows[] = ['Mentee '.ucfirst($gender).' - '.$label];
+                    $rows[] = ['Nama', 'Brand', 'Kelompok', 'Tahap Mentoring', 'Nilai (%)', 'Ambang (%)', 'Status'];
+                    foreach ($groups[$key] as $score) $rows[] = [$score['name'], $score['department'] ?? '—', $score['team'] ?? '—', $score['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan', (float) $score['final_percentage'], (float) $score['passing_threshold'], $score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas'];
                     if ($groups[$key] === []) $rows[] = ['Tidak ada peserta.'];
                 }
             }

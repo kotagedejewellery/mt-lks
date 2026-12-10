@@ -92,6 +92,7 @@ Primary key gabungan: `user_id, role_id`.
 | `code` | varchar(30) | unik |
 | `name` | varchar(100) | wajib |
 | `is_active` | boolean | default `true` |
+| `logo_path` | varchar(255) | nullable; path relatif pada disk `local` (`storage/app/private/department-logos`). Tidak diserialisasi; API memberi `logo_url` terautentikasi. Ditambahkan oleh migration `2026_12_10_000000_add_logo_path_to_departments_table`. |
 | `created_at`, `updated_at` | timestamptz | wajib |
 
 ### 4.5 `teams`

@@ -38,42 +38,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $activities = [
-            ['code' => 'absen_subuh', 'name' => 'Absen Subuh'],
-            ['code' => 'shalawat_munjiyat', 'name' => 'Shalawat Munjiyat'],
-            ['code' => 'shalat_tepat_waktu_jam_kerja', 'name' => 'Shalat Tepat Waktu di Jam Kerja'],
-            ['code' => 'dzikir_pagi_petang', 'name' => 'Dzikir Pagi Petang'],
-            ['code' => 'tilawah_harian', 'name' => 'Tilawah Harian'],
-            ['code' => 'shalat_dhuha', 'name' => 'Shalat Dhuha'],
-            ['code' => 'tahajud', 'name' => 'Tahajud'],
-            ['code' => 'tilawati', 'name' => 'Tilawati'],
-            ['code' => 'subuhan_di_masjid', 'name' => 'Subuhan di Masjid'],
-            ['code' => 'puasa_kamis', 'name' => 'Puasa Kamis'],
-        ];
-
-        foreach ($activities as $sortOrder => $activity) {
-            $query = DB::table('lks_activities')->where('code', $activity['code']);
-
-            if ($query->exists()) {
-                $query->update([
-                    'name' => $activity['name'],
-                    'is_active' => true,
-                    'sort_order' => $sortOrder + 1,
-                    'updated_at' => now(),
-                ]);
-
-                continue;
-            }
-
-            DB::table('lks_activities')->insert([
-                'id' => (string) Str::uuid(),
-                'code' => $activity['code'],
-                'name' => $activity['name'],
-                'is_active' => true,
-                'sort_order' => $sortOrder + 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        // Master aktivitas LKS dibuat oleh migration dan dikelola Admin; seeder tidak boleh menambah atau mengaktifkan ulang aktivitas.
     }
 }

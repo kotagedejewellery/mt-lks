@@ -224,11 +224,12 @@ body.is-booting .page-progress { inset: 0; }
 .admin-record-row { min-height: 68px; border-top: 1px solid var(--line, #d9ddd5); color: var(--ink-soft, #53645a); font-size: 13px; }
 .admin-record-row strong { display: block; color: var(--ink, #203329); }
 .admin-record-row small { display: block; margin-top: 4px; color: var(--ink-soft, #53645a); font-size: 12px; }
-.people-record-table .admin-record-head, .people-record-table .admin-record-row { grid-template-columns: minmax(190px, 1.1fr) minmax(200px, 1.2fr) minmax(110px, .55fr) auto; }
-.period-record-table .admin-record-head, .period-record-table .admin-record-row { grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.15fr) minmax(92px, .35fr) auto; }
-.period-holiday-record-table .admin-record-head, .period-holiday-record-table .admin-record-row { grid-template-columns: minmax(155px, .7fr) minmax(220px, 1.2fr) minmax(190px, .85fr) auto; }
+.people-record-table .admin-record-head, .people-record-table .admin-record-row { grid-template-columns: minmax(140px, 1fr) minmax(150px, 1.15fr) minmax(110px, .6fr) 15.5rem; }
+.admin-record-head > :last-child { text-align: right; }
+.period-record-table .admin-record-head, .period-record-table .admin-record-row { grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.15fr) minmax(92px, .35fr) clamp(8rem, 18%, 13rem); }
+.period-holiday-record-table .admin-record-head, .period-holiday-record-table .admin-record-row { grid-template-columns: minmax(140px, .7fr) minmax(170px, 1.2fr) minmax(150px, .85fr) clamp(6rem, 14%, 10rem); }
 .period-holiday-section { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line-dark, #c5d0c8); }
-.participant-record-table .admin-record-head, .participant-record-table .admin-record-row { grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(150px, .75fr) auto; }
+.participant-record-table .admin-record-head, .participant-record-table .admin-record-row { grid-template-columns: minmax(130px, 1fr) minmax(120px, 1fr) minmax(110px, .75fr) clamp(12rem, 30%, 20.5rem); }
 .period-participant-section { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line-dark, #c5d0c8); }
 .period-participant-section .organization-section-head { align-items: center; }
 .period-overview { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.2fr) auto; align-items: center; gap: 28px; padding: 4px 0 28px; border-bottom: 1px solid var(--line-dark, #c5d0c8); }
@@ -277,8 +278,9 @@ body.is-booting .page-progress { inset: 0; }
   .period-activity-actions { flex-direction: column; }
   .period-activity-actions .organization-row-action { min-height: 44px; }
 }
-.activity-record-table .admin-record-head, .activity-record-table .admin-record-row { grid-template-columns: minmax(220px, 1fr) minmax(170px, .7fr) minmax(92px, .35fr) minmax(120px, .4fr) auto; }
-.calendar-record-table .admin-record-head, .calendar-record-table .admin-record-row { grid-template-columns: minmax(160px, .7fr) minmax(220px, 1.3fr) minmax(130px, .6fr) auto; }
+/* A fixed action track keeps the header aligned with rows whose action buttons are wider than the "Aksi" label. */
+.activity-record-table .admin-record-head, .activity-record-table .admin-record-row { grid-template-columns: minmax(140px, 1fr) minmax(120px, .7fr) minmax(88px, .35fr) minmax(96px, .4fr) 13rem; }
+.calendar-record-table .admin-record-head, .calendar-record-table .admin-record-row { grid-template-columns: minmax(140px, .7fr) minmax(170px, 1.3fr) minmax(120px, .6fr) clamp(6rem, 14%, 10rem); }
 .calendar-year-control { display: grid; gap: 6px; min-width: 110px; color: var(--ink-soft, #53645a); font-size: 12px; font-weight: 700; }
 .calendar-year-control input { min-height: 40px; width: 100%; border: 1px solid var(--line-dark, #c5d0c8); border-radius: 8px; background: var(--surface, #fffefa); color: var(--ink, #203329); padding: 7px 9px; }
 .activity-period-summary { display: grid; gap: 6px; }
@@ -293,7 +295,10 @@ body.is-booting .page-progress { inset: 0; }
 .activity-usage.is-empty { color: var(--ink-soft, #53645a); font-weight: 400; }
 .admin-context-note { max-width: 64ch; margin: 18px 0 0; color: var(--ink-soft, #53645a); font-size: 13px; line-height: 1.55; }
 .admin-workbench form.admin-list-search { display: flex; align-items: center; gap: 10px; max-width: 460px; margin: 0 0 16px; padding: 0; border: 0; }
-.admin-workbench form.admin-list-search.people-filter-form, .admin-workbench form.admin-list-search.participant-filter-form { display: grid; grid-template-columns: minmax(230px, 1.45fr) repeat(4, minmax(128px, .72fr)) auto; max-width: none; }
+/* The number of filters varies (stage, data-completeness and reset appear conditionally), so tracks wrap instead of being counted. */
+.admin-workbench form.admin-list-search.people-filter-form, .admin-workbench form.admin-list-search.participant-filter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); max-width: none; }
+.people-filter-form > input, .participant-filter-form > input { grid-column: span 2; }
+.people-filter-form > .text-button, .participant-filter-form > .text-button { justify-self: start; }
 .people-filter-form, .people-filter-form > label, .people-filter-form input, .people-filter-form select, .participant-filter-form, .participant-filter-form > label, .participant-filter-form input, .participant-filter-form select { min-width: 0; max-width: 100%; }
 .people-data-quality-filter { display: inline-flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 42px; border: 1px solid var(--line-dark, #c5d0c8); border-radius: 9px; background: var(--surface, #fffefa); color: var(--ink-soft, #53645a); padding: 8px 11px; font: inherit; font-size: 12px; font-weight: 800; text-align: left; cursor: pointer; }
 .people-data-quality-filter span { color: var(--evergreen-dark, #155244); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -357,6 +362,11 @@ body.is-booting .page-progress { inset: 0; }
 .period-config-row .activity-audience-picker, .period-config-row .period-weekday-control { grid-column: 1 / -1; }
 .period-record-row > span:last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
 .status-closed { color: var(--ink-soft, #53645a); background: transparent; border: 1px solid var(--line-dark, #c5d0c8); }
+/* Active state is the primary fact of an activity rule, so this table keeps its status pill visible. */
+/* Admin tables size the action track from the row width (fixed or clamp), never `auto`, so the header aligns with every row. */
+.activity-record-row .status, .period-record-row .status { display: inline-flex !important; }
+.period-record-row .status-active { color: var(--evergreen-dark, #155244); background: var(--evergreen-pale, #e5f0e9); }
+.activity-record-row .status-active { color: var(--evergreen-dark, #155244); background: var(--evergreen-pale, #e5f0e9); }
 .history-layout { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.6fr); gap: 34px; margin-top: 28px; border-top: 1px solid var(--line-dark, #c5d0c8); }
 .history-period-list { display: grid; align-content: start; border-bottom: 1px solid var(--line, #d9ddd5); }
 .history-period-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 18px 0; border: 0; border-bottom: 1px solid var(--line, #d9ddd5); background: transparent; color: var(--ink, #203329); text-align: left; }
@@ -1226,9 +1236,10 @@ body.is-booting .page-progress { inset: 0; }
 .leader-priority-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) max-content max-content;
+  /* Initials and status pills are hidden app-wide; lay out only the visible text and score. */
+  grid-template-columns: minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 12px;
+  gap: 12px 20px;
   padding: 14px 0;
   border: 0;
   border-bottom: 1px solid var(--line, #dce2dc);
@@ -1668,8 +1679,8 @@ body.is-booting .page-progress { inset: 0; }
   }
 
   .leader-priority-row {
-    grid-template-columns: 34px minmax(0, 1fr) max-content;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 10px 14px;
   }
 
   .leader-priority-row .status {
@@ -2168,3 +2179,70 @@ body.is-booting .page-progress { inset: 0; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Halaman isi LKS satu layar (MT LKS: 3–5 aktivitas).
+   Kolom teks aktivitas di-flatten (display: contents) agar "Catat beberapa tanggal" duduk di kolom kanan,
+   bukan menambah baris di bawah setiap aktivitas. Hanya dipakai pada daftar #full-checklist. */
+.checklist-item { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 14px; row-gap: 2px; padding: 10px 0; }
+[data-view-panel="lks"] .page-intro { margin-bottom: 24px; }
+.checklist-item > div { display: contents; }
+.checklist-item > .square-check { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+.checklist-item > div > strong { grid-column: 2; grid-row: 1; }
+.checklist-item > div > small { grid-column: 2; grid-row: 2; }
+.checklist-item > div > .checklist-explanation { grid-row: 3; margin-top: 2px; }
+.checklist-item > .item-note { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.checklist-item .bulk-checklist-trigger { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin-top: 0; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  /* Judul satu baris, nilai sementara menjadi strip: angka di kiri, status di kanan. */
+  [data-view-panel="lks"] .page-intro { margin-bottom: 14px; }
+  [data-view-panel="lks"] .page-intro > div > p:last-child { display: none; }
+  [data-view-panel="lks"] .page-intro > .score-box { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; margin-top: 10px; padding: 10px 14px; }
+  [data-view-panel="lks"] .score-box > strong { grid-row: 1 / span 4; margin: 0; }
+  [data-view-panel="lks"] .score-box > small { grid-column: 2; }
+  /* Tanggal di kiri, keterangan di kanan; dispensasi pindah ke bawah daftar agar checklist tetap di layar pertama. */
+  .lks-grid { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; }
+  .lks-grid > .date-rail { display: contents; }
+  .lks-grid > *, .date-rail > * { grid-column: 1 / -1; }
+  .date-rail > .checklist-date-control { grid-column: 1; }
+  .date-rail > .date-note { grid-column: 2; align-self: end; font-size: 13px; }
+  .lks-entry-reminder { padding: 8px 10px; font-size: 12.5px; }
+  .lks-grid > .full-checklist { order: 2; padding: 16px 16px 4px; }
+  .date-rail > .dispensation-entry { order: 3; }
+  .lks-grid > .period-summary { order: 4; }
+  .full-checklist .section-head { margin-bottom: 0; }
+  .full-checklist .section-head h2 { font-size: 21px; }
+  .full-checklist .checklist-groups { margin-top: 12px; }
+}
+
+/* Baris ringkas mengikuti lebar kartu, bukan layar: kartu juga sempit di 901–1240px karena sidebar dan ringkasan periode. */
+.full-checklist { container-type: inline-size; }
+@container (max-width: 560px) {
+  .checklist-item { grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 12px; padding: 8px 0; }
+  .checklist-item:last-child { border-bottom: 0; }
+  /* Status teks tetap dibacakan (role=status); kotak centang dan keterangan galat sudah menampilkannya. */
+  .checklist-item > .item-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .checklist-item .bulk-checklist-trigger { grid-column: 3; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line-dark, #c5d0c8); border-radius: 9px; font-size: 0; }
+  .checklist-item .bulk-checklist-trigger svg { width: 18px; height: 18px; margin: 0; }
+}
+
+/* Identitas brand Mentee/Mentor di topbar (Admin pusat tidak menampilkannya). Logo di-contain di kotak 32px agar logo lebar maupun tegak tetap utuh. */
+.viewer-brand { display: flex; align-items: center; gap: 10px; min-width: 0; padding-right: 16px; border-right: 1px solid var(--line, #dce2dc); }
+.viewer-brand img { flex: 0 0 auto; width: 32px; height: 32px; object-fit: contain; }
+.viewer-brand span { display: grid; gap: 1px; min-width: 0; line-height: 1.25; }
+.viewer-brand strong { overflow: hidden; max-width: 14rem; color: var(--ink, #203329); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-brand small { color: var(--ink-soft, #53645a); font-size: 11px; }
+@media (max-width: 640px) {
+  .topbar-actions { min-width: 0; gap: 12px; }
+  .viewer-brand { padding-right: 12px; }
+  .viewer-brand small { display: none; }
+  .viewer-brand strong { max-width: 9.5rem; font-size: 13px; }
+}
+
+/* Logo brand pada form Kelola brand. */
+.brand-logo-field { display: grid; gap: 10px; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
+.brand-logo-field legend { padding: 0 0 8px; color: var(--ink, #203329); font-size: 13px; font-weight: 800; }
+.brand-logo-field input[type="file"] { padding: 6px; color: var(--ink-soft, #53645a); font-size: 12px; }
+.brand-logo-field input[type="file"]::file-selector-button { min-height: 32px; margin-right: 10px; padding: 0 12px; border: 1px solid var(--line-dark, #c5d0c8); border-radius: 8px; background: var(--surface, #fffefa); color: var(--evergreen-dark, #155244); font: inherit; font-weight: 800; cursor: pointer; }
+.brand-logo-field input[type="file"]:hover::file-selector-button { border-color: var(--evergreen, #25705b); background: var(--evergreen-pale, #e5f0e9); }
+.brand-logo-preview { width: auto; max-width: 160px; height: 56px; padding: 6px; border: 1px solid var(--line, #dce2dc); border-radius: 9px; background: #fff; object-fit: contain; }

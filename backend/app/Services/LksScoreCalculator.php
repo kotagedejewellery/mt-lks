@@ -211,7 +211,7 @@ class LksScoreCalculator
             $average = $departmentScores->avg('final_percentage') ?? 0;
 
             return [
-                'department' => $department ?? 'Tanpa departemen',
+                'department' => $department ?? 'Tanpa brand',
                 'participant_count' => $departmentScores->count(),
                 'average_percentage' => round($average, 2),
                 'tuntas_count' => $departmentScores->where('final_status', 'tuntas')->count(),

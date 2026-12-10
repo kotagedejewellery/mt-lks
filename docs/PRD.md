@@ -9,6 +9,37 @@
 | Status | Draft |
 | Produk | LKS Santri Karya |
 
+> **MT LKS (10 Desember 2026):** sistem ini dipakai untuk mentoring spiritual peserta dari tiga brand UMKM dalam satu sistem terpadu dengan satu admin pusat. Seluruh aturan di dokumen ini tetap berlaku; hanya istilah tampilan yang berubah sesuai tabel berikut. Tahap Awal berlaku tiga bulan sejak tanggal mulai mentoring, lalu otomatis menjadi Tahap Lanjutan. Mentor tetap mengisi LKS dan dinilai dengan ambang Mentor.
+
+| Istilah lama (LKS Santri Karya) | Istilah MT LKS | Kode internal (tidak berubah) |
+|---|---|---|
+| LKS Santri Karya | MT LKS | — |
+| Santri Karya / Santri | Peserta | `santri` |
+| Staff | Mentee | `staff` |
+| Leader | Mentor | `leader` |
+| Departemen | Brand | `department` |
+| Tim | Kelompok | `team` |
+| Reguler | Tahap Lanjutan | `regular` |
+| Magang | Tahap Awal | `magang` |
+| Jenis LKS | Tahap Mentoring | `category` |
+| Level jabatan | Peran | `level` |
+| Tanggal mulai kerja | Tanggal mulai mentoring | `employment_started_on` |
+
+**Aktivitas mentoring MT LKS (konfigurasi Admin, 10 Desember 2026).** Periode bulanan, hari aktif Senin–Jumat mengikuti Kalender Kerja kecuali yang disebut lain. Format target: target / minimal.
+
+| Kode | Aktivitas | Tahap Lanjutan | Tahap Awal | Batas mingguan | Dispensasi haid |
+|---|---|---|---|---|---|
+| `SHALAT_TEPAT_WAKTU` | Shalat Wajib Tepat Waktu | 20 / 14 | 15 / 11 | — | Ya |
+| `TILAWAH_HARIAN` | Tilawah Harian (min. 1 halaman) | 20 / 14 | 15 / 11 | — | Ya |
+| `DZIKIR_PAGI_PETANG` | Dzikir Pagi Petang | 20 / 14 | 15 / 11 | — | Tidak |
+| `SHALAT_DHUHA` | Shalat Dhuha | 12 / 9 | 8 / 6 | 3× (Tahap Awal 2×) | Ya |
+| `PERTEMUAN_MENTORING` | Hadir Pertemuan Mentoring (setiap hari) | 4 / 3 | 4 / 3 | 1× | Tidak |
+
+Aktivitas LKS Santri Karya lainnya dinonaktifkan, bukan dihapus. Master aktivitas dibuat oleh migration dan dikelola Admin; `db:seed` hanya memastikan role dan tidak menambah atau mengaktifkan ulang aktivitas.
+
+**Identitas brand (MT LKS).** Admin dapat mengunggah satu logo per brand (PNG/JPG, maksimal 1 MB) melalui **Kelola brand**, mengganti, atau menghapusnya; setiap perubahan tercatat di audit log. Mentee dan Mentor melihat logo dan nama brand mereka di header aplikasi; Admin pusat tetap melihat MT LKS. PDF LKS individu tetap memakai logo Yayasan Riyadhul Jannah Indonesia dan Kotagede Jewellery, lalu menambahkan logo dan nama brand peserta di bawah judul. PDF rekap per brand menampilkan logo brand tersebut. Nama brand pada PDF mengikuti snapshot periode, sedangkan logo mengikuti logo brand saat dokumen dibuat; rekap per brand yang logonya berubah menerbitkan kode verifikasi baru.
+
+
 ## 1. Latar belakang
 
 LKS Santri Karya digunakan untuk mencatat dan memantau aktivitas spiritual Santri Karya secara berkala. Saat ini proses dilakukan melalui Google Sheets: setiap aktivitas dicatat sebagai checklist harian, lalu dihitung menjadi nilai individu dan direkap menurut kelompok, gender, leader, hingga departemen.

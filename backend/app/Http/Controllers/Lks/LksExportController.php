@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\DocumentSignatory;
 use App\Models\LksDocumentVerification;
 use App\Models\LksPeriod;
@@ -17,6 +18,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class LksExportController extends Controller
@@ -86,21 +88,24 @@ class LksExportController extends Controller
                 })->values();
             }
             $title = match ($report) {
-                'department' => 'Rekap Departemen: '.($departmentScores->first()['department'] ?? 'Tanpa departemen'),
-                'leaders' => 'Rekap Leader',
-                'staff' => 'Peringkat Staff Ikhwan dan Akhwat',
+                'department' => 'Rekap Brand: '.($departmentScores->first()['department'] ?? 'Tanpa brand'),
+                'leaders' => 'Rekap Mentor',
+                'staff' => 'Peringkat Mentee Ikhwan dan Akhwat',
             };
             $rankings = $ranking->forScores($scores);
             $signatories = $this->signatoriesForPeriod($period);
+            $departmentLogoPath = $report === 'department' ? $this->departmentLogoPath($departmentId) : null;
             $verification = $this->summaryVerification($period, $title, [$report, $departmentId], [
                 $report, $departmentId, $report === 'leaders' ? ($filters['sort'] ?? 'individual') : null,
                 $selected, $columns, $report === 'staff' ? $rankings : [],
                 $report === 'leaders' ? $teamAverages->only($selected->pluck('user_id')->all()) : [], $signatories,
+                // Hanya ditambahkan bila ada logo brand, agar sidik jari rekap tanpa logo tetap sama seperti sebelumnya.
+                ...($departmentLogoPath === null ? [] : [hash_file('sha256', $departmentLogoPath)]),
             ]);
             return Pdf::loadView('pdf.lks-scoped-summary', [
                 'period' => $period, 'title' => $title, 'report' => $report, 'rows' => $selected, 'activityColumns' => $columns,
                 'rankings' => $rankings, 'teamAverages' => $teamAverages,
-                'organizationName' => config('lks-export.organization_name'), 'logoPath' => $this->logoPath(), 'generatedAt' => now()->format('d-m-Y H:i'),
+                'organizationName' => config('lks-export.organization_name'), 'logoPath' => $this->logoPath(), 'departmentLogoPath' => $departmentLogoPath, 'generatedAt' => now()->format('d-m-Y H:i'),
                 'signatories' => $signatories, 'signatureDate' => $this->signatureDate($period),
                 'verification' => $verification, 'verificationQrDataUri' => $verification ? $this->verificationQrDataUri(route('lks.verification.summary', $verification)) : null,
             ])->setPaper('a4', 'landscape')->download($this->fileName('rekap-lks', $period->name.'-'.$title));
@@ -151,6 +156,7 @@ class LksExportController extends Controller
             'organizationName' => config('lks-export.organization_name'),
             'logoPath' => $this->logoPath(),
             'kotagedeJewelleryLogoPath' => $this->kotagedeJewelleryLogoPath(),
+            'departmentLogoPath' => $this->departmentLogoPath($score['department_id'] ?? null),
             'report' => $this->reportRow($score),
             'signatories' => $signatories,
             'signatureDate' => $this->signatureDate($period),
@@ -248,6 +254,17 @@ class LksExportController extends Controller
         $path = public_path('brand/yayasan-riyadhul-jannah.png');
 
         return is_file($path) ? $path : null;
+    }
+
+    /** Logo brand saat ini (bukan snapshot): nama brand tetap dari snapshot periode. */
+    private function departmentLogoPath(?string $departmentId): ?string
+    {
+        $logo = $departmentId === null || ! Str::isUuid($departmentId) ? null : Department::query()->whereKey($departmentId)->value('logo_path');
+        if ($logo === null || ! Storage::disk('local')->exists($logo)) {
+            return null;
+        }
+
+        return Storage::disk('local')->path($logo);
     }
 
     private function kotagedeJewelleryLogoPath(): ?string

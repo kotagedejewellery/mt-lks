@@ -19,6 +19,9 @@
         .document-title { padding: 0 10px; text-align: center; }
         .organization-name { color: #5a706d; font-size: 6.6pt; font-weight: bold; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; }
         .document-title h1 { font-size: 11.6pt; letter-spacing: -.1px; line-height: 1.24; margin: 1px 0; }
+        .document-brand { color: #17313a; font-size: 8pt; font-weight: bold; margin: 4px 0 0; }
+        .document-brand img { height: 16px; margin-right: 5px; max-width: 48px; vertical-align: middle; width: auto; }
+        .document-brand span { vertical-align: middle; }
         .identity { border-collapse: collapse; margin-top: 16px; width: 100%; }
         .identity td { border-bottom: 1px solid #d9e1da; padding: 3px 0; vertical-align: top; }
         .identity td:nth-child(odd) { color: #5a706d; font-size: 7.3pt; width: 15%; }
@@ -57,14 +60,14 @@
 <body>
     <header class="document-header">
         <div class="brand-mark">@if($logoPath)<span class="brand-symbol"><img src="{{ $logoPath }}" alt="Logo Yayasan Riyadhul Jannah Indonesia"></span>@endif</div>
-        <div class="document-title"><h1>Lembar Kendali Spiritual<br>Santri Karya PT. Kotagede Jewellery Group</h1><p class="organization-name">Yayasan Riyadhul Jannah Indonesia</p></div>
+        <div class="document-title"><h1>Lembar Kendali Spiritual<br>Program Mentoring Spiritual</h1><p class="organization-name">Yayasan Riyadhul Jannah Indonesia</p>@if(filled($report['department'] ?? null))<p class="document-brand">@if($departmentLogoPath ?? null)<img src="{{ $departmentLogoPath }}" alt="Logo {{ $report['department'] }}">@endif<span>{{ $report['department'] }}</span></p>@endif</div>
         <div class="brand-mark brand-mark--kgj">@if($kotagedeJewelleryLogoPath)<span class="brand-symbol brand-symbol--kgj"><img src="{{ $kotagedeJewelleryLogoPath }}" alt="Logo Kotagede Jewellery"></span>@endif</div>
     </header>
 
     <table class="identity">
-        <tr><td>Nama</td><td>{{ $report['name'] }}</td><td>Level jabatan</td><td>{{ $report['level'] === 'leader' ? 'Leader' : 'Staff' }} · LKS {{ ($report['category'] ?? 'regular') === 'magang' ? 'Magang' : 'Reguler' }}</td></tr>
-        <tr><td>Gender</td><td>{{ $report['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan' }}</td><td>Leader tim</td><td>{{ $report['leader'] ?: 'Belum ditetapkan' }}</td></tr>
-        <tr><td>Departemen</td><td>{{ $report['department'] ?: 'Tanpa departemen' }}</td><td>Tim</td><td>{{ $report['team'] ?: 'Tanpa tim' }}</td></tr>
+        <tr><td>Nama</td><td>{{ $report['name'] }}</td><td>Peran</td><td>{{ $report['level'] === 'leader' ? 'Mentor' : 'Mentee' }} · {{ ($report['category'] ?? 'regular') === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td></tr>
+        <tr><td>Gender</td><td>{{ $report['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan' }}</td><td>Mentor kelompok</td><td>{{ $report['leader'] ?: 'Belum ditetapkan' }}</td></tr>
+        <tr><td>Brand</td><td>{{ $report['department'] ?: 'Tanpa brand' }}</td><td>Kelompok</td><td>{{ $report['team'] ?: 'Tanpa kelompok' }}</td></tr>
         <tr><td>Rentang periode</td><td colspan="3">{{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</td></tr>
     </table>
 
@@ -92,7 +95,7 @@
         @foreach($signatories as $signatory)
             <div><p class="signature-label">{{ $loop->first ? 'Disetujui oleh,' : 'Diketahui oleh,' }}</p>@if($verification && in_array($signatory['role'], ['general_manager', 'kabid_pengembangan_spiritual'], true))<img class="signature-qr" src="{{ $verificationQrDataUri }}" alt="QR verifikasi dokumen">@endif<p class="signature-name">{{ $signatory['name'] }}</p><p class="signature-title">{{ $signatory['title'] }}</p></div>
         @endforeach
-        <div><p class="signature-label">Diterima oleh,</p><p class="signature-title">Santri Karya</p><div class="manual-signature-space"></div><p class="signature-name">{{ $report['name'] }}</p></div>
+        <div><p class="signature-label">Diterima oleh,</p><p class="signature-title">Peserta</p><div class="manual-signature-space"></div><p class="signature-name">{{ $report['name'] }}</p></div>
     </section>
 
     @if($verification)

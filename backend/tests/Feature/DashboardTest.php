@@ -23,7 +23,7 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
         $response->assertOk()
-            ->assertSee('LKS Santri Karya')
+            ->assertSee('MT LKS')
             ->assertSee('/lks-prototype/styles.css')
             ->assertSee('app.js?v=')
             ->assertSee('overrides.css?v=');

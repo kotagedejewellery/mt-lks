@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Masuk ke LKS Santri Karya.">
-    <title>Masuk — LKS Santri Karya</title>
+    <meta name="description" content="Masuk ke MT LKS.">
+    <title>Masuk — MT LKS</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('brand/favicon-32.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('brand/apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,9 +32,9 @@
     @endif
     <main class="auth-shell">
         <section class="auth-intro" aria-labelledby="auth-intro-title">
-            <a class="auth-brand" href="{{ route('home') }}" aria-label="LKS Santri Karya">
+            <a class="auth-brand" href="{{ route('home') }}" aria-label="MT LKS">
                 <img class="auth-mark" src="{{ asset('brand/yayasan-rji-mark.png') }}" alt="">
-                <span><strong>LKS</strong><small>Santri Karya</small></span>
+                <span><strong>MT LKS</strong><small>Mentoring Spiritual</small></span>
             </a>
             <div class="auth-intro-copy">
                 <p>Catatan harian yang tertib</p>

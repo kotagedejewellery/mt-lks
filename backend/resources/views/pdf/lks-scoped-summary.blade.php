@@ -27,26 +27,27 @@
 </head>
 <body>
     @if($logoPath)<img src="{{ $logoPath }}" alt="Logo organisasi" style="height:38px; max-width:38px; float:left; margin-right:12px">@endif
+    @if($departmentLogoPath ?? null)<img src="{{ $departmentLogoPath }}" alt="Logo {{ $rows->first()['department'] ?? 'brand' }}" style="height:38px; max-width:96px; float:right; margin-left:12px">@endif
     <h1>{{ $title }}</h1>
     <p>{{ $organizationName }} · {{ $period->name }} · {{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</p>
     <p class="muted">{{ $period->status === 'closed' ? 'Hasil akhir' : 'Capaian sementara' }} · Dibuat {{ $generatedAt }}</p>
     @if($report === 'staff')
         @foreach(['ikhwan' => 'Ikhwan', 'akhwat' => 'Akhwat'] as $gender => $label)
-            <h2>Staff {{ $label }}</h2>
+            <h2>Mentee {{ $label }}</h2>
             @foreach(['highest' => 'Tertinggi', 'lowest' => 'Terendah'] as $key => $heading)
                 <p><strong>{{ $heading }}</strong> · {{ count($rankings[$gender][$key]) }} peserta</p>
-                <table><thead><tr><th>Nama</th><th>Departemen</th><th>Jenis LKS</th><th>Nilai</th></tr></thead><tbody>
+                <table><thead><tr><th>Nama</th><th>Brand</th><th>Tahap Mentoring</th><th>Nilai</th></tr></thead><tbody>
                 @forelse($rankings[$gender][$key] as $row)
-                    <tr><td>{{ $row['name'] }}</td><td>{{ $row['department'] ?: '—' }}</td><td>{{ $row['category'] === 'magang' ? 'Magang' : 'Reguler' }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td></tr>
+                    <tr><td>{{ $row['name'] }}</td><td>{{ $row['department'] ?: '—' }}</td><td>{{ $row['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td></tr>
                 @empty<tr><td colspan="4">Tidak ada peserta dalam kelompok ini.</td></tr>@endforelse
                 </tbody></table>
             @endforeach
         @endforeach
     @elseif($report === 'department')
         <h2>Rekap nilai peserta</h2>
-        <table class="department-table"><thead><tr><th>Nama</th><th>Tim</th><th>Level / Jenis LKS</th><th>Total</th><th>Nilai akhir</th><th>Predikat</th><th>Ambang</th><th>Status</th><th>Rekomendasi</th></tr></thead><tbody>
+        <table class="department-table"><thead><tr><th>Nama</th><th>Kelompok</th><th>Level / Tahap Mentoring</th><th>Total</th><th>Nilai akhir</th><th>Predikat</th><th>Ambang</th><th>Status</th><th>Rekomendasi</th></tr></thead><tbody>
         @forelse($rows as $row)
-            <tr><td>{{ $row['name'] }}<br><span class="muted">{{ $row['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan' }}</span></td><td>{{ $row['team'] ?: '—' }}</td><td>{{ $row['level'] === 'leader' ? 'Leader' : 'Staff' }} / {{ $row['category'] === 'magang' ? 'Magang' : 'Reguler' }}</td><td>{{ number_format($row['total_score'], 0, ',', '.') }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td><td>{{ $row['grade'] ?? '—' }}</td><td>{{ number_format($row['passing_threshold'], 0, ',', '.') }}%</td><td>{{ $row['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas' }}</td><td>{{ $row['recommendation'] }}</td></tr>
+            <tr><td>{{ $row['name'] }}<br><span class="muted">{{ $row['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan' }}</span></td><td>{{ $row['team'] ?: '—' }}</td><td>{{ $row['level'] === 'leader' ? 'Mentor' : 'Mentee' }} / {{ $row['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td><td>{{ number_format($row['total_score'], 0, ',', '.') }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td><td>{{ $row['grade'] ?? '—' }}</td><td>{{ number_format($row['passing_threshold'], 0, ',', '.') }}%</td><td>{{ $row['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas' }}</td><td>{{ $row['recommendation'] }}</td></tr>
         @empty<tr><td colspan="9">Tidak ada peserta dalam laporan ini.</td></tr>@endforelse
         </tbody></table>
         @foreach($activityColumns->chunk(6) as $activityChunk)
@@ -58,9 +59,9 @@
             </tbody></table>
         @endforeach
     @else
-        <table><thead><tr><th>Nama</th><th>Departemen / Tim</th><th>Level / Jenis LKS</th><th>Nilai individu</th><th>Rata-rata tim</th><th>Ambang</th><th>Status</th></tr></thead><tbody>
+        <table><thead><tr><th>Nama</th><th>Brand / Kelompok</th><th>Level / Tahap Mentoring</th><th>Nilai individu</th><th>Rata-rata kelompok</th><th>Ambang</th><th>Status</th></tr></thead><tbody>
         @forelse($rows as $row)
-            <tr><td>{{ $row['name'] }}</td><td>{{ $row['department'] ?: '—' }} / {{ $row['team'] ?: '—' }}</td><td>{{ $row['level'] === 'leader' ? 'Leader' : 'Staff' }} / {{ $row['category'] === 'magang' ? 'Magang' : 'Reguler' }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td><td>{{ $teamAverages->has($row['user_id']) ? number_format($teamAverages->get($row['user_id']), 1, ',', '.').'%' : '—' }}</td><td>{{ number_format($row['passing_threshold'], 0, ',', '.') }}%</td><td>{{ $row['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas' }}</td></tr>
+            <tr><td>{{ $row['name'] }}</td><td>{{ $row['department'] ?: '—' }} / {{ $row['team'] ?: '—' }}</td><td>{{ $row['level'] === 'leader' ? 'Mentor' : 'Mentee' }} / {{ $row['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td><td>{{ $teamAverages->has($row['user_id']) ? number_format($teamAverages->get($row['user_id']), 1, ',', '.').'%' : '—' }}</td><td>{{ number_format($row['passing_threshold'], 0, ',', '.') }}%</td><td>{{ $row['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas' }}</td></tr>
         @empty<tr><td colspan="7">Tidak ada peserta dalam laporan ini.</td></tr>@endforelse
         </tbody></table>
     @endif

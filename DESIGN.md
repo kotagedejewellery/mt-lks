@@ -8,6 +8,20 @@ The Leader period tab combines each included Leader's individual score and team 
 
 The period roster marks excluded participants, shows current account status and the audit history, and lets Admin review their daily records and individual PDF in active and closed periods. During an active period, exclusion and restoration require an audit reason; closed periods remain read-only. Deactivation copy explains that exclusion is a separate action.
 
+## MT LKS terminology
+
+All user-facing copy (web, PDF, Excel) uses the MT LKS glossary in `PRODUCT.md`: Peserta, Mentee, Mentor, Brand, Kelompok, Tahap Awal, Tahap Lanjutan, Tahap Mentoring, Peran. Stage labels stand alone without an `LKS` prefix. Sections below keep the original terms for history; read them through that glossary.
+
+Status pills and person initials stay hidden app-wide; layouts must not reserve grid tracks for them. The Mentor **Perlu perhatian** list therefore lays out only the member text and score. The exceptions are Aktivitas & Aturan, where each row shows an **Aktif** (evergreen) or **Nonaktif** (outlined) pill, and the Periode list, where each row shows its period status pill, because that state is the primary fact of the row.
+
+Admin record tables (Data Peserta, Aktivitas & Aturan, Periode, Peserta periode, Libur periode, Kalender Kerja) size the action track from the row width (a fixed width or `clamp()` with a percentage) rather than `auto`, so the header and every row share the same column positions; the **Aksi** header is right-aligned with its buttons. Column minimums keep the table inside the content area down to the 1100 px card-layout breakpoint.
+
+The Data Peserta and Peserta periode filter rows are an auto-fit grid (`minmax(12rem, 1fr)`) with the search field spanning two tracks, so selects wrap to a new line instead of being squeezed and clipped; they drop to two columns at 760 px and one at 440 px.
+
+The personal LKS page (Aktivitas Ibadah Saya) is a one-screen checklist for 3–5 activities: at 390×844 every checkbox sits above the mobile nav on first load, and at 1280×900 the whole list is visible. Each row is check · name and rule · status · **Catat beberapa tanggal**, on one band. When the list card is narrower than 560 px (container query, so it also applies at 901–1240 px beside the period summary), the bulk-date action becomes a 44 px calendar icon button whose accessible name includes the activity, and the plain status text becomes screen-reader-only because the checkbox and the inline error already show it. On phones the score becomes a strip under the title, the date and its note share a row, and **Kelola dispensasi menstruasi** moves below the list.
+
+The app shell names the product **MT LKS / Mentoring Spiritual** (sidebar and mobile top bar), matching the auth pages. Mentees and Mentors also see their brand in the top bar, before the account summary: the brand logo contained in a 32 px box (any aspect ratio stays whole) plus the brand name, separated from the account by a 1 px rule; on phones the "Brand" caption drops and the name truncates. Without a logo, the name stands alone; no initials are generated. The central Admin sees no brand slot. In **Kelola brand**, the logo field shows the current logo on white in a contained preview, a themed file button, and **Hapus logo** when a logo exists.
+
 ## Typography and product identity
 
 The application uses **Manrope** as its only web UI typeface. Heading, navigation, form, data, and metric hierarchy comes from the existing size and weight scale (400â€“800), not from a second display font. Authentication and document-verification pages follow the same rule. PDF generation uses its built-in **DejaVu Sans** consistently; it stays self-contained and avoids remote-font rendering changes that could break the one-page LKS layout.

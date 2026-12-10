@@ -126,6 +126,7 @@ Kebutuhan produksi minimum:
 - Migration yang menyimpan aturan atau riwayat periode bersifat forward-only. Jangan memakai `migrate:rollback` sebagai strategi rollback produksi; pulihkan kode lalu gunakan migration korektif yang tidak menghapus data bila diperlukan.
 - Jalankan migration forward-only sebelum kode aplikasi yang memakai kolom kebijakan baru. Sampai migration tersedia, aplikasi harus mempertahankan perilaku historis yang aman dan tidak menerapkan aturan baru secara diam-diam.
 - Migration `2026_12_02_000002_add_weekly_target_capacity_to_lks_periods` menambahkan penanda aturan kapasitas mingguan; periode tertutup saat migrasi memakai aturan sebelumnya, sedangkan periode aktif dan periode baru memakai aturan baru. Jalankan migrasi sebelum kode baru dan cadangkan database sesuai prosedur deployment.
+- Logo brand tersimpan di `backend/storage/app/private/department-logos` pada host (bind mount `./backend`). Deploy hanya memakai `git pull --ff-only`, sehingga file tidak terhapus; jangan menjalankan `git clean` di direktori aplikasi dan sertakan folder tersebut dalam backup bersama dump PostgreSQL.
 - Brevo SMTP untuk tautan reset password; konfigurasi dan verifikasinya ada pada [Panduan Brevo untuk Email Reset Password](Email Reset Password.md).
 - Scheduler Laravel aktif untuk pekerjaan rutin masa depan; tidak diperlukan worker queue permanen sebelum ada job asynchronous yang disetujui.
 - Log aplikasi terpusat atau setidaknya rotasi log server.

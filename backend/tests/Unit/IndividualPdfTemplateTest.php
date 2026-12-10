@@ -21,7 +21,7 @@ class IndividualPdfTemplateTest extends TestCase
             'logoPath' => null,
             'kotagedeJewelleryLogoPath' => null,
             'report' => [
-                'name' => 'Santri Uji',
+                'name' => 'Peserta Uji',
                 'level' => 'staff',
                 'category' => 'regular',
                 'gender' => 'ikhwan',

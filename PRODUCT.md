@@ -54,9 +54,29 @@ LKS operates in recurring, generally monthly periods. A Santri Karya checks comp
 - Recommendations are deterministic, warm, and data-specific: they state the current score or threshold gap and name at most two activities needing attention. When every activity meets its minimum but the final threshold is still missed, the two lowest activities are named instead. Closed-period recommendations remain immutable snapshots.
 - An Administrator can set a new temporary password for an active Santri Karya account when login recovery is needed. Existing account sessions end, the account must change it at the next entry, and every newly created or changed password must contain at least eight characters with mixed case, letters, numbers, symbols, and no known compromise; hashes already stored are never altered solely because this policy changes. Email identity is case-insensitive: legacy accounts remain discoverable regardless of letter case, while newly saved email addresses are canonical lowercase and cannot be duplicated by capitalization. Self-service password-reset requests never reveal whether an email is registered; active-account requests are audit-recorded without the token or password, are visible to Admin as accepted by the mailer rather than delivered to an inbox, and are limited per email and source IP.
 
+## MT LKS Terminology
+
+MT LKS is a copy of LKS Santri Karya for spiritual mentoring across three UMKM brands in one system with one central Admin. Mechanisms are unchanged; only user-facing terms differ. A Brand uses the existing department structure, and activities and periods are shared by all brands. Tahap Awal lasts three months from the mentoring start date, then becomes Tahap Lanjutan. Mentors still record LKS and are scored with the Mentor threshold.
+
+| Istilah lama (LKS Santri Karya) | Istilah MT LKS | Kode internal (tidak berubah) |
+|---|---|---|
+| LKS Santri Karya | MT LKS | — |
+| Santri Karya / Santri | Peserta | `santri` |
+| Staff | Mentee | `staff` |
+| Leader | Mentor | `leader` |
+| Departemen | Brand | `department` |
+| Tim | Kelompok | `team` |
+| Reguler | Tahap Lanjutan | `regular` |
+| Magang | Tahap Awal | `magang` |
+| Jenis LKS | Tahap Mentoring | `category` |
+| Level jabatan | Peran | `level` |
+| Tanggal mulai kerja | Tanggal mulai mentoring | `employment_started_on` |
+
+The rest of this document uses the original terms; read them through this table.
+
 ## Brand Commitments
 
-The product name is LKS Santri Karya. Individual LKS PDFs use the supplied original Yayasan Riyadhul Jannah Indonesia and Kotagede Jewellery logos as document identity. No broader web visual identity, palette, or typography has been provided; future web UI work must establish those choices through the Impeccable workflow rather than inventing a permanent brand direction here.
+The web product name is MT LKS. The individual PDF title reads **Program Mentoring Spiritual**. Individual LKS PDFs keep the supplied Yayasan Riyadhul Jannah Indonesia (left) and Kotagede Jewellery (right) logos and add the participant's brand logo and name under the title; brand summary PDFs show that brand's logo. Each brand logo is uploaded by the central Admin. Mentees and Mentors see their brand logo and name in the app header; the Admin sees MT LKS only. No broader web visual identity, palette, or typography has been provided; future web UI work must establish those choices through the Impeccable workflow rather than inventing a permanent brand direction here.
 
 ## Evidence on Hand
 

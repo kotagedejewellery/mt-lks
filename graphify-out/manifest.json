@@ -6,33 +6,33 @@
     "semantic_hash": ""
   },
   "PRODUCT.md": {
-    "mtime": 1796280192.8824651,
-    "seen": 1796280417.7775512,
-    "ast_hash": "0e0b3c36bf55a1ac284ba6105f799b8f",
+    "mtime": 1796877895.1374784,
+    "seen": 1796877919.3154752,
+    "ast_hash": "96925215d632090a263df4bf9c04363b",
     "semantic_hash": ""
   },
   "docs/Architecture System.md": {
-    "mtime": 1796278803.998043,
-    "seen": 1796279478.806189,
-    "ast_hash": "6873fd14e6545a0d7757071c76e87cc2",
+    "mtime": 1796877895.2642987,
+    "seen": 1796877919.3154974,
+    "ast_hash": "c58a074d49263be094581add7337cb2e",
     "semantic_hash": ""
   },
   "docs/Database Design.md": {
-    "mtime": 1796089205.0691063,
-    "seen": 1796089538.6868706,
-    "ast_hash": "924603e1e2b92587255fe218af1ac5ce",
+    "mtime": 1796877895.255748,
+    "seen": 1796877919.3155012,
+    "ast_hash": "df7b5ab1ad6cf7410ffbc9b01bb5579a",
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1796280192.8844728,
-    "seen": 1796280417.777572,
-    "ast_hash": "b038a0cc904767955374fa346f429f43",
+    "mtime": 1796877895.1374784,
+    "seen": 1796877919.315529,
+    "ast_hash": "f2b3f3169fec10101354b78b635258c1",
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
-    "mtime": 1796791082.493065,
-    "seen": 1796791111.3964882,
-    "ast_hash": "bae889c2f9c5d7d9e21bdf527c54ff0e",
+    "mtime": 1796877895.2671075,
+    "seen": 1796877919.3155348,
+    "ast_hash": "0244bef298e7161883022234b8c3e2e3",
     "semantic_hash": ""
   },
   "backend/app/Actions/Fortify/CreateNewUser.php": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "backend/database/seeders/DatabaseSeeder.php": {
-    "mtime": 1790644796.691839,
-    "seen": 1790645739.8856745,
-    "ast_hash": "537ffbe02cb011f4b86faf4a0b0fa707",
+    "mtime": 1796867899.8816752,
+    "seen": 1796869219.7954307,
+    "ast_hash": "2ebc93f9acd3ec2ef8cb004fe44f13ab",
     "semantic_hash": ""
   },
   "backend/package.json": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "backend/resources/views/pages/auth/forgot-password.blade.php": {
-    "mtime": 1794564071.9849024,
-    "seen": 1794564578.1497624,
-    "ast_hash": "98062e5f18a5eed7df15ceb259230342",
+    "mtime": 1796867405.6707873,
+    "seen": 1796867528.285888,
+    "ast_hash": "7372e9892b49f8369cb8261851d3df28",
     "semantic_hash": ""
   },
   "backend/resources/views/pages/auth/login.blade.php": {
-    "mtime": 1793846266.032879,
-    "seen": 1793846323.0097249,
-    "ast_hash": "0e12e4275a1c13fac2d0dc23b36a8b4f",
+    "mtime": 1796867405.743549,
+    "seen": 1796867528.2858899,
+    "ast_hash": "0e115aea7c6f10764894e160842251e1",
     "semantic_hash": ""
   },
   "backend/resources/views/pages/auth/register.blade.php": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "backend/resources/views/pages/auth/reset-password.blade.php": {
-    "mtime": 1795057679.8276494,
-    "seen": 1795058081.6809995,
-    "ast_hash": "dd4b08193353c1fe86893e4cd88f6942",
+    "mtime": 1796867405.811932,
+    "seen": 1796867528.285893,
+    "ast_hash": "a54d85c001eaef205c801e0317329615",
     "semantic_hash": ""
   },
   "backend/resources/views/pages/auth/two-factor-challenge.blade.php": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "backend/routes/web.php": {
-    "mtime": 1796278660.0978918,
-    "seen": 1796279478.8060122,
-    "ast_hash": "610c601261a9300c961b48bcc872d8ae",
+    "mtime": 1796876622.031742,
+    "seen": 1796877919.31533,
+    "ast_hash": "a6e8c55ae84eeb0a31939c4966394ac1",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/AuthenticationTest.php": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/DashboardTest.php": {
-    "mtime": 1794541391.8639948,
-    "seen": 1794541468.343655,
-    "ast_hash": "6bc96fea18d151dd7de70af79d0a99ac",
+    "mtime": 1796864791.8611605,
+    "seen": 1796867528.2859433,
+    "ast_hash": "c2e19cf8b81541f45449683a422d4522",
     "semantic_hash": ""
   },
   "backend/tests/Feature/ExampleTest.php": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1796279258.852441,
-    "seen": 1796279478.8061237,
-    "ast_hash": "99a44793466bfa09874b3c183285197b",
+    "mtime": 1796877099.8261988,
+    "seen": 1796877919.3154316,
+    "ast_hash": "80d53ceb37ff528335683d3849a37500",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "frontend/index.html": {
-    "mtime": 1794974144.1390057,
-    "seen": 1794974185.6108394,
-    "ast_hash": "0e968a2fd9f993545421b0f4d0d628d0",
+    "mtime": 1796877086.1928728,
+    "seen": 1796877919.3155367,
+    "ast_hash": "a3e8c96042da21b2c21f33181c69db81",
     "semantic_hash": ""
   },
   "backend/public/apple-touch-icon.png": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "frontend/login.html": {
-    "mtime": 1793668683.028455,
-    "seen": 1793668735.9833548,
-    "ast_hash": "febc38bb0586356a82171932783b38e8",
+    "mtime": 1796864792.823254,
+    "seen": 1796867528.2860258,
+    "ast_hash": "abc326121552be144db570af868d2bbd",
     "semantic_hash": ""
   },
   "compose.yml": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "backend/app/Models/Department.php": {
-    "mtime": 1790648594.1604335,
-    "seen": 1790649139.6200607,
-    "ast_hash": "9fe7d23a00b84d41ea7f3be572945220",
+    "mtime": 1796876622.031742,
+    "seen": 1796877919.314897,
+    "ast_hash": "abbcc47c7e0b599af6620e13e24d8caa",
     "semantic_hash": ""
   },
   "backend/app/Models/LksActivity.php": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "backend/app/Services/PeriodActivationService.php": {
-    "mtime": 1796033223.3918262,
-    "seen": 1796033290.8239985,
-    "ast_hash": "c77b4ebfdb8fe1f5a7a3aa47f18ebdb5",
+    "mtime": 1796864791.187132,
+    "seen": 1796867528.2857163,
+    "ast_hash": "1e6d3a60ee609b3e6155af7f1e608b26",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/ChecklistController.php": {
@@ -774,15 +774,15 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/DashboardController.php": {
-    "mtime": 1796193935.3975782,
-    "seen": 1796194383.2797852,
-    "ast_hash": "664c44f5144c61e84b0e8ee2cd0804c9",
+    "mtime": 1796876802.3124971,
+    "seen": 1796877919.3148425,
+    "ast_hash": "86d22f4212f1cd3e481aa9ef44d02b48",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/PeriodController.php": {
-    "mtime": 1796030618.5578668,
-    "seen": 1796030774.0405004,
-    "ast_hash": "23e6f3da9c1b38ccfad5c514cc9c7c2c",
+    "mtime": 1796864791.473848,
+    "seen": 1796867528.285614,
+    "ast_hash": "ca8796bb72218d04ec7d36f54c68d21a",
     "semantic_hash": ""
   },
   "backend/app/Http/Requests/Lks/ActivatePeriodRequest.php": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/OrganizationController.php": {
-    "mtime": 1796089168.5297132,
-    "seen": 1796089538.6862268,
-    "ast_hash": "b5d3de1250d31bf0a29ea46fed7c1c4a",
+    "mtime": 1796864791.378218,
+    "seen": 1796867528.2856088,
+    "ast_hash": "f5320adbfec9913385bde7ee25cebc84",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/PeriodConfigurationController.php": {
@@ -822,15 +822,15 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/RecapController.php": {
-    "mtime": 1796185883.8284872,
-    "seen": 1796186432.535588,
-    "ast_hash": "dd28a8b81f5de51f26b2a44504f3e47a",
+    "mtime": 1796864791.5066364,
+    "seen": 1796867528.2856197,
+    "ast_hash": "763f3ef6e9517e61916c728a9cb42664",
     "semantic_hash": ""
   },
   "backend/app/Services/LksScoreCalculator.php": {
-    "mtime": 1796193935.3985603,
-    "seen": 1796194383.2798982,
-    "ast_hash": "a9ae9085481596c243a028f0af20c804",
+    "mtime": 1796864791.1602023,
+    "seen": 1796867528.2857108,
+    "ast_hash": "c6a00df9e71cc2e13f5a531797772601",
     "semantic_hash": ""
   },
   ".impeccable/critique/2026-09-29T06-52-35Z__frontend-index-html.md": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/LksCoreTest.php": {
-    "mtime": 1796186033.1985514,
-    "seen": 1796186432.5361333,
-    "ast_hash": "e1bffc687449e36172dc0eefe3c4845f",
+    "mtime": 1796864792.2403977,
+    "seen": 1796867528.2859468,
+    "ast_hash": "7886ded06be6eb984e8890d22b057837",
     "semantic_hash": ""
   },
   "docs/Email Reset Password.md": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/LksExportController.php": {
-    "mtime": 1796184894.9055753,
-    "seen": 1796185089.8199787,
-    "ast_hash": "e8dc278995bd45d66062cd2bc12d841e",
+    "mtime": 1796876977.262088,
+    "seen": 1796877919.3148537,
+    "ast_hash": "8a15691c33867bb34b6d4c09bbee12aa",
     "semantic_hash": ""
   },
   "backend/config/lks-export.php": {
@@ -972,21 +972,21 @@
     "semantic_hash": ""
   },
   "backend/resources/views/pdf/lks-individual.blade.php": {
-    "mtime": 1793956688.0665588,
-    "seen": 1793956970.0074058,
-    "ast_hash": "02d59a82e4af767f66f3496f4cac1063",
+    "mtime": 1796876890.7513497,
+    "seen": 1796877919.3153162,
+    "ast_hash": "fe6422fc349a3d78ed78b9e89cbfe520",
     "semantic_hash": ""
   },
   "backend/resources/views/pdf/lks-period-summary.blade.php": {
-    "mtime": 1796183906.8656843,
-    "seen": 1796184025.6592662,
-    "ast_hash": "afa090bc7ed3423995e43da33665ad01",
+    "mtime": 1796864791.6419213,
+    "seen": 1796867528.285923,
+    "ast_hash": "02b56f78fcb53d6e78b9c5b3e9e09b2c",
     "semantic_hash": ""
   },
   "docs/PDF Export LKS.md": {
-    "mtime": 1796185013.220858,
-    "seen": 1796185089.8207064,
-    "ast_hash": "ff4b43b1ba1d428cbb0582dd408a8c38",
+    "mtime": 1796877895.2671075,
+    "seen": 1796877919.3155143,
+    "ast_hash": "3623134c81c0eb53aacd3d1e5473c6cc",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/DocumentSignatoryController.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796280192.8859813,
-    "seen": 1796280417.7775493,
-    "ast_hash": "34efb15d3b5d03ae2808427914f848f4",
+    "mtime": 1796877895.4157207,
+    "seen": 1796877919.315472,
+    "ast_hash": "977e5d93646e9694810d3cb639e67367",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1122,15 +1122,15 @@
     "semantic_hash": ""
   },
   "backend/tests/Unit/LksParticipantRankingTest.php": {
-    "mtime": 1793847844.3733163,
-    "seen": 1793848180.2503116,
-    "ast_hash": "6e0f984a6a0bfba5c8ee77de0147c756",
+    "mtime": 1796864791.900071,
+    "seen": 1796867528.2859683,
+    "ast_hash": "6497d8138f96fcc80abd82675c899510",
     "semantic_hash": ""
   },
   "backend/tests/Unit/IndividualPdfTemplateTest.php": {
-    "mtime": 1793956894.9375029,
-    "seen": 1793956970.0074735,
-    "ast_hash": "42486d9ca69680a164b63d7fe46f28a4",
+    "mtime": 1796864791.8931048,
+    "seen": 1796867528.2859669,
+    "ast_hash": "afe1e8b5a69fb7766753ed6cae2f4d04",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/MenstruationDispensationController.php": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/leader-report.test.cjs": {
-    "mtime": 1796106431.9829004,
-    "seen": 1796106473.286203,
-    "ast_hash": "6102e28c2e8334c6c8fa4bdc375ef541",
+    "mtime": 1796864792.8383584,
+    "seen": 1796867528.2859788,
+    "ast_hash": "92b2d7c8ec46965d796565689384b952",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_12_01_000000_allow_anonymous_recorders.php": {
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/personal-checklist-history.test.cjs": {
-    "mtime": 1796182764.3964055,
-    "seen": 1796182800.727597,
-    "ast_hash": "50e6012f4b50cb7e0df205756b1a8007",
+    "mtime": 1796864792.8507652,
+    "seen": 1796867528.2859821,
+    "ast_hash": "e83b666db2171b220b85c0cebe8dfac5",
     "semantic_hash": ""
   },
   "scripts/test-personal-history.sh": {
@@ -1218,21 +1218,21 @@
     "semantic_hash": ""
   },
   "backend/resources/views/pdf/lks-scoped-summary.blade.php": {
-    "mtime": 1796183901.7114623,
-    "seen": 1796184025.6592703,
-    "ast_hash": "655edf9b207af7dbe3b7f1be0d08ffd6",
+    "mtime": 1796876977.2630897,
+    "seen": 1796877919.3153212,
+    "ast_hash": "8bfc48fabdb89ebd26c814fd8f6cc10a",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/ScopedPeriodPdfTest.php": {
-    "mtime": 1796184040.1078768,
-    "seen": 1796184090.432378,
-    "ast_hash": "f7489d2dce55fefde29a6e6ce3201e59",
+    "mtime": 1796864792.2976253,
+    "seen": 1796867528.2859523,
+    "ast_hash": "8db6bc51ba6e8aac73a80dfbc2691cad",
     "semantic_hash": ""
   },
   "frontend/tests/report-pdf-controls.test.cjs": {
-    "mtime": 1796278616.2206068,
-    "seen": 1796279478.8061385,
-    "ast_hash": "557da97125438dc7998961a4786d2530",
+    "mtime": 1796864792.857718,
+    "seen": 1796867528.2859836,
+    "ast_hash": "716e8ad2e301d63099916f10af6d7392",
     "semantic_hash": ""
   },
   "frontend/tests/personal-checklist-dialog.browser.test.cjs": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/SummaryVerificationTest.php": {
-    "mtime": 1796184927.2810726,
-    "seen": 1796185089.820544,
-    "ast_hash": "4fea746bb6a72765f41ac37770b45975",
+    "mtime": 1796864792.3044405,
+    "seen": 1796867528.2859538,
+    "ast_hash": "31e7c76d65c562d6b072579be65ba4e7",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_12_02_000002_add_weekly_target_capacity_to_lks_periods.php": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/PeriodSpreadsheetController.php": {
-    "mtime": 1796280234.8875906,
-    "seen": 1796280417.7771714,
-    "ast_hash": "d85cc98be46356e9c3cf8c2d3ca58cd0",
+    "mtime": 1796864791.4852016,
+    "seen": 1796867528.285617,
+    "ast_hash": "96e312bda068891ae0028cc9c804b0ec",
     "semantic_hash": ""
   },
   "backend/app/Services/LksSpreadsheetWriter.php": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/PeriodSpreadsheetTest.php": {
-    "mtime": 1796280234.8875906,
-    "seen": 1796280417.7775004,
-    "ast_hash": "799755c7e17e08471d35b736f6c9bb2d",
+    "mtime": 1796864792.2605796,
+    "seen": 1796867528.285949,
+    "ast_hash": "d3ff6ea46ae20a3a7e0bd6697093931b",
     "semantic_hash": ""
   },
   "backend/tests/Unit/LksSpreadsheetWriterTest.php": {
@@ -1296,15 +1296,39 @@
     "semantic_hash": ""
   },
   "frontend/tests/spreadsheet-preview.browser.test.cjs": {
-    "mtime": 1796279152.4267652,
-    "seen": 1796279478.806143,
-    "ast_hash": "c44f09d71d7c1af7f5165bc408903563",
+    "mtime": 1796864792.8645484,
+    "seen": 1796867528.2859848,
+    "ast_hash": "5e1c95eb9dc110e374e3f95985813062",
     "semantic_hash": ""
   },
   "compose.production.yml": {
     "mtime": 1796791081.6855288,
     "seen": 1796791111.3964436,
     "ast_hash": "4d2aca8066f689b3384e02ebb6c54a43",
+    "semantic_hash": ""
+  },
+  "backend/tests/Feature/DatabaseSeederTest.php": {
+    "mtime": 1796867848.0798903,
+    "seen": 1796869219.795598,
+    "ast_hash": "6be742db69f967890312a5fe9d529834",
+    "semantic_hash": ""
+  },
+  "backend/app/Http/Controllers/Lks/DepartmentLogoController.php": {
+    "mtime": 1796876767.25623,
+    "seen": 1796877919.3148458,
+    "ast_hash": "ee4d54c5dddc0fdaa2ec2e05365751ee",
+    "semantic_hash": ""
+  },
+  "backend/database/migrations/2026_12_10_000000_add_logo_path_to_departments_table.php": {
+    "mtime": 1796876621.846429,
+    "seen": 1796877919.3151653,
+    "ast_hash": "546f346fc32d741e056ec75d377ca441",
+    "semantic_hash": ""
+  },
+  "backend/tests/Feature/Lks/DepartmentLogoTest.php": {
+    "mtime": 1796876937.2158544,
+    "seen": 1796877919.315365,
+    "ast_hash": "c60029d1ec9abf62dda4bebdd30fd072",
     "semantic_hash": ""
   }
 }

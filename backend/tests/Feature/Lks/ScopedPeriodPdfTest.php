@@ -22,10 +22,10 @@ class ScopedPeriodPdfTest extends TestCase
     {
         $admin = User::factory()->create();
         $admin->roles()->attach(Role::query()->where('code', 'admin')->firstOrFail());
-        $leader = User::factory()->create(['name' => 'Leader']);
+        $leader = User::factory()->create(['name' => 'Mentor']);
         $otherLeader = User::factory()->create(['name' => 'Alpha']);
-        $staff = User::factory()->create(['name' => 'Staff']);
-        $other = User::factory()->create(['name' => 'Departemen lain']);
+        $staff = User::factory()->create(['name' => 'Mentee']);
+        $other = User::factory()->create(['name' => 'Brand lain']);
         $excluded = User::factory()->create(['name' => 'Dikecualikan']);
         $period = LksPeriod::query()->create([
             'name' => 'Uji', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30',
@@ -63,11 +63,11 @@ class ScopedPeriodPdfTest extends TestCase
         $verification = LksSummaryVerification::query()->sole();
         $this->assertStringStartsWith('data:image/svg+xml;base64,', $captured['verificationQrDataUri']);
         $this->get(route('lks.verification.summary', $verification))->assertOk()
-            ->assertSee('Rekap Departemen: Selling')->assertSee('Uji')->assertSee($verification->document_code)
-            ->assertDontSee('Leader')->assertDontSee('Staff');
+            ->assertSee('Rekap Brand: Selling')->assertSee('Uji')->assertSee($verification->document_code)
+            ->assertDontSee('Mentor')->assertDontSee('Mentee');
         $this->actingAs($admin)->get($url.'?report=department&department_id='.$department)->assertOk();
         $this->assertSame(1, LksSummaryVerification::query()->count());
-        $this->assertEqualsCanonicalizing(['Leader', 'Alpha', 'Staff'], $captured['rows']->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['Mentor', 'Alpha', 'Mentee'], $captured['rows']->pluck('name')->all());
         $this->assertSame('Aktivitas 7', $captured['activityColumns']->last()['name']);
         $html = view('pdf.lks-scoped-summary', $captured)->render();
         $this->assertSame(2, substr_count($html, 'alt="QR verifikasi rekap"'));
@@ -75,17 +75,17 @@ class ScopedPeriodPdfTest extends TestCase
         $this->assertStringContainsString('Predikat', $html);
         $this->assertStringContainsString('Rekomendasi', $html);
         $this->assertStringContainsString('Aktivitas 7', $html);
-        $this->assertMatchesRegularExpression('/Aktivitas 7.*?Leader.*?100%/s', $html);
+        $this->assertMatchesRegularExpression('/Aktivitas 7.*?Mentor.*?100%/s', $html);
         $this->actingAs($admin)->get($url.'?report=leaders')->assertOk();
-        $this->assertSame(['Leader', 'Alpha'], $captured['rows']->pluck('name')->all());
+        $this->assertSame(['Mentor', 'Alpha'], $captured['rows']->pluck('name')->all());
         $this->assertTrue($captured['teamAverages']->has($leader->id));
         $this->actingAs($admin)->get($url.'?report=leaders&sort=name')->assertOk();
-        $this->assertSame(['Alpha', 'Leader'], $captured['rows']->pluck('name')->all());
+        $this->assertSame(['Alpha', 'Mentor'], $captured['rows']->pluck('name')->all());
         $this->actingAs($admin)->get($url.'?report=leaders&sort=team')->assertOk();
-        $this->assertSame(['Leader', 'Alpha'], $captured['rows']->pluck('name')->all());
+        $this->assertSame(['Mentor', 'Alpha'], $captured['rows']->pluck('name')->all());
         $this->actingAs($admin)->get($url.'?report=staff')->assertOk();
-        $this->assertSame(['Staff'], array_column($captured['rankings']['ikhwan']['highest'], 'name'));
-        $this->assertSame(['Departemen lain'], array_column($captured['rankings']['akhwat']['highest'], 'name'));
+        $this->assertSame(['Mentee'], array_column($captured['rankings']['ikhwan']['highest'], 'name'));
+        $this->assertSame(['Brand lain'], array_column($captured['rankings']['akhwat']['highest'], 'name'));
         $this->assertSame([], $captured['rankings']['ikhwan']['lowest']);
         $this->actingAs($admin)->get($url.'?report=department&department_id='.Str::uuid())->assertNotFound();
         $this->actingAs($admin)->getJson($url.'?report=unknown')->assertUnprocessable()->assertJsonValidationErrors('report');
@@ -93,10 +93,10 @@ class ScopedPeriodPdfTest extends TestCase
         $this->actingAs($admin)->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertSame(6, LksSummaryVerification::query()->count());
         $staffSnapshot = PeriodParticipantSnapshot::query()->where('period_id', $period->id)->where('user_id', $staff->id)->firstOrFail();
-        $staffSnapshot->update(['participant_name_snapshot' => 'Staff berubah']);
+        $staffSnapshot->update(['participant_name_snapshot' => 'Mentee berubah']);
         $this->actingAs($admin)->get($url.'?report=department&department_id='.$department)->assertOk();
         $this->assertSame(7, LksSummaryVerification::query()->count());
-        $staffSnapshot->update(['participant_name_snapshot' => 'Staff']);
+        $staffSnapshot->update(['participant_name_snapshot' => 'Mentee']);
         $staffSnapshot->delete();
         $this->actingAs($admin)->get($url.'?report=department&department_id='.$department)->assertOk();
         $this->assertSame(8, LksSummaryVerification::query()->count());

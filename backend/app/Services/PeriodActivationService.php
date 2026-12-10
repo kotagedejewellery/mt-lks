@@ -111,7 +111,7 @@ class PeriodActivationService
 
             $profile->loadMissing(['user', 'department', 'team.leader']);
             if ($profile->status !== 'active') {
-                throw ValidationException::withMessages(['santri' => 'Hanya Santri Karya aktif yang dapat menjadi peserta.']);
+                throw ValidationException::withMessages(['santri' => 'Hanya Peserta aktif yang dapat menjadi peserta.']);
             }
 
             $this->assertProfileOrganization($profile);
@@ -323,7 +323,7 @@ class PeriodActivationService
     {
         if ($profile->team !== null && $profile->department_id !== $profile->team->department_id) {
             throw ValidationException::withMessages([
-                'santri' => 'Departemen Santri Karya harus sama dengan departemen timnya.',
+                'santri' => 'Brand Peserta harus sama dengan brand timnya.',
             ]);
         }
     }

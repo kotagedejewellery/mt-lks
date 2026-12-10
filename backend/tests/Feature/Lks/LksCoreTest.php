@@ -720,7 +720,7 @@ class LksCoreTest extends TestCase
         $otherDepartment = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
         $team = Team::query()->create(['department_id' => $department->id, 'code' => 'MKT-DIG', 'name' => 'Digital', 'is_active' => true]);
         $otherTeam = Team::query()->create(['department_id' => $otherDepartment->id, 'code' => 'OPS-GUD', 'name' => 'Gudang', 'is_active' => true]);
-        $leader = $this->userWithRole('leader', ['name' => 'Rahmad Leader']);
+        $leader = $this->userWithRole('leader', ['name' => 'Rahmad Mentor']);
         $team->update(['leader_user_id' => $leader->id]);
         $matchingUser = $this->userWithRole('santri', ['name' => 'Zhafron Firdaus']);
         $otherUser = $this->userWithRole('santri', ['name' => 'Anggota Operasional']);
@@ -771,8 +771,8 @@ class LksCoreTest extends TestCase
     public function test_admin_can_filter_period_participants_by_placement_checklist_and_category(): void
     {
         $admin = $this->userWithRole('admin');
-        $regularUser = $this->userWithRole('santri', ['name' => 'Staff Reguler']);
-        $magangUser = $this->userWithRole('santri', ['name' => 'Staff Magang']);
+        $regularUser = $this->userWithRole('santri', ['name' => 'Mentee Tahap Lanjutan']);
+        $magangUser = $this->userWithRole('santri', ['name' => 'Mentee Tahap Awal']);
         $department = Department::query()->create(['code' => 'MKT', 'name' => 'Marketing', 'is_active' => true]);
         $team = Team::query()->create(['department_id' => $department->id, 'code' => 'MKT-DIG', 'name' => 'Digital', 'is_active' => true]);
         $period = $this->period($admin, ['status' => 'active']);
@@ -822,7 +822,7 @@ class LksCoreTest extends TestCase
     public function test_creating_santri_uses_the_selected_team_as_the_single_placement_source(): void
     {
         $admin = $this->userWithRole('admin');
-        $leader = $this->userWithRole('leader', ['name' => 'Leader Tim']);
+        $leader = $this->userWithRole('leader', ['name' => 'Mentor Kelompok']);
         $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
         $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'leader_user_id' => $leader->id, 'is_active' => true]);
         SantriProfile::query()->create(['user_id' => $leader->id, 'gender' => 'ikhwan', 'department_id' => $department->id, 'team_id' => $team->id, 'level' => 'leader', 'status' => 'active']);
@@ -946,7 +946,7 @@ class LksCoreTest extends TestCase
 
         $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token')->actingAs($admin)
             ->postJson(route('api.lks.admin.santri.store'), [
-                'name' => 'Magang Leader',
+                'name' => 'Tahap Awal Mentor',
                 'email' => 'magang-leader@example.test',
                 'temporary_password' => 'passwordsementara123',
                 'temporary_password_confirmation' => 'passwordsementara123',
@@ -964,7 +964,7 @@ class LksCoreTest extends TestCase
     public function test_admin_cannot_change_magang_to_leader(): void
     {
         $admin = $this->userWithRole('admin');
-        $santri = $this->userWithRole('santri', ['name' => 'Santri Magang']);
+        $santri = $this->userWithRole('santri', ['name' => 'Peserta Tahap Awal']);
         $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
         $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'is_active' => true]);
         $profile = SantriProfile::query()->create(['user_id' => $santri->id, 'gender' => 'ikhwan', 'department_id' => $department->id, 'team_id' => $team->id, 'category' => 'magang', 'level' => 'staff', 'status' => 'active']);
@@ -986,7 +986,7 @@ class LksCoreTest extends TestCase
     public function test_admin_cannot_assign_magang_as_team_leader(): void
     {
         $admin = $this->userWithRole('admin');
-        $magang = $this->userWithRole('leader', ['name' => 'Magang Lama']);
+        $magang = $this->userWithRole('leader', ['name' => 'Tahap Awal Lama']);
         $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
         $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'is_active' => true]);
         SantriProfile::query()->create(['user_id' => $magang->id, 'gender' => 'ikhwan', 'department_id' => $department->id, 'team_id' => $team->id, 'category' => 'magang', 'level' => 'leader', 'status' => 'active']);
@@ -1575,7 +1575,7 @@ class LksCoreTest extends TestCase
             'rule_version' => $activity->fresh()->ruleVersion(true),
             'target_count' => 6, 'minimum_target_count' => 3, 'max_per_week' => 2,
             'allowed_weekdays' => [1, 3], 'applicable_genders' => ['akhwat'],
-            'is_active' => true, 'menstruation_exempt' => true, 'reason' => 'Koreksi Magang',
+            'is_active' => true, 'menstruation_exempt' => true, 'reason' => 'Koreksi Tahap Awal',
         ])->assertOk();
         $activity->refresh();
         $this->assertSame(4, $activity->target_count);
@@ -1988,7 +1988,7 @@ class LksCoreTest extends TestCase
     {
         $admin = $this->userWithRole('admin');
         $leader = $this->userWithRole('leader');
-        $member = $this->userWithRole('santri', ['name' => 'Anggota Leader']);
+        $member = $this->userWithRole('santri', ['name' => 'Anggota Mentor']);
         $other = $this->userWithRole('santri', ['name' => 'Anggota Lain']);
         $period = $this->period($admin, ['status' => 'active']);
         $this->periodActivity($period, 1);
@@ -2029,7 +2029,7 @@ class LksCoreTest extends TestCase
         $leader = $this->userWithRole('leader');
         $member = $this->userWithRole('santri');
         $other = $this->userWithRole('santri');
-        $teamPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Riwayat Tim']);
+        $teamPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Riwayat Kelompok']);
         $personalPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Riwayat Pribadi']);
         $otherPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Riwayat Lain']);
         $this->participant($teamPeriod, $member, $leader);
@@ -2232,7 +2232,7 @@ class LksCoreTest extends TestCase
         $activity = $this->periodActivity($period, 1);
 
         foreach (range(1, 4) as $index) {
-            $santri = $this->userWithRole('santri', ['name' => "Santri {$index}"]);
+            $santri = $this->userWithRole('santri', ['name' => "Peserta {$index}"]);
             $participant = $this->participant($period, $santri);
             $this->checklist($participant, $activity, $santri, '2026-01-02');
         }
@@ -2254,7 +2254,7 @@ class LksCoreTest extends TestCase
         $leader = $this->userWithRole('leader');
         $member = $this->userWithRole('santri');
         $period = $this->period($admin, [
-            'name' => 'Riwayat Tim Lintas Tahun',
+            'name' => 'Riwayat Kelompok Lintas Tahun',
             'status' => 'closed',
             'start_date' => '2025-12-15',
             'end_date' => '2026-01-15',
@@ -2319,8 +2319,8 @@ class LksCoreTest extends TestCase
         $admin = $this->userWithRole('admin');
         $leader = $this->userWithRole('leader');
         $member = $this->userWithRole('santri');
-        $teamActive = $this->period($admin, ['name' => 'Aktif Tim', 'status' => 'active']);
-        $teamClosed = $this->period($admin, ['name' => 'Riwayat Tim', 'status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
+        $teamActive = $this->period($admin, ['name' => 'Aktif Kelompok', 'status' => 'active']);
+        $teamClosed = $this->period($admin, ['name' => 'Riwayat Kelompok', 'status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
         $personalClosed = $this->period($admin, ['name' => 'Riwayat Pribadi', 'status' => 'closed', 'end_date' => now()->subMonths(2)->toDateString()]);
         $otherClosed = $this->period($admin, ['name' => 'Riwayat Lain', 'status' => 'closed', 'end_date' => now()->subMonths(3)->toDateString()]);
         $this->participant($teamActive, $member, $leader);
@@ -2509,8 +2509,8 @@ class LksCoreTest extends TestCase
         $leader = $this->userWithRole('leader');
         $member = $this->userWithRole('santri');
         $other = $this->userWithRole('santri');
-        $teamPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Tren Tim']);
-        $personalPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Tren Pribadi Leader']);
+        $teamPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Tren Kelompok']);
+        $personalPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Tren Pribadi Mentor']);
         $otherPeriod = $this->period($admin, ['status' => 'closed', 'name' => 'Tren Lain']);
         $this->participant($teamPeriod, $member, $leader);
         $this->participant($personalPeriod, $leader);

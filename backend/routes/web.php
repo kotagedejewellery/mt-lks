@@ -4,6 +4,7 @@ use App\Http\Controllers\PrototypeDashboardController;
 use App\Http\Controllers\Lks\ChecklistController;
 use App\Http\Controllers\Lks\AccountController;
 use App\Http\Controllers\Lks\DashboardController;
+use App\Http\Controllers\Lks\DepartmentLogoController;
 use App\Http\Controllers\Lks\DocumentSignatoryController;
 use App\Http\Controllers\Lks\DocumentVerificationController;
 use App\Http\Controllers\Lks\LksExportController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'active-user'])->group(function () {
         Route::put('account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
         Route::put('account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+        Route::get('departments/{department}/logo', [DepartmentLogoController::class, 'show'])->name('departments.logo');
         Route::get('recap', RecapController::class)->name('recap');
         Route::get('department-trends', [RecapController::class, 'departmentTrends'])->name('department-trends');
         Route::get('role-trends', [RecapController::class, 'roleTrends'])->name('role-trends');
@@ -86,6 +88,8 @@ Route::middleware(['auth', 'active-user'])->group(function () {
             Route::post('departments', [OrganizationController::class, 'storeDepartment'])->name('departments.store');
             Route::patch('departments/{department}', [OrganizationController::class, 'updateDepartment'])->name('departments.update');
             Route::delete('departments/{department}', [OrganizationController::class, 'destroyDepartment'])->name('departments.destroy');
+            Route::post('departments/{department}/logo', [DepartmentLogoController::class, 'store'])->name('departments.logo.store');
+            Route::delete('departments/{department}/logo', [DepartmentLogoController::class, 'destroy'])->name('departments.logo.destroy');
             Route::post('teams', [OrganizationController::class, 'storeTeam'])->name('teams.store');
             Route::patch('teams/{team}', [OrganizationController::class, 'updateTeam'])->name('teams.update');
             Route::delete('teams/{team}', [OrganizationController::class, 'destroyTeam'])->name('teams.destroy');

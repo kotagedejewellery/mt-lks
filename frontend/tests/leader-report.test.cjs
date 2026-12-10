@@ -13,19 +13,19 @@ vm.runInNewContext(source.slice(source.indexOf('function percentage('), source.i
 vm.runInNewContext(source.slice(source.indexOf('function participantStatus('), source.indexOf('\nfunction renderActivityProgress(')), context);
 vm.runInNewContext(source.slice(source.indexOf('function reportGroups('), source.indexOf('\nfunction renderReportBars(')), context);
 const roundedGroup = context.reportGroups([
-  { leader_user_id: 'team', leader: 'Tim', final_percentage: 90.04 },
-  { leader_user_id: 'team', leader: 'Tim', final_percentage: 90.05 },
+  { leader_user_id: 'team', leader: 'Kelompok', final_percentage: 90.04 },
+  { leader_user_id: 'team', leader: 'Kelompok', final_percentage: 90.05 },
 ], 'leader')[0];
 assert.equal(roundedGroup.averagePercentage, 90.05);
 
-const leaders = Array.from({ length: 16 }, (_, index) => ({ participant_id: `id-${index}`, user_id: `user-${index}`, name: `Leader ${index}`, level: 'leader', team: 'Tim', final_percentage: 50, passing_threshold: 90, final_status: 'belum_tuntas' }));
+const leaders = Array.from({ length: 16 }, (_, index) => ({ participant_id: `id-${index}`, user_id: `user-${index}`, name: `Mentor ${index}`, level: 'leader', team: 'Kelompok', final_percentage: 50, passing_threshold: 90, final_status: 'belum_tuntas' }));
 const period = { id: 'period-1' };
-const html = context.renderLeaderIndividuals([...leaders, { name: 'Staff', level: 'staff' }], period);
+const html = context.renderLeaderIndividuals([...leaders, { name: 'Mentee', level: 'staff' }], period);
 assert.equal((html.match(/role="listitem"/g) ?? []).length, 16);
-assert.ok(!html.includes('>Staff<'));
+assert.ok(!html.includes('>Mentee<'));
 assert.ok(html.includes('50%') && html.includes('Ambang 90%'));
-assert.ok(context.renderLeaderIndividuals([], period).includes('Tidak ada peserta Leader'));
-assert.ok(context.renderLeaderIndividuals([{ ...leaders[0], name: '<Leader>' }], period).includes('&lt;Leader&gt;'));
+assert.ok(context.renderLeaderIndividuals([], period).includes('Tidak ada peserta Mentor'));
+assert.ok(context.renderLeaderIndividuals([{ ...leaders[0], name: '<Mentor>' }], period).includes('&lt;Mentor&gt;'));
 const zero = context.renderLeaderIndividuals([{ ...leaders[0], participant_id: 'leader-1', final_percentage: 0 }], { id: 'period-1' });
 assert.ok(zero.includes('Belum mulai'));
 assert.ok(zero.includes('data-recap-member="leader-1"'));
@@ -36,11 +36,11 @@ assert.ok(context.renderLeaderIndividuals([{ ...leaders[0], final_status: 'belum
 assert.ok(context.renderLeaderIndividuals([leaders[0]], { id: 'closed-period' }).includes('data-recap-period-id="closed-period"'));
 assert.ok(context.renderLeaderIndividuals([{ ...leaders[0], participant_id: '"<id>' }], period).includes('data-recap-member="&quot;&lt;id&gt;"'));
 const withTeam = context.renderLeaderIndividuals([leaders[0], leaders[1]], period, [{ id: 'user-0', averagePercentage: 78.2, tuntasCount: 17, participantCount: 23 }]);
-assert.ok(withTeam.includes('Individu 50%') && withTeam.includes('Tim 78,2%') && withTeam.includes('17 dari 23 tuntas') && withTeam.includes('Tim —'));
-assert.ok(context.renderLeaderIndividuals([leaders[0]], period, [{ id: 'user-0', averagePercentage: 0, tuntasCount: 0, participantCount: 1 }]).includes('Tim 0%'));
-const missingLeader = context.renderLeaderIndividuals([], period, [{ id: 'former', name: 'Leader Lama', averagePercentage: 75, tuntasCount: 2, participantCount: 3 }]);
-assert.ok(missingLeader.includes('Leader Lama') && missingLeader.includes('2 dari 3 tuntas') && missingLeader.includes('Individu —'));
-assert.ok(context.renderLeaderIndividuals([], period, [{ id: 'former', name: '<Leader Lama>', averagePercentage: 0, tuntasCount: 0, participantCount: 1 }]).includes('&lt;Leader Lama&gt;'));
+assert.ok(withTeam.includes('Individu 50%') && withTeam.includes('Kelompok 78,2%') && withTeam.includes('17 dari 23 tuntas') && withTeam.includes('Kelompok —'));
+assert.ok(context.renderLeaderIndividuals([leaders[0]], period, [{ id: 'user-0', averagePercentage: 0, tuntasCount: 0, participantCount: 1 }]).includes('Kelompok 0%'));
+const missingLeader = context.renderLeaderIndividuals([], period, [{ id: 'former', name: 'Mentor Lama', averagePercentage: 75, tuntasCount: 2, participantCount: 3 }]);
+assert.ok(missingLeader.includes('Mentor Lama') && missingLeader.includes('2 dari 3 tuntas') && missingLeader.includes('Individu —'));
+assert.ok(context.renderLeaderIndividuals([], period, [{ id: 'former', name: '<Mentor Lama>', averagePercentage: 0, tuntasCount: 0, participantCount: 1 }]).includes('&lt;Mentor Lama&gt;'));
 const sortLeaders = [
   { ...leaders[0], name: 'Budi', final_percentage: 0 },
   { ...leaders[1], name: 'Citra', final_percentage: 90 },
@@ -69,10 +69,10 @@ context.renderTrendWindowNavigation = () => '<nav>Periode sebelumnya</nav>';
 vm.runInNewContext(source.slice(source.indexOf('function renderTrendChange('), source.indexOf('\nfunction renderAllDepartmentTrends(')), context);
 vm.runInNewContext(source.slice(source.indexOf('function renderAllGroupTrends('), source.indexOf('\nfunction renderReportTrend(')), context);
 const trend = context.renderAllGroupTrends('leader_individual', [
-  { period: { name: 'Oktober' }, groups: { leader_individual: [{ id: 'user-0', name: 'Leader 0', average_percentage: 0, participant_count: 1 }] } },
-  { period: { name: 'November' }, groups: { leader_individual: [{ id: 'user-1', name: 'Leader 1', average_percentage: 80, participant_count: 1 }] } },
+  { period: { name: 'Oktober' }, groups: { leader_individual: [{ id: 'user-0', name: 'Mentor 0', average_percentage: 0, participant_count: 1 }] } },
+  { period: { name: 'November' }, groups: { leader_individual: [{ id: 'user-1', name: 'Mentor 1', average_percentage: 80, participant_count: 1 }] } },
 ]);
-assert.ok(trend.includes('Leader 0') && trend.includes('Leader 1') && trend.includes('0%') && trend.includes('—'));
+assert.ok(trend.includes('Mentor 0') && trend.includes('Mentor 1') && trend.includes('0%') && trend.includes('—'));
 assert.ok(trend.includes('data-leader-trend-view="leader"'));
 const trendPeriods = [
   { period: { name: 'A', status: 'closed' }, groups: { leader_individual: [{ id: 'old', name: 'Dedi', average_percentage: 90 }] } },
@@ -128,4 +128,4 @@ changeHandler({ target: { closest: () => ({ value: 'team' }) } });
 assert.equal(recapSearch, 'Fine');
 assert.equal(recapStatus, 'tuntas');
 assert.ok(namesInOrder(grid.outerHTML, ['Budi', 'Dedi', 'Ani', 'Citra']));
-console.log('Leader report: passed');
+console.log('Mentor report: passed');
