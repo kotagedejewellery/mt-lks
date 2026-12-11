@@ -603,3 +603,10 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"] { color: var(--danger); }
 .app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action:hover:not(:disabled) { border-color: var(--evergreen); }
 .app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"]:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-pale); }
+
+/* Akun saya: selebar konten seperti halaman lain; isi kartu rapat ke atas, tombol simpan sejajar di dasar kartu. */
+.account-layout { max-width: none; }
+.account-section { grid-template-rows: auto 1fr; align-content: stretch; }
+.account-form { grid-template-rows: auto auto; align-content: space-between; }
+.account-actions { align-items: flex-end; }
+.account-actions .primary-button { justify-content: center; }

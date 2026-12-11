@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796981598.1928034,
-    "seen": 1796981628.631975,
-    "ast_hash": "4763736d476ad0a0a71c3318ad9f8d82",
+    "mtime": 1796982924.381343,
+    "seen": 1796982938.660154,
+    "ast_hash": "a938718724435c006b96571df21f41cc",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
