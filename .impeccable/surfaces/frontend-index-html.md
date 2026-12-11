@@ -5,25 +5,25 @@ primary_target: "frontend/index.html"
 related_targets: ["backend/resources/views/dashboard.blade.php"]
 ---
 
-# Frontend Design — LKS Santri Karya
+# Frontend Design — MT LKS
 
 ## Direction contract
 
-**THESIS:** LKS is a calm daily register, not a productivity game or an admin spreadsheet. The interface refuses dashboard-card overload and makes today's honest checklist the center of every Santri visit.
+**THESIS:** MT LKS is a mentee's mutaba'ah book that a mentor reads, not a productivity game or an admin spreadsheet. Every mentee visit centres on today's column of one honest sheet; every mentor visit centres on whose sheet needs a look.
 
-**OWN-WORLD:** “Lembar Amalan Harian” uses a restrained ink, paper, and evergreen system: fine ledger rules, direct labels, large touchable checks, and a single progress trail. Completion states use language and mark shape in addition to color.
+**OWN-WORLD:** "Buku Mutaba'ah" (decision round `7d1eaaef`, pick `model-pick`, seed `0e9d629b4a13e831`): indigo ink on cool white paper, ruled ledger lines, amalan down the side and days across, today's column washed and its boxes large enough to tap, ticks drawn in ink. The sketch's red mentor paraf row is **not built**: the product has no weekly review record, and the UI never shows a review that did not happen; `--paraf` stays reserved should that feature be added. Amber only warns, red only errs. Public Sans throughout. Replaces the original LKS teal/cream/evergreen world entirely.
 
-**STORY:** A Santri sees what can be recorded today, records it confidently, and understands present progress. A Leader sees who needs attention before entering detail. An Admin sees programme health and only then configuration.
+**STORY:** A Mentee opens the phone in a bright place between activities, sees today's column, ticks what was done, and leaves. A Mentor sees which members' sheets need attention, then opens their detail. The Admin sees programme health across the three brands, then configuration.
 
-**FIRST VIEWPORT:** On the Santri dashboard, the active period and today's date anchor a quiet header; a large circular completion mark and short progress sentence sit above the first actionable checklist items. Desktop adds a narrow progress rail at the side without moving the primary task below the fold.
+**FIRST VIEWPORT:** On a 390 px phone the indigo bar names MT LKS and the brand; the sheet title (month, week, today) sits on indigo, then the ledger with today's column and its tap boxes, and the period score with its threshold, all above the bottom navigation.
 
-**FORM:** Lembar Amalan Harian, grounded in a personal daily register and operational check sheet. Direction seed: `8c80f8a9`.
+**FORM:** a personal mutaba'ah yaumiyah ledger (rows of amalan, columns of days) adapted to an Operate surface: tables before cards, one accent with real jobs.
 
-**FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+**FINISH:** unreviewed and undocumented is unfinished; each stage ends with render checks at 390/860/1280, Hallmark sloplint, DESIGN.md, and at the end the finish review against the decision sketch.
 
 ## App shell and navigation
 
-- Fixed desktop sidebar; compact mobile header with a bottom task navigation for Dashboard, LKS Saya, and Rekap.
+- Fixed desktop sidebar; compact mobile header with a bottom task navigation for Beranda, LKS, Rekap, Riwayat, and Akun; the desktop sidebar and the phone top bar are indigo (Stage 1, `frontend/theme.css`).
 - Role switch in the prototype demonstrates Santri, Leader, and Admin views without simulating authentication.
 - Period selection remains visible in every reporting context.
 - Secondary admin configuration remains grouped under Pengaturan, never mixed with daily checklist tasks.

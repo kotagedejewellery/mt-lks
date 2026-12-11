@@ -26,7 +26,8 @@ class DashboardTest extends TestCase
             ->assertSee('MT LKS')
             ->assertSee('/lks-prototype/styles.css')
             ->assertSee('app.js?v=')
-            ->assertSee('overrides.css?v=');
+            ->assertSee('overrides.css?v=')
+            ->assertSee('theme.css?v=');
         $this->assertStringContainsString('private', $response->headers->get('Cache-Control', ''));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control', ''));
 
@@ -39,5 +40,10 @@ class DashboardTest extends TestCase
         $this->assertStringContainsString('public', $assetResponse->headers->get('Cache-Control', ''));
         $this->assertStringContainsString('max-age=31536000', $assetResponse->headers->get('Cache-Control', ''));
         $this->assertStringContainsString('immutable', $assetResponse->headers->get('Cache-Control', ''));
+
+        $this->get('/lks-prototype/theme.css')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+            ->assertSee('--font-ui');
     }
 }

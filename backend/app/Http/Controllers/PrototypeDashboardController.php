@@ -13,10 +13,11 @@ class PrototypeDashboardController extends Controller
         $assetUrl = fn (string $asset): string => url("/lks-prototype/{$asset}").'?v='.File::lastModified(base_path("../frontend/{$asset}"));
 
         $html = str_replace(
-            ['href="styles.css"', 'href="overrides.css"', 'src="app.js"', '</head>'],
+            ['href="styles.css"', 'href="overrides.css"', 'href="theme.css"', 'src="app.js"', '</head>'],
             [
                 'href="'.$assetUrl('styles.css').'"',
                 'href="'.$assetUrl('overrides.css').'"',
+                'href="'.$assetUrl('theme.css').'"',
                 'src="'.$assetUrl('app.js').'"',
                 '<meta name="csrf-token" content="'.csrf_token().'">'.'</head>',
             ],
@@ -30,7 +31,7 @@ class PrototypeDashboardController extends Controller
 
     public function asset(string $asset): Response
     {
-        abort_unless(in_array($asset, ['styles.css', 'overrides.css', 'app.js'], true), 404);
+        abort_unless(in_array($asset, ['styles.css', 'overrides.css', 'theme.css', 'app.js'], true), 404);
 
         $contentType = $asset === 'app.js' ? 'application/javascript' : 'text/css';
 

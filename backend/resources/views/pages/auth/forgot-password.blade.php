@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('brand/apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('lks-auth.css') }}?v={{ filemtime(public_path('lks-auth.css')) }}">
 </head>
 <body class="auth-body">
@@ -43,7 +43,6 @@
                 <span><strong>MT LKS</strong><small>Mentoring Spiritual</small></span>
             </a>
             <div class="auth-intro-copy">
-                <p>Pulihkan akses dengan tenang</p>
                 <h1 id="auth-intro-title">Satu tautan untuk melanjutkan catatan baik Anda.</h1>
                 <span class="auth-rule" aria-hidden="true"></span>
                 <p class="auth-support">Kami akan mengirimkan tautan aman ke email akun Anda untuk membuat password baru.</p>

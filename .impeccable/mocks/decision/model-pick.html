@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Buku Mutaba'ah</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--dasar:#F7F8FB;--kertas:#FFFFFF;--indigo:#1F2A55;--indigo-2:#55607F;--garis:#D9DEE8;--sorot:#E8ECF7;--paraf:#C0392B;--font:"Public Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:390px;height:844px;overflow:hidden;background:var(--dasar);color:var(--indigo);font-family:var(--font);font-variant-numeric:tabular-nums}
+header{background:var(--indigo);color:var(--kertas);padding:14px 16px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#C9D0E6}
+.top strong{color:var(--kertas);font-size:16px;font-weight:800}
+header h1{font-size:24px;font-weight:800;margin-top:14px;letter-spacing:-.02em}
+header p{font-size:13px;color:#C9D0E6;margin-top:2px}
+.sheet{margin:-8px 12px 0;background:var(--kertas);border:1px solid var(--garis);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--garis);border-left:1px solid var(--garis);height:56px;text-align:center}
+th{height:40px;font-weight:600;color:var(--indigo-2);background:var(--kertas)}
+th:first-child,td:first-child{border-left:0;text-align:left;padding:0 10px;width:128px}
+td:first-child{font-size:13px;font-weight:700;line-height:1.25}
+.today{background:var(--sorot)}
+th.today{color:var(--indigo);font-weight:800}
+.tick{width:18px;height:18px;stroke:var(--indigo);stroke-width:2.6;fill:none;stroke-linecap:round}
+.box{width:40px;height:40px;border:2px solid var(--indigo);border-radius:8px;display:inline-grid;place-items:center;background:var(--kertas)}
+.box.done{background:var(--indigo)}
+.box.done .tick{stroke:var(--kertas)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 14px;font-size:12.5px;color:var(--indigo-2)}
+.paraf{display:flex;align-items:center;gap:8px}
+.paraf b{width:40px;height:40px;border:2px solid var(--paraf);border-radius:50%;color:var(--paraf);display:grid;place-items:center;font-size:13px;font-weight:800;transform:rotate(-8deg)}
+.score{margin:12px;background:var(--kertas);border:1px solid var(--garis);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:baseline}
+.score big{font-size:34px;font-weight:800}
+.score span{font-size:13px;color:var(--indigo-2)}
+nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--kertas);border-top:1px solid var(--garis);display:grid;grid-template-columns:repeat(5,1fr);font-size:11.5px;font-weight:600;color:var(--indigo-2)}
+nav span{display:grid;place-items:center;align-content:center;gap:4px}
+nav span i{width:20px;height:20px;border:2px solid currentColor;border-radius:6px;display:block}
+nav .on{color:var(--indigo)}
+</style></head><body>
+<header><div class="top"><strong>MT LKS</strong><span>Brand Contoh A</span></div><h1>Lembar Desember 2026</h1><p>Pekan 2, hari ini Kamis 10 Desember</p></header>
+<div class="sheet"><table>
+<tr><th>Amalan</th><th>Sen 7</th><th>Sel 8</th><th>Rab 9</th><th class="today">Kam 10</th></tr>
+<tr><td>Shalat Wajib Tepat Waktu</td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td class="today"><span class="box done"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></td></tr>
+<tr><td>Dzikir Pagi Petang</td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td class="today"><span class="box done"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></td></tr>
+<tr><td>Tilawah Harian</td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td></td><td class="today"><span class="box"></span></td></tr>
+<tr><td>Shalat Dhuha</td><td></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td></td><td class="today"><span class="box"></span></td></tr>
+<tr><td>Hadir Pertemuan Mentoring</td><td></td><td></td><td><svg class="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></td><td class="today"><span class="box"></span></td></tr>
+</table>
+<div class="foot"><span>Pekan 1 sudah ditinjau</span><span class="paraf"><b>MA</b>Mentor A1, 8 Des</span></div></div>
+<div class="score"><big>42%</big><span>Capaian periode, ambang 75%</span></div>
+<nav><span><i></i>Beranda</span><span class="on"><i></i>LKS</span><span><i></i>Rekap</span><span><i></i>Riwayat</span><span><i></i>Akun</span></nav>
+</body></html>

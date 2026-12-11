@@ -38,7 +38,7 @@ Route::get('verifikasi-rekap/{verification}', [DocumentVerificationController::c
 Route::middleware(['auth', 'active-user'])->group(function () {
     Route::get('dashboard', PrototypeDashboardController::class)->name('dashboard');
     Route::get('lks-prototype/{asset}', [PrototypeDashboardController::class, 'asset'])
-        ->where('asset', 'styles\.css|overrides\.css|app\.js')
+        ->where('asset', 'styles\.css|overrides\.css|theme\.css|app\.js')
         ->name('lks-prototype.asset');
 
     Route::prefix('api/lks')->middleware('password-changed')->name('api.lks.')->group(function (): void {

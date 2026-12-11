@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Peta Jalur Mentoring</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--porselen:#F7F7F4;--putih:#FFFFFF;--malam:#14213D;--malam-2:#4A5672;--merah:#D7263D;--kobalt:#1B5FD1;--amber:#F0A202;--ungu:#6C4AB6;--hijau:#2E8B57;--garis:#E1E2DC;--font:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:390px;height:844px;overflow:hidden;background:var(--porselen);color:var(--malam);font-family:var(--font);font-variant-numeric:tabular-nums}
+.bar{height:56px;background:var(--malam);color:var(--putih);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px}
+.bar strong{font-size:16px;font-weight:800}
+h1{font-size:24px;font-weight:800;padding:16px 16px 2px;letter-spacing:-.02em}
+.sub{font-size:13px;color:var(--malam-2);padding:0 16px 12px}
+.map{margin:0 12px;background:var(--putih);border:1px solid var(--garis);border-radius:14px;padding:12px 10px 6px}
+.cols{display:grid;grid-template-columns:120px repeat(4,1fr);font-size:11.5px;color:var(--malam-2);text-align:center;margin-bottom:4px}
+.cols b{color:var(--malam);font-weight:800}
+.line{display:grid;grid-template-columns:120px repeat(4,1fr);align-items:center;height:62px;position:relative}
+.line label{font-size:13px;font-weight:700;line-height:1.2;padding-right:6px}
+.line::after{content:"";position:absolute;left:132px;right:22px;top:50%;height:6px;margin-top:-3px;background:var(--c);border-radius:3px;z-index:0}
+.st{position:relative;z-index:1;justify-self:center;width:22px;height:22px;border-radius:50%;background:var(--putih);border:4px solid var(--c)}
+.st.done{background:var(--c)}
+.st.now{width:40px;height:40px;border-width:5px;box-shadow:0 0 0 4px var(--putih)}
+.st.now.done::after{content:"";position:absolute;inset:7px 9px 11px;border:solid var(--putih);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.journey{margin:12px;background:var(--putih);border:1px solid var(--garis);border-radius:14px;padding:14px}
+.journey p{font-size:13px;color:var(--malam-2)}
+.track{display:flex;align-items:center;margin:14px 4px 8px}
+.track i{flex:1;height:6px;background:var(--malam)}
+.track i.next{background:repeating-linear-gradient(90deg,var(--malam) 0 8px,transparent 8px 14px)}
+.track b{width:18px;height:18px;border-radius:50%;border:4px solid var(--malam);background:var(--putih);flex:none}
+.track b.here{background:var(--malam)}
+.labels{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700}
+nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--putih);border-top:1px solid var(--garis);display:grid;grid-template-columns:repeat(5,1fr);font-size:11.5px;font-weight:600;color:var(--malam-2)}
+nav span{display:grid;place-items:center;align-content:center;gap:4px}
+nav span i{width:20px;height:20px;border:2px solid currentColor;border-radius:50%;display:block}
+nav .on{color:var(--malam)}
+</style></head><body>
+<div class="bar"><strong>MT LKS</strong><span>Brand Contoh A</span></div>
+<h1>Kamis, 10 Desember</h1><p class="sub">Capaian periode 42%, ambang 75%</p>
+<div class="map">
+<div class="cols"><span></span><span>Sen 7</span><span>Sel 8</span><span>Rab 9</span><b>Kam 10</b></div>
+<div class="line" style="--c:var(--merah)"><label>Shalat Wajib</label><span class="st done"></span><span class="st done"></span><span class="st done"></span><span class="st now done"></span></div>
+<div class="line" style="--c:var(--kobalt)"><label>Dzikir Pagi Petang</label><span class="st done"></span><span class="st"></span><span class="st done"></span><span class="st now done"></span></div>
+<div class="line" style="--c:var(--amber)"><label>Tilawah Harian</label><span class="st done"></span><span class="st done"></span><span class="st"></span><span class="st now"></span></div>
+<div class="line" style="--c:var(--ungu)"><label>Shalat Dhuha</label><span class="st"></span><span class="st done"></span><span class="st"></span><span class="st now"></span></div>
+<div class="line" style="--c:var(--hijau)"><label>Pertemuan Mentoring</label><span class="st"></span><span class="st"></span><span class="st done"></span><span class="st now"></span></div>
+</div>
+<div class="journey"><p>Perjalanan mentoring</p>
+<div class="track"><b></b><i></i><b class="here"></b><i class="next"></i><b></b><i class="next"></i><b></b></div>
+<div class="labels"><span>Nov</span><span>Des, Tahap Awal</span><span>Jan</span><span>Feb, Lanjutan</span></div></div>
+<nav><span><i></i>Beranda</span><span class="on"><i></i>LKS</span><span><i></i>Rekap</span><span><i></i>Riwayat</span><span><i></i>Akun</span></nav>
+</body></html>

@@ -5,10 +5,10 @@
     <style>
         @page { size: A4 portrait; margin: 9mm 11mm 10mm; }
         * { box-sizing: border-box; }
-        body { color: #18333a; font-family: DejaVu Sans, sans-serif; font-size: 8.3pt; line-height: 1.3; }
+        body { color: #1f2a55; font-family: DejaVu Sans, sans-serif; font-size: 8.3pt; line-height: 1.3; }
         h1, h2, p { margin: 0; }
         h1, h2 { font-family: inherit; }
-        .document-header { border-bottom: 1px solid #6e8278; display: table; min-height: 86px; padding-bottom: 7px; width: 100%; }
+        .document-header { border-bottom: 1px solid #5d6886; display: table; min-height: 86px; padding-bottom: 7px; width: 100%; }
         .brand-mark, .document-title { display: table-cell; vertical-align: middle; }
         .brand-mark { width: 88px; }
         .brand-mark--kgj { text-align: right; width: 104px; }
@@ -17,44 +17,44 @@
         .brand-symbol img { display: block; height: auto; margin: 0 auto; max-height: 82px; max-width: 82px; width: auto; }
         .brand-symbol--kgj img { max-height: 64px; max-width: 98px; }
         .document-title { padding: 0 10px; text-align: center; }
-        .organization-name { color: #5a706d; font-size: 6.6pt; font-weight: bold; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; }
+        .organization-name { color: #4f5a7a; font-size: 7pt; font-weight: bold; white-space: nowrap; }
         .document-title h1 { font-size: 11.6pt; letter-spacing: -.1px; line-height: 1.24; margin: 1px 0; }
-        .document-brand { color: #17313a; font-size: 8pt; font-weight: bold; margin: 4px 0 0; }
+        .document-brand { color: #1f2a55; font-size: 8pt; font-weight: bold; margin: 4px 0 0; }
         .document-brand img { height: 16px; margin-right: 5px; max-width: 48px; vertical-align: middle; width: auto; }
         .document-brand span { vertical-align: middle; }
         .identity { border-collapse: collapse; margin-top: 16px; width: 100%; }
-        .identity td { border-bottom: 1px solid #d9e1da; padding: 3px 0; vertical-align: top; }
-        .identity td:nth-child(odd) { color: #5a706d; font-size: 7.3pt; width: 15%; }
+        .identity td { border-bottom: 1px solid #dce1ec; padding: 3px 0; vertical-align: top; }
+        .identity td:nth-child(odd) { color: #4f5a7a; font-size: 7.3pt; width: 15%; }
         .identity td:nth-child(even) { font-weight: bold; width: 35%; }
         .summary { border-collapse: separate; border-spacing: 6px 0; margin: 18px -6px 0; width: calc(100% + 12px); }
-        .summary td { border: 1px solid #c7d4c8; padding: 7px 6px; text-align: center; width: 25%; }
-        .summary span { color: #5a706d; display: block; font-size: 6.6pt; }
+        .summary td { border: 1px solid #c3cadb; padding: 7px 6px; text-align: center; width: 25%; }
+        .summary span { color: #4f5a7a; display: block; font-size: 6.6pt; }
         .summary strong { display: block; font-family: inherit; font-size: 12.5pt; line-height: 1.1; margin: 1px 0; }
-        .section-title { border-bottom: 1px solid #c7d4c8; font-size: 11.5pt; margin: 17px 0 0; padding-bottom: 4px; }
+        .section-title { border-bottom: 1px solid #c3cadb; font-size: 11.5pt; margin: 17px 0 0; padding-bottom: 4px; }
         .summary + .section-title { margin-top: 24px; }
         .activity-table { border-collapse: collapse; margin-top: 6px; width: 100%; }
-        .activity-table th { background: #eaf2ec; color: #49625b; font-size: 7pt; padding: 5px; text-align: left; }
-        .activity-table td { border-bottom: 1px solid #d9e1da; padding: 5px 4px; vertical-align: top; }
+        .activity-table th { background: #e8ecf7; color: #4f5a7a; font-size: 7pt; padding: 5px; text-align: left; }
+        .activity-table td { border-bottom: 1px solid #dce1ec; padding: 5px 4px; vertical-align: top; }
         .activity-table th:not(:first-child), .activity-table td:not(:first-child) { text-align: center; white-space: nowrap; }
-        .empty-activity { color: #5a706d; padding: 9px !important; text-align: center !important; }
-        .status-done { color: #16604c; font-weight: bold; }
-        .status-open { color: #a3524a; font-weight: bold; }
-        .recommendation { border-left: 1px solid #2c765d; color: #334e49; margin-top: 5px; padding: 5px 7px; }
+        .empty-activity { color: #4f5a7a; padding: 9px !important; text-align: center !important; }
+        .status-done { color: #1f2a55; font-weight: bold; }
+        .status-open { color: #a8322a; font-weight: bold; }
+        .recommendation { border-left: 1px solid #2b3a75; color: #2b3a75; margin-top: 5px; padding: 5px 7px; }
         .signature-location { margin: 48px 0 5px; text-align: right; }
         .signature-grid { display: table; table-layout: fixed; width: 100%; page-break-inside: avoid; }
         .signature-grid > div { display: table-cell; padding-right: 12px; text-align: center; vertical-align: top; }
         .signature-grid > div:last-child { padding-right: 0; }
-        .signature-label { color: #5a706d; font-size: 7pt; }
+        .signature-label { color: #4f5a7a; font-size: 7pt; }
         .signature-title { font-weight: bold; margin-top: 2px; }
         .manual-signature-space { height: 42px; margin: 4px auto 2px; max-width: 115px; }
-        .manual-signature-space { border-bottom: 1px solid #18333a; width: 88%; }
+        .manual-signature-space { border-bottom: 1px solid #1f2a55; width: 88%; }
         .signature-name { font-weight: bold; min-height: 15px; }
-        .verification-strip { border-top: 1px solid #d9e1da; margin-top: 8px; padding-top: 7px; text-align: center; }
+        .verification-strip { border-top: 1px solid #dce1ec; margin-top: 8px; padding-top: 7px; text-align: center; }
         .signature-qr { display: block; height: 40px; margin: 5px auto 0; width: 40px; }
         .verification-copy { display: inline-block; text-align: left; vertical-align: middle; }
-        .verification-copy strong { color: #16604c; display: block; font-size: 7pt; }
-        .verification-copy span { color: #5a706d; display: block; font-size: 6.2pt; }
-        .footer { border-top: 1px solid #d9e1da; color: #5a706d; font-size: 6.4pt; margin-top: 10px; padding-top: 4px; }
+        .verification-copy strong { color: #1f2a55; display: block; font-size: 7pt; }
+        .verification-copy span { color: #4f5a7a; display: block; font-size: 6.2pt; }
+        .footer { border-top: 1px solid #dce1ec; color: #4f5a7a; font-size: 6.4pt; margin-top: 10px; padding-top: 4px; }
     </style>
 </head>
 <body>
@@ -65,7 +65,7 @@
     </header>
 
     <table class="identity">
-        <tr><td>Nama</td><td>{{ $report['name'] }}</td><td>Peran</td><td>{{ $report['level'] === 'leader' ? 'Mentor' : 'Mentee' }} · {{ ($report['category'] ?? 'regular') === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td></tr>
+        <tr><td>Nama</td><td>{{ $report['name'] }}</td><td>Peran</td><td>{{ $report['level'] === 'leader' ? 'Mentor' : 'Mentee' }}, {{ ($report['category'] ?? 'regular') === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td></tr>
         <tr><td>Gender</td><td>{{ $report['gender'] === 'akhwat' ? 'Akhwat' : 'Ikhwan' }}</td><td>Mentor kelompok</td><td>{{ $report['leader'] ?: 'Belum ditetapkan' }}</td></tr>
         <tr><td>Brand</td><td>{{ $report['department'] ?: 'Tanpa brand' }}</td><td>Kelompok</td><td>{{ $report['team'] ?: 'Tanpa kelompok' }}</td></tr>
         <tr><td>Rentang periode</td><td colspan="3">{{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</td></tr>
@@ -99,7 +99,7 @@
     </section>
 
     @if($verification)
-        <section class="verification-strip"><span class="verification-copy"><strong>Dokumen ini Resmi &amp; Sah</strong><span>Scan QR di bawah nama pejabat untuk verifikasi · {{ $verification->document_code }}</span></span></section>
+        <section class="verification-strip"><span class="verification-copy"><strong>Dokumen ini Resmi &amp; Sah</strong><span>Scan QR di bawah nama pejabat untuk verifikasi. Kode {{ $verification->document_code }}</span></span></section>
     @else
         <section class="verification-strip"><span class="verification-copy"><strong>Dokumen sementara</strong><span>QR verifikasi tersedia setelah periode ditutup.</span></span></section>
     @endif

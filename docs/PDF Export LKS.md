@@ -12,7 +12,9 @@
 
 ## Dokumen dan verifikasi QR
 
-Header PDF LKS individu memakai logo Yayasan Riyadhul Jannah Indonesia secara utuh di kiri dan logo Kotagede Jewellery secara utuh di kanan. Di tengah tercantum judul **Lembar Kendali Spiritual · Program Mentoring Spiritual**, dengan **Yayasan Riyadhul Jannah Indonesia** di bawahnya, lalu logo (bila ada) dan nama brand peserta. PDF rekap per brand menampilkan logo brand di kanan atas; hash logo brand ikut masuk fingerprint verifikasi hanya bila logo tersedia. Rentang periode tetap tersedia pada data identitas dokumen agar header tetap ringkas dan PDF tetap satu halaman.
+Header PDF LKS individu memakai logo Yayasan Riyadhul Jannah Indonesia secara utuh di kiri dan logo Kotagede Jewellery secara utuh di kanan. Di tengah tercantum judul **Lembar Kendali Spiritual** dan **Program Mentoring Spiritual** (dua baris), dengan **Yayasan Riyadhul Jannah Indonesia** di bawahnya, lalu logo (bila ada) dan nama brand peserta. PDF rekap per brand menampilkan logo brand di kanan atas; hash logo brand ikut masuk fingerprint verifikasi hanya bila logo tersedia. Rentang periode tetap tersedia pada data identitas dokumen agar header tetap ringkas dan PDF tetap satu halaman.
+
+Tampilan PDF mengikuti arah visual Buku Mutaba'ah: tinta indigo `#1f2a55` untuk teks dan garis, `#4f5a7a` untuk label, garis tabel `#dce1ec`/`#c3cadb`, kepala tabel `#e8ecf7`, dan status **Belum tuntas** berwarna `#a8322a`. Nama organisasi tidak lagi ditulis kapital berjarak, dan baris keterangan memakai koma atau titik, bukan titik tengah. Perubahan ini hanya gaya; tata letak, ukuran kertas, dan sidik jari verifikasi tidak berubah.
 
 PDF individu mencantumkan identitas pejabat berikut:
 

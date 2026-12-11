@@ -1,0 +1,431 @@
+/* Hallmark · component: app shell and tokens · genre: modern-minimal · theme: custom (Buku Mutaba'ah, decision 7d1eaaef model-pick) · surface: absolute · states: 8 · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: the old look was a dark-teal sidebar on cream with evergreen accents; this layer replaces it with an indigo ledger on cool white paper, one accent doing real jobs, the mentor's red paraf kept for review marks only · weakest: legacy styles.css literals remain under rules later stages restyle */
+/* Hallmark · waive 7b · stamp says surface: absolute · white is the ledger sheet itself, kept pure for contrast in bright daylight on phones */
+/* Hallmark · waive 24b · the phone page intro bleeds by -30px -18px to meet the legacy .view padding of 30px 18px in styles.css · the legacy view padding stays until a later stage owns the page frame */
+
+/* Loaded after styles.css and overrides.css. The legacy token names (ink, evergreen, sun...) stay as the
+   contract the rest of the CSS already reads; this file only gives them the Buku Mutaba'ah values and
+   adds the few semantic tokens the shell needs. */
+:root {
+  /* Kertas dan garis */
+  --paper: #f5f7fb;
+  --surface: #ffffff;
+  --line: #dce1ec;
+  --line-dark: #c3cadb;
+
+  /* Tinta indigo: teks utama, tanda centang, tombol utama */
+  --ink: #1f2a55;
+  --ink-soft: #4f5a7a;
+  --evergreen: #2b3a75;
+  --evergreen-dark: #1f2a55;
+  --evergreen-pale: #e8ecf7;
+
+  /* Di atas bidang indigo */
+  --on-ink: #ffffff;
+  --on-ink-soft: #c9d0e6;
+  --on-ink-line: rgba(255, 255, 255, .18);
+  --on-ink-wash: rgba(255, 255, 255, .1);
+
+  /* Peringatan dan galat */
+  --sun: #a86a12;
+  --sun-pale: #fbf1de;
+  --warn-ink: #7a4b0b;
+  --warn-line: #d9a24a;
+  --danger: #a8322a;
+  --danger-pale: #fbeae8;
+  --danger-line: rgba(168, 50, 42, .45);
+  --danger-wash: rgba(168, 50, 42, .06);
+
+  /* Paraf mentor: hanya untuk tanda tinjauan */
+  --paraf: #c0392b;
+
+  /* Fokus, sorot, kedalaman */
+  --focus: #2b3a75;
+  --focus-halo: rgba(43, 58, 117, .16);
+  --focus-ring-soft: var(--focus); /* dulu indigo 28% (kontras sekitar 1,6:1); penanda fokus perlu minimal 3:1 */
+  --accent-wash: rgba(232, 236, 247, .5);
+  --accent-wash-strong: rgba(232, 236, 247, .9);
+  --veil: rgba(245, 247, 251, .6);
+  --backdrop: rgba(20, 27, 56, .42);
+  --shadow: 0 10px 28px rgba(31, 42, 85, .08);
+  --shadow-float: 0 14px 32px rgba(31, 42, 85, .14);
+  --shadow-dialog: 0 24px 60px rgba(31, 42, 85, .22);
+  --shadow-nav: 0 -6px 18px rgba(31, 42, 85, .05);
+  --radius: 12px;
+
+  --font-ui: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--paper);
+  accent-color: var(--evergreen);
+}
+
+html, body { overflow-x: clip; }
+body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+body, button, input, select, textarea { font-family: var(--font-ui); }
+.app-shell h1, .app-shell h2, .app-shell h3, .app-shell strong, .app-shell .brand-mark, .app-shell .progress-seal span { font-family: var(--font-ui); }
+h1, h2, h3 { letter-spacing: -.02em; text-wrap: balance; }
+
+/* Permukaan browser */
+::selection { background: var(--evergreen-pale); color: var(--ink); }
+input, textarea { caret-color: var(--evergreen); }
+html { scrollbar-color: var(--line-dark) var(--paper); }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Label kecil: huruf biasa, tanpa kapital berjarak */
+.sidebar-foot p, .table-head, .department-trend-head, .brand strong, .brand small { text-transform: none; letter-spacing: 0; }
+.table-head { background: var(--paper); font-size: 12px; font-weight: 600; }
+.department-trend-head { font-size: 12px; font-weight: 600; }
+
+/* Kerangka: sidebar indigo */
+.sidebar { background: var(--ink); color: var(--on-ink); padding: 24px 16px; }
+.brand { gap: 12px; margin-bottom: 36px; padding: 0 8px; }
+.app-shell .brand img.brand-mark,
+.mobile-brand img.brand-mark { flex: 0 0 auto; width: 38px; height: 38px; padding: 4px; border-radius: 10px; background: var(--surface); }
+.brand strong { font-size: 17px; font-weight: 800; }
+.brand small { margin-top: 1px; color: var(--on-ink-soft); font-size: 12px; }
+.nav-list { gap: 4px; }
+.nav-item { min-height: 44px; padding: 12px; border-radius: 10px; color: var(--on-ink-soft); font-size: 14px; font-weight: 600; transition: background-color .15s ease-out, color .15s ease-out; }
+.nav-item:hover { color: var(--on-ink); background: var(--on-ink-wash); }
+.nav-item:focus-visible { outline: 2px solid var(--on-ink); outline-offset: 2px; }
+.nav-item:not(.is-active):focus-visible { color: var(--on-ink); background: var(--on-ink-wash); }
+.nav-item.is-active { color: var(--ink); background: var(--surface); font-weight: 700; }
+.nav-admin { border-top-color: var(--on-ink-line); }
+.sidebar-foot { border-top-color: var(--on-ink-line); padding: 16px 8px 0; }
+.sidebar-foot p { margin: 0 0 4px; color: var(--on-ink-soft); font-size: 12px; font-weight: 500; }
+.sidebar-foot strong { color: var(--on-ink); font-size: 14px; }
+.sidebar-foot span { color: var(--on-ink-soft); font-size: 12px; }
+
+/* Kerangka: bilah atas */
+.main-content { background: var(--paper); }
+.topbar { height: 76px; background: var(--surface); border-bottom-color: var(--line); backdrop-filter: none; }
+.topbar-title h1 { color: var(--ink); font-size: 20px; font-weight: 800; }
+.account-summary strong { font-size: 13px; }
+.account-summary span { font-size: 12px; }
+.logout-button { min-height: 40px; border-color: var(--line-dark); border-radius: 10px; color: var(--ink); font-weight: 700; }
+.logout-button:hover, .logout-button:focus-visible { border-color: var(--ink); background: var(--evergreen-pale); }
+.role-switch { background: var(--surface); }
+.avatar { background: var(--evergreen-pale); color: var(--ink); }
+.toast svg { color: var(--on-ink-soft); }
+
+/* Tombol bersama */
+.primary-button { background: var(--ink); border-color: var(--ink); color: var(--on-ink); border-radius: 10px; font-weight: 700; }
+.primary-button:hover:not(:disabled) { background: var(--evergreen); border-color: var(--evergreen); }
+.primary-button:active:not(:disabled), .logout-button:active:not(:disabled), .period-button:active:not(:disabled) { transform: translateY(1px); }
+.nav-item:active { background: var(--on-ink-wash); }
+.nav-item.is-active:active { background: var(--evergreen-pale); }
+.period-button { border-radius: 10px; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .sidebar { padding: 24px 12px; }
+  .brand { padding: 0; margin-bottom: 32px; }
+  .nav-item { justify-content: center; padding: 12px; }
+}
+
+/* HP: bilah indigo di atas, navigasi putih di bawah */
+@media (max-width: 640px) {
+  .topbar { height: 60px; padding: 0 16px; background: var(--ink); border-bottom: 0; color: var(--on-ink); }
+  .mobile-brand { gap: 8px; color: var(--on-ink); }
+  .mobile-brand strong { font-size: 16px; font-weight: 800; }
+  .mobile-brand img.brand-mark { width: 32px; height: 32px; padding: 4px; border-radius: 8px; }
+  .viewer-brand { border-right-color: var(--on-ink-line); }
+  .viewer-brand img { padding: 2px; border-radius: 7px; background: var(--surface); }
+  .viewer-brand strong { color: var(--on-ink); font-weight: 600; }
+  .logout-button { min-height: 36px; border-color: var(--on-ink-line); background: transparent; color: var(--on-ink); }
+  .logout-button:hover, .logout-button:focus-visible { border-color: var(--on-ink); background: var(--on-ink-wash); }
+  .logout-button:focus-visible { outline-color: var(--on-ink); }
+
+  .mobile-nav { background: var(--surface); border-top: 1px solid var(--line); box-shadow: var(--shadow-nav); }
+  .mobile-nav-item { gap: 4px; color: var(--ink-soft); font-weight: 600; }
+  .mobile-nav-item svg { box-sizing: content-box; width: 20px; height: 20px; padding: 4px 16px; border-radius: 999px; transition: background-color .15s ease-out; }
+  .mobile-nav-item.is-active { color: var(--ink); font-weight: 800; }
+  .mobile-nav-item.is-active svg { background: var(--evergreen-pale); }
+  .mobile-nav-item:active svg { background: var(--line); }
+  .mobile-nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .mobile-nav-item svg { transition: none; }
+  .view.is-active { animation: none; }
+}
+
+/* ===== Tahap 2: lembar mutaba'ah (Aktivitas Ibadah Saya) dan beranda Mentee ===== */
+
+/* Kotak centang bersama: kotak tinta 44px, terisi tinta saat tercatat */
+.app-shell .square-check,
+.app-shell .check-mark { width: 44px; min-width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface); color: transparent; transition: background-color .15s ease-out, border-color .15s ease-out; }
+.app-shell .square-check svg,
+.app-shell .check-mark svg { width: 20px; height: 20px; stroke-width: 2.6; }
+.app-shell .checklist-item.is-done .square-check,
+.app-shell .quick-check.is-done .check-mark { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+.app-shell .square-check:hover:not(:disabled),
+.app-shell .quick-check:hover:not(:disabled) .check-mark { border-color: var(--evergreen); background: var(--evergreen-pale); }
+.app-shell .checklist-item.is-done .square-check:hover:not(:disabled),
+.app-shell .quick-check.is-done:hover:not(:disabled) .check-mark { background: var(--evergreen); }
+.app-shell .square-check:active:not(:disabled),
+.app-shell .quick-check:active:not(:disabled) .check-mark { transform: scale(.94); }
+.app-shell .quick-check:disabled:not(.is-done) .check-mark,
+.app-shell .checklist-item:not(.is-done) .square-check:disabled { border-color: var(--line-dark); background: var(--paper); }
+.app-shell .checklist-item.has-save-error .square-check { border-color: var(--danger); }
+
+/* Lembar: kolom amalan, hari-hari sebelumnya, lalu kolom tanggal yang dibuka */
+.full-checklist { --ledger-cell: 40px; --ledger-today: 68px; container-type: inline-size; padding: 24px 24px 12px; border-radius: 12px; }
+.full-checklist .checklist-groups { margin-top: 16px; border-top: 0; }
+.ledger-head,
+.app-shell .checklist-item { display: grid; grid-template-columns: minmax(0, 1fr) auto var(--ledger-today) 52px; grid-template-areas: "name past today action"; align-items: stretch; gap: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.app-shell .checklist-item:last-child { border-bottom: 0; }
+.ledger-head { border-bottom-color: var(--line-dark); color: var(--ink-soft); font-size: 12px; font-weight: 600; line-height: 1.2; }
+.ledger-head > span { display: grid; align-content: end; padding: 0 0 8px; }
+.ledger-head b { display: block; margin-top: 2px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.ledger-head-name { grid-area: name; }
+.ledger-head-action { grid-area: action; }
+.ledger-past { grid-area: past; display: grid; grid-auto-flow: column; grid-auto-columns: var(--ledger-cell); }
+.ledger-cell { display: grid; place-items: center; text-align: center; border-left: 1px solid var(--line); }
+.ledger-head .ledger-cell { align-content: end; padding-bottom: 8px; border-left-color: transparent; }
+.ledger-cell svg { width: 18px; height: 18px; color: var(--ink); stroke-width: 2.6; }
+.ledger-cell.is-off i { display: block; width: 10px; height: 2px; border-radius: 2px; background: var(--line-dark); }
+.ledger-today { grid-area: today; display: grid; place-items: center; text-align: center; background: var(--evergreen-pale); border-left: 1px solid var(--line); }
+.ledger-head .ledger-today { place-items: end center; padding-bottom: 8px; border-radius: 10px 10px 0 0; color: var(--ink); font-weight: 700; }
+.app-shell .checklist-item:last-child .ledger-today { border-radius: 0 0 10px 10px; }
+.app-shell .checklist-item .ledger-today { padding: 8px 0; }
+/* Teks aktivitas di-flatten agar tombol beberapa tanggal duduk di kolom kanan, bukan menambah baris. */
+.app-shell .checklist-item > .ledger-name { display: contents; }
+.app-shell .checklist-item > .ledger-name > * { grid-column: 1; min-width: 0; padding-right: 16px; }
+.app-shell .checklist-item > .ledger-name > strong { display: block; grid-row: 1; padding-top: 12px; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.app-shell .checklist-item > .ledger-name > small { display: block; grid-row: 2; margin: 4px 0 0; padding-bottom: 12px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.4; }
+.app-shell .checklist-item > .ledger-name > .checklist-explanation { grid-row: 3; margin: -8px 0 0; padding-bottom: 12px; }
+.app-shell .checklist-item > .ledger-past,
+.app-shell .checklist-item > .ledger-today { grid-row: 1 / span 3; }
+.app-shell .checklist-item .bulk-checklist-trigger { grid-column: 4; grid-row: 1 / span 3; align-self: center; justify-self: end; justify-content: center; width: 40px; min-height: 40px; margin: 0; padding: 0; border: 1px solid var(--line-dark); border-radius: 10px; color: var(--ink); font-size: 0; }
+.app-shell .checklist-item .bulk-checklist-trigger:hover { border-color: var(--ink); background: var(--evergreen-pale); }
+.app-shell .checklist-item .bulk-checklist-trigger:active { transform: translateY(1px); }
+.app-shell .checklist-item .bulk-checklist-trigger svg { width: 18px; height: 18px; margin: 0; }
+/* Status teks tetap dibacakan (role=status); kotak di kolom tanggal sudah menampilkannya. */
+.app-shell .checklist-item > .item-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@container (max-width: 640px) {
+  .full-checklist { --ledger-cell: 34px; --ledger-today: 58px; }
+  .ledger-head,
+  .app-shell .checklist-item { grid-template-columns: minmax(0, 1fr) auto var(--ledger-today) 46px; }
+  .ledger-cell[data-age="4"], .ledger-cell[data-age="5"], .ledger-cell[data-age="6"] { display: none; }
+  .app-shell .checklist-item > .ledger-name > * { padding-right: 8px; }
+  .app-shell .checklist-item > .ledger-name > strong { font-size: 14.5px; }
+  .app-shell .checklist-item > .ledger-name > small { font-size: 12px; }
+}
+@container (max-width: 380px) {
+  .ledger-cell[data-age="3"] { display: none; }
+  /* Di HP aturan target tidak muat tanpa mendorong kotak ke bawah navigasi; aturan tetap ada di dialog beberapa tanggal. */
+  .app-shell .checklist-item > .ledger-name > small:not(.checklist-explanation) { display: none; }
+  .app-shell .checklist-item > .ledger-name > strong { align-self: center; grid-row: 1 / span 2; padding-block: 12px; }
+}
+
+/* Kepala halaman LKS: judul lalu nilai sementara sebagai total lembar */
+[data-view-panel="lks"] .page-intro { align-items: flex-end; margin-bottom: 24px; }
+.app-shell .score-box { min-width: 172px; padding: 16px; border: 1px solid var(--line-dark); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.app-shell .score-box strong { margin: 0 0 4px; color: var(--ink); font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.app-shell .score-box small { color: var(--ink-soft); font-size: 12.5px; line-height: 1.4; }
+
+/* Rel tanggal */
+.app-shell .checklist-date-control { color: var(--ink); font-size: 13px; font-weight: 600; }
+.app-shell .checklist-date-control input { min-height: 44px; border: 1px solid var(--line-dark); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.app-shell .lks-entry-reminder { border-color: var(--warn-line); background: var(--sun-pale); color: var(--warn-ink); }
+
+/* Ringkasan periode di samping lembar */
+.app-shell .period-summary { padding: 24px; border-radius: 12px; }
+.app-shell .period-summary h3 { margin: 0 0 16px; color: var(--ink); font-size: 19px; font-weight: 800; line-height: 1.3; }
+.app-shell .period-summary li > span { display: none; }
+.app-shell .period-summary li small { color: var(--ink-soft); font-size: 12px; }
+.app-shell .period-summary li strong { color: var(--ink); font-size: 14px; }
+
+/* Beranda Mentee: daftar hari ini sebagai baris lembar, kotak di kanan */
+.app-shell .today-layout { margin-top: 28px; border: 1px solid var(--line-dark); border-radius: 12px; box-shadow: none; }
+.app-shell .today-register { padding: 24px 28px; }
+.app-shell .register-heading h3 { color: var(--ink); font-size: 21px; font-weight: 800; }
+.app-shell .register-intro { margin: 8px 0 16px; color: var(--ink-soft); font-size: 14px; }
+.app-shell .quick-checks { border-top: 1px solid var(--line-dark); }
+.app-shell .quick-check { width: 100%; flex-direction: row-reverse; justify-content: space-between; gap: 16px; padding: 8px 0; color: var(--ink); }
+.app-shell .quick-check:last-child { border-bottom: 0; }
+.app-shell .quick-check > span:last-child { min-width: 0; }
+.app-shell .quick-check strong { color: var(--ink); font-size: 15px; font-weight: 700; }
+.app-shell .quick-check small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 12.5px; }
+.app-shell .today-register > .text-action { margin-top: 12px; }
+
+/* Panel hari ini: hitungan polos, tanpa cincin */
+.app-shell .daily-progress { border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 24px; }
+.app-shell .progress-seal { display: flex; align-items: baseline; justify-content: flex-start; gap: 4px; width: auto; height: auto; margin: 0 0 12px; padding: 0; border: 0; border-radius: 0; }
+.app-shell .progress-seal span { color: var(--ink); font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
+.app-shell .progress-seal small { color: var(--ink-soft); font-size: 16px; font-weight: 600; }
+.app-shell .daily-progress h3 { margin: 0 0 8px; color: var(--ink); font-size: 19px; font-weight: 800; }
+.app-shell .daily-progress p { color: var(--ink-soft); font-size: 13.5px; }
+.app-shell .progress-line { height: 6px; margin: 12px 0 20px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.app-shell .progress-line span { background: var(--ink); }
+.app-shell .daily-progress .muted { color: var(--ink-soft); font-size: 12.5px; }
+.app-shell .today-layout.is-empty-today { border: 0; }
+.app-shell .today-layout.is-empty-today .today-register,
+.app-shell .today-layout.is-empty-today .daily-progress { border: 1px solid var(--line-dark); border-radius: 12px; box-shadow: none; }
+
+/* Capaian amalan: baris tabel, tanpa titik status */
+.app-shell .activity-section .section-head h2 { color: var(--ink); font-size: 22px; font-weight: 800; }
+.app-shell .activity-list { border-top: 1px solid var(--line-dark); }
+.app-shell .activity-row { grid-template-columns: minmax(200px, 1.3fr) minmax(120px, 1fr) 56px; gap: 20px; padding: 16px 0; }
+.app-shell .activity-name { padding-left: 0; }
+.app-shell .activity-name strong { color: var(--ink); font-size: 14.5px; font-weight: 700; }
+.app-shell .activity-name small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 12.5px; }
+.app-shell .activity-track { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.app-shell .activity-track span { background: var(--ink); }
+.app-shell .activity-value { color: var(--ink); font-size: 14px; font-weight: 700; }
+.app-shell .activity-row:not(.is-complete) .activity-value { color: var(--ink-soft); font-weight: 600; }
+.app-shell .dashboard-period-context svg { color: var(--ink); }
+.app-shell .dashboard-period-context small { font-size: 12px; font-weight: 500; }
+.app-shell .dashboard-period-context strong { font-size: 14px; }
+
+/* HP: judul halaman menyambung bilah indigo, lembar duduk di bawahnya */
+@media (max-width: 640px) {
+  [data-view-panel="lks"] .page-intro,
+  .dashboard-santri .welcome-row { margin: -30px -18px 20px; padding: 8px 18px 20px; background: var(--ink); color: var(--on-ink); }
+  [data-view-panel="lks"] .page-intro h2,
+  .dashboard-santri .welcome-row h2 { color: var(--on-ink); font-size: 26px; font-weight: 800; }
+  [data-view-panel="lks"] .page-intro > div > p:last-child { display: none; }
+  .dashboard-santri .welcome-row .supporting-copy { color: var(--on-ink-soft); font-size: 14px; }
+  .dashboard-santri .dashboard-period-context { margin-top: 12px; color: var(--on-ink-soft); }
+  .dashboard-santri .dashboard-period-context svg,
+  .dashboard-santri .dashboard-period-context strong { color: var(--on-ink); }
+  [data-view-panel="lks"] .page-intro > .score-box { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; min-width: 0; margin-top: 16px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--on-ink-line); border-radius: 0; background: transparent; }
+  [data-view-panel="lks"] .score-box > strong { grid-row: 1 / span 4; margin: 0; color: var(--on-ink); font-size: 32px; }
+  [data-view-panel="lks"] .score-box > small { grid-column: 2; color: var(--on-ink-soft); }
+
+  /* Tanggal di kiri, keterangan di kanan; ringkasan di bawah lembar. Dispensasi tetap di dekat tanggal agar urutan Tab sama dengan urutan tampilan. */
+  .lks-grid { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; }
+  .lks-grid > .date-rail { display: contents; }
+  .lks-grid > *, .date-rail > * { grid-column: 1 / -1; }
+  .date-rail > .checklist-date-control { grid-column: 1; }
+  .date-rail > .date-note { grid-column: 2; align-self: end; font-size: 13px; }
+  .app-shell .lks-entry-reminder { padding: 8px 12px; font-size: 13px; }
+  .lks-grid > .full-checklist { order: 2; padding: 16px 12px 4px 16px; }
+  .lks-grid > .period-summary { order: 4; }
+  .full-checklist .section-head { margin-bottom: 0; }
+  .full-checklist .section-head h2 { font-size: 20px; }
+  .full-checklist .checklist-groups { margin-top: 12px; }
+
+  .app-shell .today-layout { margin-top: 0; }
+  .app-shell .today-register { padding: 20px 16px 12px; }
+  .app-shell .daily-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; padding: 16px; border-left: 0; border-top: 1px solid var(--line); }
+  .app-shell .progress-seal { grid-row: span 2; margin: 0; }
+  .app-shell .daily-progress h3 { margin: 0; font-size: 17px; }
+  .app-shell .daily-progress .progress-line { grid-column: 1 / -1; margin: 12px 0 0; }
+  .app-shell .daily-progress .daily-progress-action { grid-column: 1 / -1; margin: 16px 0 0; }
+  .app-shell .activity-row { grid-template-columns: minmax(0, 1fr) 52px; gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .square-check, .app-shell .check-mark { transition: none; }
+  .app-shell .square-check:active:not(:disabled), .app-shell .quick-check:active:not(:disabled) .check-mark { transform: none; }
+}
+
+/* ===== Tahap 3: halaman Mentor, Rekap, dan Admin ===== */
+
+/* Kepala halaman: judul lalu satu kalimat; tombol utama tetap tinta */
+.app-shell .page-intro h2 { color: var(--ink); font-weight: 800; }
+.app-shell .admin-page-actions .admin-refresh { color: var(--ink); }
+
+/* Baris filter Rekap mengikuti lebar, bukan jumlah kolom tetap, agar pilihan tidak terpotong */
+.app-shell .recap-filter-toolbar { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 12px; }
+.app-shell .recap-filter-toolbar .search-field { grid-column: span 2; }
+.app-shell .recap-filter-reset { justify-self: start; }
+.app-shell .recap-filter-control { color: var(--ink); font-size: 13px; font-weight: 600; }
+.app-shell .recap-filter-control select { border-radius: 10px; }
+
+/* Ringkasan Rekap: lima angka total lembar, lalu ambang dengan ruang sendiri */
+.app-shell .recap-summary { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 2fr); }
+.app-shell .recap-summary dt { font-size: 12px; }
+.app-shell .recap-summary dd { font-size: 24px; letter-spacing: -.02em; }
+.app-shell .recap-summary > div:last-child dd { font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.5; }
+
+/* Penanda ambang adalah tinta, bukan warna peringatan */
+.app-shell .leader-team-bar { height: 6px; border-radius: 6px; }
+.app-shell .leader-team-bar i { border-radius: 6px; background: var(--ink); }
+.app-shell .leader-team-bar b { top: -4px; bottom: -4px; width: 2px; background: var(--ink-soft); }
+.app-shell .report-bar-meter { height: 6px; border-radius: 6px; }
+.app-shell .report-bar-meter i { background: var(--ink); }
+
+@media (max-width: 640px) {
+  .app-shell .recap-filter-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .recap-filter-toolbar .search-field { grid-column: auto; }
+  .app-shell .recap-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .recap-summary > div:nth-last-child(-n+2) { grid-column: 1 / -1; }
+
+  /* Judul setiap halaman menyambung bilah indigo, seperti lembar LKS dan beranda */
+  .app-shell .view > .page-intro:first-child,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child { margin: -30px -18px 20px; padding: 8px 18px 20px; background: var(--ink); color: var(--on-ink); }
+  .app-shell .view > .page-intro:first-child h2,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child h2 { color: var(--on-ink); font-size: 26px; }
+  .app-shell .view > .page-intro:first-child > :not(:first-child),
+  .app-shell .view > [data-role-panel] > .page-intro:first-child > :not(:first-child) { margin-top: 16px; }
+  .app-shell .view > .page-intro:first-child p,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child p,
+  .app-shell .view > .page-intro:first-child .report-period-control,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child .report-period-control { color: var(--on-ink-soft); }
+  .app-shell .view > .page-intro:first-child .primary-button,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child .primary-button { border-color: var(--surface); background: var(--surface); color: var(--ink); }
+  .app-shell .view > .page-intro:first-child .text-button,
+  .app-shell .view > .page-intro:first-child .period-button,
+  .app-shell .view > [data-role-panel] > .page-intro:first-child .text-button { border-color: var(--on-ink-line); background: transparent; color: var(--on-ink); }
+}
+
+/* Aksi baris rekap: tautan Preview PDF tampil sama dengan tombol di sebelahnya. */
+.app-shell a.organization-row-action { text-decoration: none; }
+
+/* Tinjauan akhir (Tahap 4). */
+/* Tabel struktur organisasi: kolom teks boleh menyempit agar tombol Aksi tidak melewati tepi konten. */
+@media (min-width: 761px) {
+  .app-shell .organization-hierarchy-head,
+  .app-shell .organization-hierarchy-row { grid-template-columns: minmax(0, 1.15fr) 84px 96px minmax(0, .7fr) 64px 312px; column-gap: 16px; }
+}
+@media (max-width: 640px) {
+  /* Tab laporan Brand digeser ke samping, tidak turun baris. */
+  .app-shell .report-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .app-shell .report-tabs > * { flex: 0 0 auto; }
+  /* Aksi baris rekap memakai lebar penuh kartu. */
+  .app-shell .recap-table .recap-row > .recap-row-actions { justify-self: stretch; }
+}
+
+/* Fokus keyboard di HP (Tahap 4). */
+/* Keluar: overrides.css menghapus outline; kembalikan cincin fokus yang terlihat. */
+.logout-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Pemberitahuan tersembunyi tidak boleh bisa difokus; saat tampil, tombol tutup bisa diketuk. */
+.toast:not(.is-visible) { visibility: hidden; }
+.toast.is-visible { pointer-events: auto; }
+@media (max-width: 640px) {
+  .logout-button:focus-visible { outline-color: var(--on-ink); }
+  /* Elemen yang difokus tidak berhenti di balik menu bawah (68px) atau bilah atas. */
+  html { scroll-padding-top: 76px; scroll-padding-bottom: 84px; }
+}
+/* Kolom cari: input di dalamnya tanpa outline, jadi cincin fokus dipasang pada pembungkusnya. */
+.search-field:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Tombol teks Admin yang di overrides.css kehilangan outline saat fokus. */
+.admin-back-link .text-button:focus-visible,
+.admin-section-nav .text-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 640px) {
+  /* Tombol teks di dialog (Tutup, Batal, Kosongkan semua, dll.) cukup besar untuk diketuk. */
+  dialog .text-button { min-height: 44px; }
+  .admin-modal-actions .text-button { padding: 0 12px; }
+  /* Tombol dispensasi di dekat tanggal: area ketuk setinggi kotak centang. */
+  .dispensation-entry .text-button { min-height: 44px; }
+}
+/* Isian formulir: cincin 2px yang sama dengan tombol, bukan hanya garis tepi 1px dan bayangan tipis. */
+.app-shell input:focus-visible:not(.search-field input),
+.app-shell select:focus-visible,
+.app-shell textarea:focus-visible,
+dialog input:focus-visible,
+dialog select:focus-visible,
+dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* Baris Pengaturan dan tab laporan tanpa jarak dalam: cincin di luar agar tidak menempel pada teks. */
+.admin-hub-item:focus-visible,
+.report-tab:focus-visible { box-shadow: none; outline: 2px solid var(--focus); outline-offset: 4px; }
+@media (max-width: 640px) {
+  /* Wadah tab yang bisa digeser memotong isi di tepinya; beri ruang untuk cincin fokus. */
+  .app-shell .report-tabs { padding: 8px; margin-inline: -8px; }
+}
+/* Tombol aksi yang bergabung: yang difokus naik ke atas agar sisi cincinnya tidak tertutup tombol sebelah. */
+.organization-row-action:focus-visible { position: relative; z-index: 1; }

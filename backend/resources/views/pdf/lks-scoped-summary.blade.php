@@ -4,21 +4,21 @@
     <meta charset="utf-8">
     <style>
         @page { margin: 13mm 11mm; }
-        body { font-family: DejaVu Sans, sans-serif; color: #17313a; font-size: 9pt; }
+        body { font-family: DejaVu Sans, sans-serif; color: #1f2a55; font-size: 9pt; }
         h1 { font-size: 16pt; margin: 0 0 5px; }
         h2 { font-size: 12pt; margin: 20px 0 5px; }
         p { margin: 4px 0; }
-        .muted { color: #52646a; font-size: 8pt; }
+        .muted { color: #4f5a7a; font-size: 8pt; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th { background: #edf3ee; text-align: left; }
-        th, td { border-bottom: 1px solid #dce2dc; padding: 7px 6px; vertical-align: top; }
+        th { background: #e8ecf7; text-align: left; }
+        th, td { border-bottom: 1px solid #dce1ec; padding: 7px 6px; vertical-align: top; }
         thead { display: table-header-group; }
         tr { page-break-inside: avoid; }
         .department-table { font-size: 7pt; table-layout: fixed; }
         .department-table th, .department-table td { word-wrap: break-word; }
         .signature { display: table; width: 100%; margin-top: 24px; table-layout: fixed; }
         .signature div { display: table-cell; width: 50%; text-align: center; }
-        .signature strong { display: block; margin: 30px 35px 0; border-top: 1px solid #17313a; }
+        .signature strong { display: block; margin: 30px 35px 0; border-top: 1px solid #1f2a55; }
         .signature-block { page-break-inside: avoid; }
         .signature .signature-qr { display: block; width: 72px; height: 72px; margin: 8px auto 0; }
         .signature .has-qr strong { margin-top: 6px; }
@@ -29,13 +29,13 @@
     @if($logoPath)<img src="{{ $logoPath }}" alt="Logo organisasi" style="height:38px; max-width:38px; float:left; margin-right:12px">@endif
     @if($departmentLogoPath ?? null)<img src="{{ $departmentLogoPath }}" alt="Logo {{ $rows->first()['department'] ?? 'brand' }}" style="height:38px; max-width:96px; float:right; margin-left:12px">@endif
     <h1>{{ $title }}</h1>
-    <p>{{ $organizationName }} · {{ $period->name }} · {{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</p>
-    <p class="muted">{{ $period->status === 'closed' ? 'Hasil akhir' : 'Capaian sementara' }} · Dibuat {{ $generatedAt }}</p>
+    <p>{{ $organizationName }}, {{ $period->name }}, {{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</p>
+    <p class="muted">{{ $period->status === 'closed' ? 'Hasil akhir' : 'Capaian sementara' }}. Dibuat {{ $generatedAt }}</p>
     @if($report === 'staff')
         @foreach(['ikhwan' => 'Ikhwan', 'akhwat' => 'Akhwat'] as $gender => $label)
             <h2>Mentee {{ $label }}</h2>
             @foreach(['highest' => 'Tertinggi', 'lowest' => 'Terendah'] as $key => $heading)
-                <p><strong>{{ $heading }}</strong> · {{ count($rankings[$gender][$key]) }} peserta</p>
+                <p><strong>{{ $heading }}</strong>, {{ count($rankings[$gender][$key]) }} peserta</p>
                 <table><thead><tr><th>Nama</th><th>Brand</th><th>Tahap Mentoring</th><th>Nilai</th></tr></thead><tbody>
                 @forelse($rankings[$gender][$key] as $row)
                     <tr><td>{{ $row['name'] }}</td><td>{{ $row['department'] ?: '—' }}</td><td>{{ $row['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan' }}</td><td>{{ number_format($row['final_percentage'], 1, ',', '.') }}%</td></tr>
