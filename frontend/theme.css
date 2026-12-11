@@ -491,7 +491,7 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 }
 
 /* Belum ada periode aktif: daftar persiapan bergaya kotak buku catatan */
-.settings-setup { max-width: 880px; margin: 0; padding: 0; list-style: none; }
+.settings-setup { margin: 0; padding: 0; list-style: none; }
 .settings-step { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .settings-step-box { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 800; }
 .settings-step-box svg { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -511,7 +511,7 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .settings-setup-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 14px; }
 
 /* Periode berjalan: enam area dalam dua kolom */
-.settings-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1120px; }
+.settings-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .settings-area { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 96px; padding: 16px 16px 16px 20px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; transition: border-color .15s ease-out; }
 .settings-area:hover { border-color: var(--ink); }
 .settings-area:active { transform: translateY(1px); }
@@ -575,3 +575,31 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .period-overview > div:first-child > .status, .period-lifecycle-actions .status { display: inline-flex !important; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 800; }
 .period-overview .status-active { background: var(--evergreen-pale); color: var(--evergreen-dark); }
 .period-overview .status-waiting { background: var(--sun-pale); color: var(--warn-ink); }
+
+/* Badge status hanya tampil di tempat status adalah fakta utama dan tidak tertulis di tempat lain (lihat DESIGN.md) */
+.recap-status > .status,
+.history-score > .status,
+.history-detail-head > .status,
+.recap-period-state > .status,
+.department-follow-up-card .status { display: inline-flex !important; align-items: center; justify-self: start; width: max-content; min-height: 24px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+:is(.recap-status, .history-score, .department-follow-up-card) .status-done { background: var(--evergreen-pale); color: var(--evergreen-dark); }
+:is(.recap-status, .history-score, .department-follow-up-card) .status-open { background: var(--danger-pale); color: var(--danger); }
+:is(.recap-status, .history-score, .department-follow-up-card) .status-waiting { background: var(--sun-pale); color: var(--warn-ink); }
+
+/* Tautan teks: area sentuh minimal 24 px tinggi (WCAG 2.5.8) tanpa mengubah tampilannya */
+.app-shell .text-button, .app-shell .text-action, dialog .text-button { min-height: 24px; align-items: center; }
+
+/* Selubung pemuatan senyap (kunjungan ulang): isi tetap terbaca, penanda kecil di pojok kanan bawah. */
+.page-progress.is-quiet { inset: auto 24px 24px auto; display: block; padding: 0; background: transparent; backdrop-filter: none; pointer-events: none; }
+.page-progress.is-quiet .page-progress-content { padding: 8px 14px; border: 1px solid var(--line-dark); border-radius: 99px; font-size: 12px; }
+@media (max-width: 640px) { .page-progress.is-quiet { inset: auto 12px 84px auto; } }
+
+/* Aktivitas LKS: kolom Aksi sebagai kisi tombol terpisah dengan tinggi seragam. */
+@media (min-width: 1101px) { .activity-record-table .admin-record-head, .activity-record-table .admin-record-row { grid-template-columns: minmax(140px, 1fr) minmax(120px, .7fr) minmax(88px, .35fr) minmax(96px, .4fr) 18rem; } .activity-record-table .activity-record-row { padding-block: 12px; } }
+.app-shell .activity-record-row > [role="cell"]:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; margin-top: 0; text-align: left; }
+.app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action { display: inline-flex; justify-content: center; align-items: center; grid-column: auto; justify-self: stretch; min-width: 0; min-height: 34px; margin: 0; padding: 4px 8px; border: 1px solid var(--line-dark); border-radius: 8px; background: var(--surface); color: var(--evergreen-dark); line-height: 1.25; text-align: center; white-space: normal; }
+.app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action:is(:first-child, :nth-child(even):last-child) { grid-column: 1 / -1; }
+.app-shell .activity-record-row > [role="cell"]:last-child [data-open-admin-modal="activity-rule-edit"] { border-color: var(--evergreen); background: var(--evergreen-pale); }
+.app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"] { color: var(--danger); }
+.app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action:hover:not(:disabled) { border-color: var(--evergreen); }
+.app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"]:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-pale); }

@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1796975157.8525822,
-    "seen": 1796975703.033351,
-    "ast_hash": "68a0e01e85f247ec989e69adc4f22cf3",
+    "mtime": 1796981160.2379653,
+    "seen": 1796981628.6318874,
+    "ast_hash": "1975430bb10d2b90e17fd61eb381dbc4",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "frontend/index.html": {
-    "mtime": 1796973654.8270626,
-    "seen": 1796973924.8927243,
-    "ast_hash": "48c5ddfaabdd3dcfcde95e480150c119",
+    "mtime": 1796979524.4110875,
+    "seen": 1796980387.4673874,
+    "ast_hash": "c8c8c9df1e28509b202fb0ee18267c33",
     "semantic_hash": ""
   },
   "backend/public/apple-touch-icon.png": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796978151.868687,
-    "seen": 1796978174.415931,
-    "ast_hash": "2ffb2a9978552448774564847bed0e3b",
+    "mtime": 1796981598.1928034,
+    "seen": 1796981628.631975,
+    "ast_hash": "4763736d476ad0a0a71c3318ad9f8d82",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
