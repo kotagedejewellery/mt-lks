@@ -1,4 +1,4 @@
-const viewLabels = { dashboard: ['', 'Dashboard'], lks: ['', 'Aktivitas Ibadah Saya'], recap: ['', 'Rekap'], department: ['', 'Brand'], history: ['', 'Riwayat'], account: ['', 'Akun Saya'], settings: ['Kelola', 'Ringkasan pengaturan'], organization: ['Kelola', 'Struktur organisasi'], people: ['Kelola', 'Data peserta'], periods: ['Kelola', 'Periode LKS'], 'period-detail': ['Kelola', 'Kelola periode'], activities: ['Kelola', 'Aktivitas LKS'], calendar: ['Kelola', 'Kalender kerja'], documents: ['Kelola', 'Dokumen dan verifikasi'] };
+const viewLabels = { dashboard: ['', 'Dashboard'], lks: ['', 'Aktivitas Ibadah Saya'], recap: ['', 'Rekap'], department: ['', 'Brand'], history: ['', 'Riwayat'], account: ['', 'Akun Saya'], settings: ['Kelola', 'Ringkasan pengaturan'], organization: ['Kelola', 'Struktur organisasi'], people: ['Kelola', 'Data peserta'], periods: ['Kelola', 'Periode LKS'], 'period-detail': [['Kelola', 'Periode LKS'], 'Kelola periode'], activities: ['Kelola', 'Aktivitas LKS'], calendar: ['Kelola', 'Kalender kerja'], documents: ['Kelola', 'Dokumen dan verifikasi'] };
 const navButtons = document.querySelectorAll('[data-view]');
 const viewPanels = document.querySelectorAll('[data-view-panel]');
 const pageTitle = document.querySelector('#page-title');
@@ -109,6 +109,21 @@ function restorePeriodSelection(name) {
   try { selectedPeriodId = sessionStorage.getItem(storedPeriodKey()); } catch { selectedPeriodId = null; }
 }
 
+// Jejak lokasi bilah atas; tingkat yang punya halaman sendiri dapat diklik.
+const crumbViews = { 'Periode LKS': 'periods' };
+function renderBreadcrumb(crumbs) {
+  const separator = '<svg class="topbar-crumb-sep" aria-hidden="true"><use href="#icon-chevron"/></svg>';
+  breadcrumb.innerHTML = crumbs.map((crumb) => (crumbViews[crumb] ? `<button class="topbar-crumb-link" type="button" data-go="${crumbViews[crumb]}">${escapeHtml(crumb)}</button>` : escapeHtml(crumb))).join(separator);
+  breadcrumb.hidden = crumbs.length === 0;
+}
+
+// Judul bilah atas mengikuti label menu samping yang terlihat untuk peran ini.
+function refreshPageTitle(name = document.querySelector('.view.is-active')?.dataset.viewPanel) {
+  if (!name || !viewLabels[name]) return;
+  const item = [...document.querySelectorAll(`.sidebar [data-view="${name}"]`)].find((button) => !button.hidden && !button.closest('.nav-group')?.hidden);
+  pageTitle.textContent = item?.textContent.trim() || viewLabels[name][1];
+}
+
 function openView(name, { scroll = true, load = true, syncLocation = true } = {}) {
   if (!viewLabels[name] || (viewer && !canOpenView(name, viewer.roles ?? []))) name = 'dashboard';
   viewPanels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.viewPanel === name));
@@ -118,10 +133,9 @@ function openView(name, { scroll = true, load = true, syncLocation = true } = {}
     if (isCurrent) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  const [trail, title] = viewLabels[name];
-  pageTitle.textContent = title;
-  breadcrumb.textContent = trail;
-  breadcrumb.hidden = !trail;
+  const [trail] = viewLabels[name];
+  renderBreadcrumb([].concat(trail).filter(Boolean));
+  refreshPageTitle(name);
   if (syncLocation) updateViewLocation(name);
   if (name === 'period-detail' && selectedPeriodId) {
     try { sessionStorage.setItem(storedPeriodKey(), selectedPeriodId); } catch { /* Browser storage is optional. */ }
@@ -2315,6 +2329,7 @@ function syncNavGroups(role) {
     group.hidden = !group.dataset.navFor.split(' ').includes(role)
       || ![...group.querySelectorAll('.nav-item')].some((item) => !item.hidden);
   });
+  refreshPageTitle();
 }
 
 function applyViewerIdentity(currentViewer) {
@@ -3005,7 +3020,8 @@ function settingsSetup(counts) {
       text: running ? `${counts.activePeriod} berjalan, ${counts.periods} periode tersimpan.` : (counts.periods > 0 ? `${counts.periods} periode tersimpan, belum ada yang aktif.` : 'Belum ada periode. Buat dan aktifkan setelah langkah 1 sampai 5.') },
   ];
   const next = running ? null : (steps.find((step) => !step.done && !step.optional)?.view ?? null);
-  return { running, steps, next };
+  const title = counts.periods > 0 ? 'Persiapan periode berikutnya' : 'Persiapan periode pertama';
+  return { running, steps, next, title };
 }
 // Akhir langkah persiapan
 
@@ -3060,7 +3076,7 @@ function renderAdminView(name) {
       const state = step.done ? 'Selesai.' : step.optional ? 'Opsional.' : 'Belum selesai.';
       return `<li class="settings-step${step.done ? ' is-done' : ''}${isNext ? ' is-next' : ''}"><span class="settings-step-box" aria-hidden="true">${box}</span><div><h3>${escapeHtml(step.title)}${step.optional ? '<small>opsional</small>' : ''}</h3><p><span class="sr-only">${state} </span>${step.need ? `<span class="settings-step-need">${escapeHtml(step.need)}</span> ` : ''}${escapeHtml(step.text)}</p></div><button class="settings-step-action${isNext ? ' is-primary' : ''}" type="button" data-go="${step.view}" aria-label="${actionLabel} ${escapeHtml(step.title)}">${actionLabel} ${chevron}</button></li>`;
     }).join('');
-    panel.innerHTML = adminPanel('Persiapan periode pertama', 'Selesaikan langkah ini berurutan. Periode dapat diaktifkan setelah aktivitas dan identitas pejabat siap.', `<ol class="settings-setup">${rows}</ol><p class="settings-setup-note">Status tiap langkah dihitung dari data yang sudah tersimpan.</p>`);
+    panel.innerHTML = adminPanel(setup.title, 'Selesaikan langkah ini berurutan. Periode dapat diaktifkan setelah aktivitas dan identitas pejabat siap.', `<ol class="settings-setup">${rows}</ol><p class="settings-setup-note">Status tiap langkah dihitung dari data yang sudah tersimpan.</p>`);
     return;
   }
   if (name === 'documents') {
@@ -3169,6 +3185,7 @@ function renderAdminView(name) {
       : '';
     const holidayActions = period.status === 'draft' ? `<button class="primary-button" type="button" data-open-admin-modal="period-holiday" data-period-id="${escapeHtml(period.id)}">Tambah hari libur</button><button class="text-button admin-add-team" type="button" data-open-admin-modal="period-holiday-import" data-period-id="${escapeHtml(period.id)}">Impor daftar</button><button class="text-button admin-add-team" type="button" data-import-period-calendar="${escapeHtml(period.id)}">Salin ulang kalender kerja</button>` : '';
     const holidaySection = `<section class="admin-record-section period-holiday-section" aria-labelledby="period-holiday-title"><div class="organization-section-head"><div><h3 id="period-holiday-title">Hari efektif dan libur</h3><p>${period.status === 'draft' ? 'Hari libur Kalender Kerja dalam rentang periode disalin otomatis saat draft dibuat. Gunakan Salin ulang kalender kerja bila kalender diperbarui.' : 'Snapshot hari libur periode ini sudah terkunci untuk menjaga perhitungan.'}</p></div>${holidayActions}</div>${holidays.length ? `<div class="admin-record-table period-holiday-record-table" role="table" aria-label="Hari efektif dan libur ${escapeHtml(period.name)}"><div class="admin-record-head" role="row"><span role="columnheader">Tanggal</span><span role="columnheader">Keterangan</span><span role="columnheader">Dampak</span><span role="columnheader">Aksi</span></div>${holidayRows}</div>` : `<p class="admin-empty">${period.status === 'draft' ? 'Belum ada hari libur dalam rentang periode ini. Tambahkan secara manual atau salin ulang Kalender Kerja setelah tanggal referensinya tersedia.' : 'Tidak ada hari libur yang dicatat pada periode ini.'}</p>`}</section>`;
+    if (panel.classList.contains('is-active')) pageTitle.textContent = period.name;
     panel.innerHTML = adminPanel(`Kelola periode, ${period.name}`, 'Tinjau konfigurasi dan kelola peserta pada periode ini.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="periods">Kembali ke daftar periode</button></nav><section class="period-overview"><div><span class="status status-${escapeHtml(period.status === 'active' ? 'active' : period.status === 'closed' ? 'closed' : 'waiting')}">${escapeHtml(period.status === 'active' ? 'Aktif' : period.status === 'closed' ? 'Ditutup' : 'Draft')}</span><h3>${escapeHtml(period.name)}</h3><p>${escapeHtml(formatDate(period.start_date, true))} — ${escapeHtml(formatDate(period.end_date, true))}</p></div><dl><div><dt>Ambang Mentor</dt><dd>${escapeHtml(period.final_passing_threshold)}%</dd></div><div><dt>Ambang Mentee</dt><dd>${escapeHtml(period.staff_passing_threshold ?? 85)}%</dd></div><div><dt>Aktivitas aktif</dt><dd>${activities.filter((activity) => activity.is_active).length}</dd></div><div><dt>Hari libur</dt><dd>${holidays.length}</dd></div></dl><div class="period-overview-action">${lifecycleAction}</div></section><section class="period-activity-summary" aria-labelledby="period-activity-title"><div class="organization-section-head"><div><h3 id="period-activity-title">Aktivitas periode</h3><p>Konfigurasi aktivitas terkunci setelah periode diaktifkan.</p></div></div>${missingActivityNotice}${activityRows ? `<ul>${activityRows}</ul>` : '<p class="admin-empty">Belum ada aktivitas pada periode ini.</p>'}</section>${holidaySection}${participantSection}`, '', true);
     if (legacyMagangWarning) panel.querySelector('.period-activity-summary .organization-section-head')?.insertAdjacentHTML('afterend', legacyMagangWarning);
     if (period.status === 'active') panel.querySelector('#period-activity-title')?.nextElementSibling?.replaceChildren('Aturan periode aktif dapat dikoreksi oleh Admin; perubahan dapat memengaruhi nilai sementara.');
@@ -3241,27 +3258,35 @@ function renderAdminView(name) {
   panel.innerHTML = adminPanel('Aktivitas & Aturan', 'Aturan default dipakai saat aktivitas dimasukkan ke periode draft. Target periode dapat disesuaikan di sana.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav>${activityContent}`, activityActions, !showActivityEmpty);
 }
 
+// Kueri daftar Admin: Pengaturan selalu menghitung seluruh data, tanpa filter halaman daftar.
+function adminListQuery(name, state, currentYear) {
+  const all = name === 'settings';
+  const people = all ? {} : state.people;
+  return new URLSearchParams({
+    organization_page: all ? '1' : String(state.organization.page),
+    organization_search: all ? '' : state.organization.search,
+    people_page: all ? '1' : String(people.page),
+    people_search: people.search ?? '',
+    people_department_id: people.departmentId ?? '',
+    people_team_id: people.teamId ?? '',
+    people_status: people.status ?? '',
+    people_level: people.level ?? '',
+    people_category: people.category ?? '',
+    people_needs_employment_started_on: people.needsEmploymentStartedOn ? '1' : '',
+    period_page: all ? '1' : String(state.periods.page),
+    period_search: all ? '' : state.periods.search,
+    activity_page: all ? '1' : String(state.activities.page),
+    activity_search: all ? '' : state.activities.search,
+    calendar_year: String(all ? currentYear : state.calendar.year),
+  });
+}
+// Akhir kueri daftar Admin
+
 async function loadAdminView(name, { dataOnly = false } = {}) {
   if (!viewer?.roles?.includes('admin')) return renderAdminView(name);
   const panel = document.querySelector(`[data-view-panel="${name}"]`);
   const requestId = ++latestAdminRequest;
-  const query = new URLSearchParams({
-    organization_page: String(adminListState.organization.page),
-    organization_search: adminListState.organization.search,
-    people_page: String(adminListState.people.page),
-    people_search: adminListState.people.search,
-    people_department_id: adminListState.people.departmentId,
-    people_team_id: adminListState.people.teamId,
-    people_status: adminListState.people.status,
-    people_level: adminListState.people.level,
-    people_category: adminListState.people.category,
-    people_needs_employment_started_on: adminListState.people.needsEmploymentStartedOn ? '1' : '',
-    period_page: String(adminListState.periods.page),
-    period_search: adminListState.periods.search,
-    activity_page: String(adminListState.activities.page),
-    activity_search: adminListState.activities.search,
-    calendar_year: String(adminListState.calendar.year),
-  });
+  const query = adminListQuery(name, adminListState, new Date().getFullYear());
   panel.setAttribute('aria-busy', 'true');
   if (!dataOnly) {
     panel.innerHTML = adminPanel('Memuat konfigurasi', 'Data administrasi sedang disiapkan.', '<div class="loading-state" role="status"><span class="loading-spinner" aria-hidden="true"></span><span>Menyiapkan data administrasi…</span></div><div class="loading-lines" aria-hidden="true"><i></i><i></i><i></i></div>');

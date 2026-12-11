@@ -6,6 +6,7 @@ const source = fs.readFileSync(require('node:path').join(__dirname, '../app.js')
 const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
 const context = {};
 vm.runInNewContext(slice('// Pengaturan: langkah persiapan', '// Akhir langkah persiapan'), context);
+vm.runInNewContext(slice('// Kueri daftar Admin', '// Akhir kueri daftar Admin'), Object.assign(context, { URLSearchParams }));
 
 const empty = { departments: 0, teams: 0, participants: 0, activities: 20, holidays: 0, calendarYear: 2026, signatoriesReady: 0, signatoriesTotal: 2, periods: 0, activePeriod: null };
 
@@ -49,5 +50,22 @@ assert.equal(setup.next, null);
 assert.equal(byView(setup, 'organization').text, '3 brand, 3 kelompok.');
 assert.equal(byView(setup, 'people').text, '7 peserta terdaftar.');
 assert.equal(byView(setup, 'periods').text, 'Desember 2026 berjalan, 1 periode tersimpan.');
+
+// Judul: periode pertama hanya bila belum ada periode tersimpan.
+assert.equal(context.settingsSetup(empty).title, 'Persiapan periode pertama');
+assert.equal(context.settingsSetup({ ...empty, periods: 2 }).title, 'Persiapan periode berikutnya');
+
+// Hitungan Pengaturan tidak ikut filter yang dipakai di halaman lain.
+const filtered = { organization: { page: 3, search: 'brand x' }, people: { page: 2, search: 'budi', departmentId: 'd1', teamId: 't1', status: 'inactive', level: 'staff', category: 'magang', needsEmploymentStartedOn: true }, periods: { page: 2, search: 'jan' }, activities: { page: 2, search: 'dzikir' }, calendar: { year: 2025 } };
+let query = context.adminListQuery('settings', filtered, 2026);
+for (const key of ['organization_search', 'people_search', 'people_department_id', 'people_team_id', 'people_status', 'people_level', 'people_category', 'people_needs_employment_started_on', 'period_search', 'activity_search']) assert.equal(query.get(key), '', key);
+assert.equal(query.get('people_page'), '1');
+assert.equal(query.get('calendar_year'), '2026');
+// Halaman daftar tetap memakai filternya sendiri.
+query = context.adminListQuery('people', filtered, 2026);
+assert.equal(query.get('people_search'), 'budi');
+assert.equal(query.get('people_status'), 'inactive');
+assert.equal(query.get('people_needs_employment_started_on'), '1');
+assert.equal(query.get('calendar_year'), '2025');
 
 console.log('settings-setup: ok');

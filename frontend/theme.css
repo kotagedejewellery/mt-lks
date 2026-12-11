@@ -477,10 +477,14 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 @media (min-width: 641px) {
   .topbar { height: 56px; }
   .topbar-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .topbar-title #breadcrumb:not([hidden]) { display: block !important; margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .topbar-title #breadcrumb:not([hidden]) { display: inline-flex !important; align-items: center; gap: 8px; margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0; }
   .topbar-title h1 { font-size: 16px; }
   .topbar-crumb-sep { width: 14px; height: 14px; color: var(--ink-soft); }
   #breadcrumb[hidden] + .topbar-crumb-sep { display: none; }
+  .topbar-crumb-link { min-height: 32px; padding: 0 4px; margin: 0 -4px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-soft); font: inherit; text-decoration: underline; text-decoration-color: var(--line-dark); text-underline-offset: 3px; }
+  .topbar-crumb-link:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .topbar-crumb-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+  .topbar-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (max-width: 640px) {
   .topbar-crumb-sep { display: none; }
@@ -551,3 +555,23 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
   .topbar-refresh { transition: none; }
   .topbar-refresh:active:not(:disabled) { transform: none; }
 }
+
+/* Detail periode: ambang tuntas memakai satu baris penuh agar tidak meluber ke kolom Aktivitas aktif */
+@media (min-width: 761px) {
+  .period-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .period-overview .period-threshold-summary { grid-column: 1 / -1; }
+}
+/* Tombol Jeda pencatatan dan Tutup periode tetap satu baris; bila tiga kolom tidak muat, tombol turun ke baris sendiri */
+.period-recording-action, .period-close-action { white-space: nowrap; }
+@media (min-width: 761px) {
+  .period-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  .period-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .period-overview-action { grid-column: 1 / -1; justify-content: flex-start; }
+  .period-lifecycle-actions { justify-items: start; }
+}
+/* Badge di detail periode: status periode (Aktif, Ditutup, Draft) di atas nama periode, dan status pencatatan (Dibuka, Dijeda) di atas tombolnya */
+.period-overview > div:first-child > .status, .period-lifecycle-actions .status { display: inline-flex !important; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+.period-overview .status-active { background: var(--evergreen-pale); color: var(--evergreen-dark); }
+.period-overview .status-waiting { background: var(--sun-pale); color: var(--warn-ink); }

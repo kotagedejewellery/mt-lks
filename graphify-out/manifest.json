@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1796973654.829813,
-    "seen": 1796973924.8925946,
-    "ast_hash": "1035df885d83150fa36f7db5d62dba00",
+    "mtime": 1796975157.8525822,
+    "seen": 1796975703.033351,
+    "ast_hash": "68a0e01e85f247ec989e69adc4f22cf3",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796973906.9259076,
-    "seen": 1796973924.892668,
-    "ast_hash": "54986b107d32ba322cf1443cbcc9f617",
+    "mtime": 1796978151.868687,
+    "seen": 1796978174.415931,
+    "ast_hash": "2ffb2a9978552448774564847bed0e3b",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/settings-setup.test.cjs": {
-    "mtime": 1796973123.125054,
-    "seen": 1796973586.379939,
-    "ast_hash": "baa27f82a3b4771d7da79cc69ef908f8",
+    "mtime": 1796975118.061217,
+    "seen": 1796975703.0334034,
+    "ast_hash": "cee36177c75a33e75f61687c9a22dce1",
     "semantic_hash": ""
   }
 }
