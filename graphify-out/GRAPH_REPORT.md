@@ -1,17 +1,17 @@
 # Graph Report - lks-mantee  (2026-12-11)
 
 ## Corpus Check
-- 209 files · ~127,265 words
+- 211 files · ~131,933 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 18, .css 6, .example 2)
 
 ## Summary
-- 1865 nodes · 4109 edges · 157 communities (79 shown, 78 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 40 edges (avg confidence: 0.89)
+- 1894 nodes · 4157 edges · 160 communities (85 shown, 75 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 42 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0437323c`
+- Built from commit: `b7e93a88`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,21 +19,21 @@
 - LksCoreTest
 - frontend/app.js
 - package.json
-- LksChecklist
+- PeriodMenstruationDispensation
 - 4. Tabel master identitas dan organisasi
 - Product Requirements Document
 - DepartmentLogoTest
 - Illuminate\Http\JsonResponse
-- Illuminate\Support\Carbon
-- percentage
+- LksChecklist
+- escapeHtml
 - task
 - spreadsheet-preview.browser.test.cjs
 - spin
 - leader-report.test.cjs
 - multiselect
 - Database Design — LKS Santri Karya
-- escapeHtml
-- DepartmentLogoController.php
+- openAdminFormModal
+- applyDashboard
 - Architecture System — LKS Santri Karya
 - OrganizationController.php
 - 2026-09-29T06-52-35Z__frontend-index-html.md
@@ -52,8 +52,8 @@
 - 2026_09_29_000001_create_lks_configuration_tables.php
 - Illuminate\Support\Collection
 - Controller
-- PeriodActivationService
-- Tech Stack — LKS Santri Karya
+- settings-setup.test.cjs
+- LksSpreadsheetWriter
 - artisan
 - applyViewerIdentity
 - UniqueEmailAddress
@@ -61,17 +61,17 @@
 - LksExportController
 - scripts
 - showToast
-- LksPeriod
-- ProfileUpdateTest
+- TestCase.php
+- PeriodActivity
 - FortifyServiceProvider.php
 - composer.json
 - require-dev
 - settings.php
 - Illuminate\Foundation\Testing\RefreshDatabase
 - require
-- AppServiceProvider.php
+- FortifyServiceProvider
 - Panduan Kerja Proyek LKS Santri Karya
-- User.php
+- LksScoreCalculator.php
 - PasswordValidationRules
 - PeriodSpreadsheetController.php
 - Illuminate\Support\Facades\Schema
@@ -85,13 +85,13 @@
 - personal-ledger.test.cjs
 - 2025_08_14_170933_add_two_factor_columns_to_users_table.php
 - Illuminate\Database\Eloquent\Concerns\HasUuids
-- applyDashboard
+- formatDate
 - UserFactory.php
-- FortifyServiceProvider
-- Illuminate\Support\Str
-- PeriodActivity
-- SecurityTest
 - PasswordResetTest
+- Illuminate\Support\Str
+- LksPeriod
+- Tech Stack — LKS Santri Karya
+- AppServiceProvider.php
 - 2026_09_29_000002_create_lks_records_and_audit_tables.php
 - Frontend Design — LKS Santri Karya
 - Frontend Design — MT LKS
@@ -101,15 +101,15 @@
 - logging.php
 - 2026_09_29_000003_apply_approved_lks_policy_schema.php
 - ref_node_assert
-- bootstrap/app.php
-- GenericFailedPasswordResetLinkResponse
+- Closure
+- EmailVerificationTest
 - DocumentSignatory
 - test-personal-history.sh
 - Illuminate\Http\Request
 - User
 - Panduan Brevo untuk Email Reset Password
 - Ekspor PDF LKS
-- MenstruationDispensationController
+- MenstruationDispensationController.php
 - ⚡two-factor-setup-modal.blade.php
 - console.php
 - Illuminate\Database\Migrations\Migration
@@ -125,14 +125,18 @@
 - Dashboard reporting
 - 2026_10_07_030000_add_staff_passing_threshold_to_lks_periods.php
 - 2026_10_09_000000_add_must_change_password_to_users_table.php
-- ProfileValidationRules
+- persistChecklist
 - PeriodController
 - 2026_10_15_000002_remove_legacy_signature_uploads.php
 - 2026_12_02_000001_add_summary_verification_scope.php
 - 2026_10_29_000001_add_target_proration_enabled_to_lks_periods_table.php
-- web.php
+- DepartmentLogoController.php
 - 2026_12_02_000002_add_weekly_target_capacity_to_lks_periods.php
-- .syncActivePeriodParticipantsToTeamLeader
+- AuthenticationTest
+- RecapController
+- sidebar-nav.test.cjs
+- bootstrap/app.php
+- Logout.php
 
 ## God Nodes (most connected - your core abstractions)
 1. `LksPeriod` - 115 edges
@@ -155,13 +159,13 @@
   docs/Database Design.md → backend/app/Services/LksScoreCalculator.php
 - `Supporting Evidence` --references--> `todayIso()`  [INFERRED]
   .impeccable/critique/2026-09-29T06-52-35Z__frontend-index-html.md → frontend/app.js
-- `3. Paket dan kemampuan platform` --references--> `PeriodSpreadsheetController`  [INFERRED]
-  docs/Tech Stack.md → backend/app/Http/Controllers/Lks/PeriodSpreadsheetController.php
+- `1. Keputusan utama` --references--> `PrototypeDashboardController`  [INFERRED]
+  docs/Tech Stack.md → backend/app/Http/Controllers/PrototypeDashboardController.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (157 total, 78 thin omitted)
+## Communities (160 total, 75 thin omitted)
 
 ### Community 0 - "LksCoreTest"
 Cohesion: 0.06
@@ -169,15 +173,15 @@ Nodes (6): Department, LksActivity, SantriProfile, Team, LksCoreTest, SantriProf
 
 ### Community 1 - "frontend/app.js"
 Cohesion: 0.05
-Nodes (57): activePeriodActivities, adminAnnualDefaultRange, adminAnnualRange, adminAnnualYears, adminFormDialog, adminFormDialogContent, adminFormSnapshot(), adminListState (+49 more)
+Nodes (52): activePeriodActivities, adminAnnualDefaultRange, adminAnnualRange, adminAnnualYears, adminFormDialog, adminFormDialogContent, adminFormSnapshot(), adminListState (+44 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.06
 Nodes (30): dependencies, concurrently, @laravel/passkeys, laravel-vite-plugin, tailwindcss, @tailwindcss/vite, vite, vite-plus (+22 more)
 
-### Community 3 - "LksChecklist"
-Cohesion: 0.06
-Nodes (8): {closure#35}(), {closure#25}(), LksChecklist, PeriodHolidaySnapshot, PeriodMenstruationDispensation, {closure#6}(), {closure#7}(), PersonalChecklistHistoryTest
+### Community 3 - "PeriodMenstruationDispensation"
+Cohesion: 0.14
+Nodes (5): {closure#35}(), {closure#25}(), PeriodHolidaySnapshot, PeriodMenstruationDispensation, PersonalChecklistHistoryTest
 
 ### Community 4 - "4. Tabel master identitas dan organisasi"
 Cohesion: 0.15
@@ -187,13 +191,13 @@ Nodes (8): 4.1 `users`, 4.2 `roles`, 4.3 `user_roles`, 4.4 `departments`, 4.6 `s
 Cohesion: 0.04
 Nodes (44): 10. Halaman LKS individu, 11. Rekap, 12. Alur utama, 13. Functional requirements, 14. Business rules, 15. Halaman minimum, 16. Dashboard, 17. Non-functional requirements (+36 more)
 
-### Community 8 - "Illuminate\Support\Carbon"
-Cohesion: 0.10
-Nodes (11): ChecklistRecordingService, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+3 more)
+### Community 8 - "LksChecklist"
+Cohesion: 0.12
+Nodes (12): ChecklistController, LksChecklist, ChecklistRecordingService, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+4 more)
 
-### Community 9 - "percentage"
-Cohesion: 0.11
-Nodes (41): canUsePersonalLks(), dashboardSummaryData(), departmentFollowUpActivityNames(), departmentReportGroups(), initials(), lksCategory(), lksCategoryLabel(), loadAdminAnnualHistory() (+33 more)
+### Community 9 - "escapeHtml"
+Cohesion: 0.15
+Nodes (37): dashboardSummaryData(), departmentFollowUpActivityNames(), departmentReportGroups(), escapeHtml(), initials(), lksCategory(), lksCategoryLabel(), openRecapDetail() (+29 more)
 
 ### Community 11 - "spreadsheet-preview.browser.test.cjs"
 Cohesion: 0.11
@@ -207,9 +211,13 @@ Nodes (21): assert, context, fs, genderTrend, grid, html, leaders, missingLeader
 Cohesion: 0.11
 Nodes (18): 10. Kebijakan integritas dan penghapusan, 11. Keputusan kebijakan yang disetujui, 1. Tujuan desain, 2. ERD, 3. Aturan relasi dan snapshot, 5.1 `lks_periods`, 5.2 `lks_activities`, 5.3 `period_activities` (+10 more)
 
-### Community 16 - "escapeHtml"
-Cohesion: 0.15
-Nodes (27): activityAudience(), adminOptions(), audiencePicker(), escapeHtml(), formatDate(), formatDateTime(), isMasterActivityActive(), isPeriodActivityActive() (+19 more)
+### Community 16 - "openAdminFormModal"
+Cohesion: 0.12
+Nodes (25): Visual foundation: Buku Mutaba'ah, activityAudience(), activityRuleLabel(), activityScheduleLabel(), adminOptions(), adminPanel(), audiencePicker(), formatDateTime() (+17 more)
+
+### Community 17 - "applyDashboard"
+Cohesion: 0.17
+Nodes (16): applyDashboard(), canUsePersonalLks(), displayRole(), loadAdminAnnualHistory(), loadRecap(), renderLedgerHead(), renderPersonalRecap(), renderPersonalSummary() (+8 more)
 
 ### Community 18 - "Architecture System — LKS Santri Karya"
 Cohesion: 0.09
@@ -217,7 +225,7 @@ Nodes (21): 10. Batas evolusi, 1. Ringkasan arsitektur, 2. Prinsip arsitektur, 3
 
 ### Community 19 - "OrganizationController.php"
 Cohesion: 0.05
-Nodes (3): {closure#19}(), {closure#32}(), {closure#33}()
+Nodes (4): {closure#19}(), {closure#29}(), {closure#32}(), {closure#33}()
 
 ### Community 20 - "2026-09-29T06-52-35Z__frontend-index-html.md"
 Cohesion: 0.29
@@ -229,7 +237,7 @@ Nodes (5): {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), Illuminat
 
 ### Community 22 - "PeriodConfigurationController.php"
 Cohesion: 0.08
-Nodes (10): {closure#11}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#23}(), {closure#5}(), {closure#7}(), {closure#8}() (+2 more)
+Nodes (11): {closure#11}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#23}(), {closure#24}(), {closure#5}(), {closure#7}() (+3 more)
 
 ### Community 23 - "Panduan Admin Menyiapkan LKS"
 Cohesion: 0.11
@@ -253,7 +261,7 @@ Nodes (19): assert, beforeStart, context, controls, dateInput, dialog, fs, histo
 
 ### Community 28 - "AuditLog"
 Cohesion: 0.11
-Nodes (14): {closure#38}(), {closure#40}(), {closure#24}(), AuditLog, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}() (+6 more)
+Nodes (14): {closure#38}(), {closure#40}(), AuditLog, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+6 more)
 
 ### Community 29 - "personal-checklist-dialog.browser.test.cjs"
 Cohesion: 0.11
@@ -264,8 +272,8 @@ Cohesion: 0.10
 Nodes (8): {closure#10}(), {closure#14}(), {closure#4}(), BaconQrCode\Renderer\Image\SvgImageBackEnd, BaconQrCode\Renderer\ImageRenderer, BaconQrCode\Renderer\RendererStyle\RendererStyle, BaconQrCode\Writer, Barryvdh\DomPDF\Facade\Pdf
 
 ### Community 31 - "PasswordResetTest.php"
-Cohesion: 0.10
-Nodes (8): TwoFactorChallengeTest, Illuminate\Auth\Events\Verified, Illuminate\Auth\Notifications\ResetPassword, Illuminate\Foundation\Http\Middleware\PreventRequestForgery, Illuminate\Support\Facades\Event, Illuminate\Support\Facades\Notification, Illuminate\Support\Facades\URL, Laravel\Fortify\Features
+Cohesion: 0.11
+Nodes (7): TwoFactorChallengeTest, Illuminate\Auth\Notifications\ResetPassword, Illuminate\Foundation\Http\Middleware\PreventRequestForgery, Illuminate\Support\Facades\Hash, Illuminate\Support\Facades\Notification, Laravel\Fortify\Features, Livewire\Livewire
 
 ### Community 32 - "RecapController.php"
 Cohesion: 0.09
@@ -276,40 +284,44 @@ Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 34 - "Illuminate\Support\Collection"
-Cohesion: 0.15
-Nodes (8): {closure#6}(), {closure#4}(), {closure#15}(), {closure#22}(), {closure#24}(), {closure#12}(), LksParticipantRankingTest, Illuminate\Support\Collection
+Cohesion: 0.13
+Nodes (9): {closure#6}(), {closure#4}(), {closure#15}(), {closure#22}(), {closure#24}(), LksParticipantRanking, {closure#12}(), LksParticipantRankingTest (+1 more)
 
 ### Community 35 - "Controller"
-Cohesion: 0.18
-Nodes (6): Controller, DocumentVerificationController, PrototypeDashboardController, 1. Keputusan utama, Illuminate\Http\Response, Illuminate\Support\Facades\File
+Cohesion: 0.07
+Nodes (11): Controller, AccountController, DashboardController, DocumentVerificationController, PeriodSpreadsheetController, PrototypeDashboardController, {closure#1}(), 1. Keputusan utama (+3 more)
 
-### Community 37 - "Tech Stack — LKS Santri Karya"
-Cohesion: 0.09
-Nodes (19): LksSpreadsheetWriter, ExampleTest, LksSpreadsheetWriterTest, 2. Mengapa stack ini, 3. Paket dan kemampuan platform, 4. Standar engineering, 5. Lingkungan lokal, 6. Deployment awal (+11 more)
+### Community 36 - "settings-setup.test.cjs"
+Cohesion: 0.20
+Nodes (8): assert, context, empty, fs, setup, slice(), source, vm
+
+### Community 37 - "LksSpreadsheetWriter"
+Cohesion: 0.21
+Nodes (6): LksSpreadsheetWriter, ExampleTest, LksSpreadsheetWriterTest, PHPUnit\Framework\TestCase, RuntimeException, ZipArchive
 
 ### Community 39 - "applyViewerIdentity"
-Cohesion: 0.21
-Nodes (18): applyViewerIdentity(), canOpenView(), canView(), dashboardNotice(), displayRole(), hasConfiguredRole(), loadHistory(), openLocationView() (+10 more)
+Cohesion: 0.15
+Nodes (26): apiError(), applyViewerIdentity(), canOpenView(), canView(), dashboardNotice(), finishInitialBoot(), hasConfiguredRole(), hidePageProgress() (+18 more)
 
 ### Community 40 - "UniqueEmailAddress"
-Cohesion: 0.21
-Nodes (4): AccountController, UniqueEmailAddress, Illuminate\Contracts\Validation\ValidationRule, Illuminate\Validation\ValidationException
+Cohesion: 0.24
+Nodes (3): ProfileValidationRules, UniqueEmailAddress, Illuminate\Contracts\Validation\ValidationRule
 
 ### Community 43 - "scripts"
 Cohesion: 0.15
 Nodes (13): scripts, ci:check, dev, lint, lint:check, post-autoload-dump, post-create-project-cmd, post-root-package-install (+5 more)
 
 ### Community 44 - "showToast"
-Cohesion: 0.12
-Nodes (31): accountPasswordField(), adminPanel(), apiError(), apiFormError(), clearPdfPreview(), confirmAction(), downloadPdfPreview(), finishInitialBoot() (+23 more)
+Cohesion: 0.16
+Nodes (22): accountPasswordField(), apiFormError(), confirmAction(), csvPercentageNumber(), downloadAdminAnnualStatement(), downloadCsv(), downloadHistoryStatement(), downloadPdfPreview() (+14 more)
 
-### Community 45 - "LksPeriod"
-Cohesion: 0.15
-Nodes (6): LksPeriod, PeriodParticipantSnapshot, {closure#11}(), {closure#2}(), LksScoreCalculator, EffectiveActivityTargetTest
+### Community 46 - "PeriodActivity"
+Cohesion: 0.12
+Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), PeriodActivity, Illuminate\Validation\ValidationException
 
 ### Community 47 - "FortifyServiceProvider.php"
-Cohesion: 0.19
-Nodes (13): {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+5 more)
+Cohesion: 0.11
+Nodes (17): GenericFailedPasswordResetLinkResponse, PeriodParticipantSnapshotPolicy, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}() (+9 more)
 
 ### Community 48 - "composer.json"
 Cohesion: 0.17
@@ -327,20 +339,20 @@ Nodes (6): PasswordConfirmationTest, RegistrationTest, DashboardTest, DatabaseSe
 Cohesion: 0.20
 Nodes (10): require, barryvdh/laravel-dompdf, laravel/chisel, laravel/fortify, laravel/framework, laravel/tinker, livewire/blaze, livewire/flux (+2 more)
 
-### Community 53 - "AppServiceProvider.php"
+### Community 53 - "FortifyServiceProvider"
 Cohesion: 0.24
-Nodes (7): ActiveUserProvider, {closure#1}(), {closure#2}(), Carbon\CarbonImmutable, Illuminate\Auth\EloquentUserProvider, Illuminate\Support\Facades\Date, Illuminate\Validation\Rules\Password
+Nodes (3): AppServiceProvider, FortifyServiceProvider, Illuminate\Support\ServiceProvider
 
 ### Community 54 - "Panduan Kerja Proyek LKS Santri Karya"
 Cohesion: 0.18
 Nodes (10): Aturan Docker, Detail guardrail implementasi, Keselamatan data, Panduan Kerja Proyek LKS Santri Karya, Performa, Prioritas ketika aturan bertentangan, Prosedur minimum, Skill dan alat tambahan (+2 more)
 
-### Community 55 - "User.php"
-Cohesion: 0.14
-Nodes (10): Illuminate\Database\Eloquent\Attributes\Fillable, Illuminate\Database\Eloquent\Attributes\Hidden, Illuminate\Database\Eloquent\Builder, Illuminate\Database\Eloquent\Factories\HasFactory, Illuminate\Database\Eloquent\Relations\HasOne, Illuminate\Foundation\Auth\User, Illuminate\Notifications\Notifiable, Laravel\Fortify\Contracts\PasskeyUser (+2 more)
+### Community 55 - "LksScoreCalculator.php"
+Cohesion: 0.15
+Nodes (3): {closure#2}(), {closure#6}(), {closure#7}()
 
 ### Community 56 - "PasswordValidationRules"
-Cohesion: 0.22
+Cohesion: 0.24
 Nodes (6): CreateNewUser, ResetUserPassword, PasswordValidationRules, Illuminate\Support\Facades\Validator, Laravel\Fortify\Contracts\CreatesNewUsers, Laravel\Fortify\Contracts\ResetsUserPasswords
 
 ### Community 58 - "Illuminate\Support\Facades\Schema"
@@ -372,32 +384,36 @@ Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
 
 ### Community 66 - "personal-ledger.test.cjs"
-Cohesion: 0.12
-Nodes (14): assert, cells, context, days, exempt, fs, head, notExempt (+6 more)
+Cohesion: 0.13
+Nodes (13): assert, cells, context, days, exempt, fs, head, notExempt (+5 more)
 
 ### Community 68 - "Illuminate\Database\Eloquent\Concerns\HasUuids"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (8): {closure#1}(), Role, 4.5 `teams`, Illuminate\Database\Eloquent\Concerns\HasUuids, Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Relations\BelongsTo, Illuminate\Database\Eloquent\Relations\HasMany, self
 
-### Community 69 - "applyDashboard"
-Cohesion: 0.13
-Nodes (25): activityRuleLabel(), activityScheduleLabel(), applyDashboard(), bulkChecklistMonths(), checkIcon(), dateInputValue(), ledgerDays(), ledgerDispensedDates() (+17 more)
+### Community 69 - "formatDate"
+Cohesion: 0.15
+Nodes (20): bulkChecklistMonths(), dateInputValue(), employmentCategoryForDate(), formatDate(), ledgerDays(), ledgerDispensedDates(), loadChecklistCorrectionContext(), loadPersonalChecklistHistory() (+12 more)
 
 ### Community 70 - "UserFactory.php"
-Cohesion: 0.27
-Nodes (4): UserFactory, Illuminate\Database\Eloquent\Factories\Factory, Illuminate\Support\Facades\Hash, static
-
-### Community 71 - "FortifyServiceProvider"
-Cohesion: 0.24
-Nodes (3): AppServiceProvider, FortifyServiceProvider, Illuminate\Support\ServiceProvider
+Cohesion: 0.31
+Nodes (3): UserFactory, Illuminate\Database\Eloquent\Factories\Factory, static
 
 ### Community 72 - "Illuminate\Support\Str"
 Cohesion: 0.12
 Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), DatabaseSeeder, Illuminate\Database\Console\Seeds\WithoutModelEvents, Illuminate\Database\Seeder, Illuminate\Support\Str, Pdo\Mysql
 
-### Community 73 - "PeriodActivity"
-Cohesion: 0.10
-Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), PeriodActivity, PeriodActivityRuleTest
+### Community 73 - "LksPeriod"
+Cohesion: 0.12
+Nodes (6): LksPeriod, PeriodParticipantSnapshot, {closure#11}(), LksScoreCalculator, PeriodActivationService, EffectiveActivityTargetTest
+
+### Community 74 - "Tech Stack — LKS Santri Karya"
+Cohesion: 0.15
+Nodes (12): 2. Mengapa stack ini, 4. Standar engineering, 5. Lingkungan lokal, 6. Deployment awal, 7. Batas evolusi, Backend, CSS kustom + grafik HTML, Frontend dan UX (+4 more)
+
+### Community 75 - "AppServiceProvider.php"
+Cohesion: 0.24
+Nodes (7): ActiveUserProvider, {closure#1}(), {closure#2}(), Carbon\CarbonImmutable, Illuminate\Auth\EloquentUserProvider, Illuminate\Support\Facades\Date, Illuminate\Validation\Rules\Password
 
 ### Community 76 - "2026_09_29_000002_create_lks_records_and_audit_tables.php"
 Cohesion: 0.33
@@ -412,8 +428,8 @@ Cohesion: 0.33
 Nodes (5): App shell and navigation, Direction contract, Frontend Design — MT LKS, Responsive and state rules, Screen inventory
 
 ### Community 79 - "TestCase"
-Cohesion: 0.08
-Nodes (11): LksDocumentVerification, LksSummaryVerification, PeriodSpreadsheetTest, ScopedPeriodPdfTest, {closure#1}(), SummaryVerificationTest, TestCase, IndividualPdfTemplateTest (+3 more)
+Cohesion: 0.07
+Nodes (12): LksDocumentVerification, LksSummaryVerification, PeriodSpreadsheetTest, ScopedPeriodPdfTest, {closure#1}(), SummaryVerificationTest, TestCase, IndividualPdfTemplateTest (+4 more)
 
 ### Community 80 - "psr-4"
 Cohesion: 0.40
@@ -435,21 +451,21 @@ Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 Cohesion: 0.29
 Nodes (6): assert, fs, path, ref_node_assert, ref_node_fs, ref_node_path
 
-### Community 85 - "bootstrap/app.php"
-Cohesion: 0.07
-Nodes (19): EnsurePasswordChanged, EnsureUserIsActive, ThrottlePasswordResetRequests, Logout, {closure#1}(), {closure#2}(), {closure#3}(), Closure (+11 more)
+### Community 85 - "Closure"
+Cohesion: 0.19
+Nodes (7): EnsurePasswordChanged, EnsureUserIsActive, ThrottlePasswordResetRequests, Closure, Illuminate\Support\Facades\Auth, Illuminate\Support\Facades\RateLimiter, Symfony\Component\HttpFoundation\Response
 
-### Community 86 - "GenericFailedPasswordResetLinkResponse"
-Cohesion: 0.40
-Nodes (3): GenericFailedPasswordResetLinkResponse, Illuminate\Support\Facades\Password, Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse
+### Community 86 - "EmailVerificationTest"
+Cohesion: 0.18
+Nodes (4): EmailVerificationTest, Illuminate\Auth\Events\Verified, Illuminate\Support\Facades\Event, Illuminate\Support\Facades\URL
 
 ### Community 87 - "DocumentSignatory"
 Cohesion: 0.32
 Nodes (5): {closure#1}(), {closure#2}(), DocumentSignatoryController, DocumentSignatory, {closure#6}()
 
 ### Community 90 - "User"
-Cohesion: 0.10
-Nodes (5): User, LksPeriodPolicy, PeriodParticipantSnapshotPolicy, AuthenticationTest, EmailVerificationTest
+Cohesion: 0.08
+Nodes (14): User, LksPeriodPolicy, ProfileUpdateTest, SecurityTest, Illuminate\Database\Eloquent\Attributes\Fillable, Illuminate\Database\Eloquent\Attributes\Hidden, Illuminate\Database\Eloquent\Builder, Illuminate\Database\Eloquent\Factories\HasFactory (+6 more)
 
 ### Community 91 - "Panduan Brevo untuk Email Reset Password"
 Cohesion: 0.40
@@ -459,8 +475,8 @@ Nodes (4): Konfigurasi production, Panduan Brevo untuk Email Reset Password, Per
 Cohesion: 0.40
 Nodes (4): Akses dan preview, Dokumen dan verifikasi QR, Ekspor PDF LKS, Rekomendasi otomatis
 
-### Community 93 - "MenstruationDispensationController"
-Cohesion: 0.29
+### Community 93 - "MenstruationDispensationController.php"
+Cohesion: 0.25
 Nodes (3): {closure#1}(), {closure#2}(), MenstruationDispensationController
 
 ### Community 94 - "⚡two-factor-setup-modal.blade.php"
@@ -472,32 +488,44 @@ Cohesion: 0.12
 Nodes (4): {closure#1}(), {closure#2}(), {closure#1}(), Illuminate\Database\Migrations\Migration
 
 ### Community 106 - "Dashboard reporting"
-Cohesion: 0.29
-Nodes (6): Authentication, Dashboard reporting, MT LKS terminology, Rincian target capaian, Typography and product identity, Visual foundation: Buku Mutaba'ah
+Cohesion: 0.33
+Nodes (5): Authentication, Dashboard reporting, MT LKS terminology, Rincian target capaian, Typography and product identity
 
-### Community 153 - "web.php"
-Cohesion: 0.11
-Nodes (6): ChecklistController, DashboardController, PeriodSpreadsheetController, RecapController, LksParticipantRanking, {closure#1}()
+### Community 148 - "persistChecklist"
+Cohesion: 0.25
+Nodes (11): checkIcon(), checklistSaveErrorKey(), persistChecklist(), recordingUnavailableLabel(), recordingUnavailableReason(), renderFullCheck(), renderLedgerPast(), renderQuickCheck() (+3 more)
+
+### Community 158 - "sidebar-nav.test.cjs"
+Cohesion: 0.20
+Nodes (9): assert, context, fs, period, slice(), source, summary, vm (+1 more)
+
+### Community 160 - "bootstrap/app.php"
+Cohesion: 0.32
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), Illuminate\Foundation\Application, Illuminate\Foundation\Configuration\Exceptions, Illuminate\Foundation\Configuration\Middleware
+
+### Community 161 - "Logout.php"
+Cohesion: 0.47
+Nodes (4): Logout, Illuminate\Http\RedirectResponse, Illuminate\Support\Facades\Session, Livewire\Features\SupportRedirects\Redirector
 
 ## Knowledge Gaps
-- **361 isolated node(s):** `$schema`, `name`, `type`, `description`, `keywords` (+356 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 771 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **78 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **376 isolated node(s):** `$schema`, `name`, `type`, `description`, `keywords` (+371 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 788 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **75 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `LksCoreTest`, `LksChecklist`, `4. Tabel master identitas dan organisasi`, `DepartmentLogoTest`, `Illuminate\Support\Carbon`, `OrganizationController.php`, `AuditLog`, `PasswordResetTest.php`, `PeriodActivationService`, `UniqueEmailAddress`, `ProfileUpdateTest`, `FortifyServiceProvider.php`, `Illuminate\Foundation\Testing\RefreshDatabase`, `User.php`, `PasswordValidationRules`, `Illuminate\Database\Eloquent\Concerns\HasUuids`, `UserFactory.php`, `SecurityTest`, `PasswordResetTest`, `TestCase`, `bootstrap/app.php`, `Illuminate\Http\Request`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
-- **Why does `LksPeriod` connect `LksPeriod` to `LksCoreTest`, `LksChecklist`, `DepartmentLogoTest`, `Illuminate\Http\JsonResponse`, `Illuminate\Support\Carbon`, `PeriodController`, `PeriodConfigurationController.php`, `web.php`, `PeriodController.php`, `AuditLog`, `LksExportController.php`, `RecapController.php`, `Illuminate\Support\Collection`, `Controller`, `PeriodActivationService`, `LksExportController`, `PeriodSpreadsheetController.php`, `Illuminate\Database\Eloquent\Concerns\HasUuids`, `PeriodActivity`, `TestCase`, `User`, `MenstruationDispensationController`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Why does `PeriodParticipantSnapshot` connect `LksPeriod` to `LksCoreTest`, `LksChecklist`, `DepartmentLogoTest`, `Illuminate\Support\Carbon`, `OrganizationController.php`, `PeriodController`, `PeriodController.php`, `.syncActivePeriodParticipantsToTeamLeader`, `AuditLog`, `LksExportController.php`, `Controller`, `PeriodActivationService`, `LksExportController`, `FortifyServiceProvider.php`, `Illuminate\Database\Eloquent\Concerns\HasUuids`, `PeriodActivity`, `TestCase`, `Illuminate\Http\Request`, `User`, `MenstruationDispensationController`?**
+- **Why does `LksPeriod` connect `LksPeriod` to `LksCoreTest`, `PeriodMenstruationDispensation`, `DepartmentLogoTest`, `Illuminate\Http\JsonResponse`, `LksChecklist`, `PeriodController`, `PeriodConfigurationController.php`, `PeriodController.php`, `AuditLog`, `LksExportController.php`, `RecapController.php`, `Illuminate\Support\Collection`, `Controller`, `LksExportController`, `PeriodActivity`, `LksScoreCalculator.php`, `PeriodSpreadsheetController.php`, `Illuminate\Database\Eloquent\Concerns\HasUuids`, `TestCase`, `User`, `MenstruationDispensationController.php`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `LksScoreCalculator` connect `LksPeriod` to `RecapController.php`, `Illuminate\Support\Collection`, `Controller`, `LksExportController`, `TestCase`, `Database Design — LKS Santri Karya`, `Architecture System — LKS Santri Karya`, `PeriodController`, `LksScoreCalculator.php`, `PeriodSpreadsheetController.php`, `PeriodController.php`, `RecapController`, `LksExportController.php`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `LksCoreTest`, `PeriodMenstruationDispensation`, `4. Tabel master identitas dan organisasi`, `DepartmentLogoTest`, `LksChecklist`, `OrganizationController.php`, `AuthenticationTest`, `AuditLog`, `PasswordResetTest.php`, `Controller`, `UniqueEmailAddress`, `FortifyServiceProvider.php`, `Illuminate\Foundation\Testing\RefreshDatabase`, `PasswordValidationRules`, `Illuminate\Database\Eloquent\Concerns\HasUuids`, `UserFactory.php`, `PasswordResetTest`, `LksPeriod`, `TestCase`, `EmailVerificationTest`, `Illuminate\Http\Request`?**
   _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **What connects `$schema`, `name`, `type` to the rest of the system?**
-  _361 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _376 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `LksCoreTest` be split into smaller, more focused modules?**
   _Cohesion score 0.0625 - nodes in this community are weakly interconnected._
 - **Should `frontend/app.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.04689265536723164 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.046753246753246755 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06439393939393939 - nodes in this community are weakly interconnected._

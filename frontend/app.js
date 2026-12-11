@@ -1,4 +1,4 @@
-const viewLabels = { dashboard: ['Ruang pribadi', 'Dashboard'], lks: ['Catatan pribadi', 'Aktivitas Ibadah Saya'], recap: ['Pemantauan', 'Rekap'], department: ['Laporan organisasi', 'Brand'], history: ['Riwayat LKS', 'Riwayat'], account: ['Akun', 'Akun Saya'], settings: ['Administrasi', 'Pengaturan'], organization: ['Pengaturan', 'Struktur Organisasi'], people: ['Pengaturan', 'Data Peserta'], periods: ['Pengaturan', 'Periode LKS'], 'period-detail': ['Pengaturan', 'Kelola Periode'], activities: ['Pengaturan', 'Aktivitas & Aturan'], calendar: ['Pengaturan', 'Kalender Kerja'], documents: ['Pengaturan', 'Dokumen & Tanda Tangan'] };
+const viewLabels = { dashboard: ['', 'Dashboard'], lks: ['', 'Aktivitas Ibadah Saya'], recap: ['', 'Rekap'], department: ['', 'Brand'], history: ['', 'Riwayat'], account: ['', 'Akun Saya'], settings: ['Kelola', 'Ringkasan pengaturan'], organization: ['Kelola', 'Struktur organisasi'], people: ['Kelola', 'Data peserta'], periods: ['Kelola', 'Periode LKS'], 'period-detail': ['Kelola', 'Kelola periode'], activities: ['Kelola', 'Aktivitas LKS'], calendar: ['Kelola', 'Kalender kerja'], documents: ['Kelola', 'Dokumen dan verifikasi'] };
 const navButtons = document.querySelectorAll('[data-view]');
 const viewPanels = document.querySelectorAll('[data-view-panel]');
 const pageTitle = document.querySelector('#page-title');
@@ -112,10 +112,16 @@ function restorePeriodSelection(name) {
 function openView(name, { scroll = true, load = true, syncLocation = true } = {}) {
   if (!viewLabels[name] || (viewer && !canOpenView(name, viewer.roles ?? []))) name = 'dashboard';
   viewPanels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.viewPanel === name));
-  navButtons.forEach((button) => button.classList.toggle('is-active', button.dataset.view === name));
+  navButtons.forEach((button) => {
+    const isCurrent = button.dataset.view === navTargetView(name, Boolean(button.closest('.mobile-nav')));
+    button.classList.toggle('is-active', isCurrent);
+    if (isCurrent) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
   const [trail, title] = viewLabels[name];
   pageTitle.textContent = title;
   breadcrumb.textContent = trail;
+  breadcrumb.hidden = !trail;
   if (syncLocation) updateViewLocation(name);
   if (name === 'period-detail' && selectedPeriodId) {
     try { sessionStorage.setItem(storedPeriodKey(), selectedPeriodId); } catch { /* Browser storage is optional. */ }
@@ -418,6 +424,58 @@ function formatDateTime(date) {
 function dateInputValue(date) {
   return String(date ?? '').slice(0, 10);
 }
+
+// Menu samping: kartu periode dan penanda menu aktif.
+function navTargetView(name, inMobileNav) {
+  // Menu bawah HP hanya punya Pengaturan; menu samping punya tiap halaman Pengaturan.
+  if (inMobileNav) {
+    return ['settings', 'organization', 'people', 'periods', 'period-detail', 'activities', 'calendar', 'documents'].includes(name) ? 'settings' : name;
+  }
+  return name === 'period-detail' ? 'periods' : name;
+}
+
+function sidebarPeriodSummary(period, today) {
+  const start = dateInputValue(period.start_date);
+  const end = dateInputValue(period.end_date);
+  const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+  if (today < start) return { text: `Mulai ${formatDate(start)}`, ratio: 0 };
+  // Periode tetap aktif sampai Admin menutupnya, walau tanggal akhirnya sudah lewat.
+  if (today > end) return { text: `Berakhir ${formatDate(end)}`, ratio: 1 };
+  const total = daysBetween(start, end) + 1;
+  const day = daysBetween(start, today) + 1;
+  return { text: `Hari ke-${day} dari ${total}. Berakhir ${formatDate(end)}`, ratio: day / total };
+}
+function renderSidebarPeriod(period, roles) {
+  const name = document.querySelector('#sidebar-period-name');
+  const detail = document.querySelector('#sidebar-period-end');
+  const track = document.querySelector('#sidebar-period-track');
+  const action = document.querySelector('#sidebar-period-action');
+  const isAdmin = roles.includes('admin');
+  if (period) {
+    const summary = sidebarPeriodSummary(period, localDateValue(new Date()));
+    name.textContent = period.name;
+    detail.textContent = summary.text;
+    track.style.setProperty('--period-progress', summary.ratio);
+    track.hidden = false;
+    action.hidden = true;
+    setSettingsLabel(true);
+    return;
+  }
+  setSettingsLabel(false);
+  name.textContent = 'Belum ada periode aktif';
+  detail.textContent = isAdmin ? 'Aktifkan periode untuk mulai mencatat.' : 'Pencatatan dibuka setelah Admin mengaktifkan periode.';
+  track.hidden = true;
+  action.hidden = !isAdmin;
+}
+// Tanpa periode aktif, halaman Pengaturan menjadi daftar persiapan.
+function setSettingsLabel(running) {
+  const label = running ? 'Ringkasan pengaturan' : 'Persiapan';
+  viewLabels.settings[1] = label;
+  const item = document.querySelector('.sidebar .nav-item[data-view="settings"] span');
+  if (item) item.textContent = label;
+  if (document.querySelector('[data-view-panel="settings"]')?.classList.contains('is-active')) pageTitle.textContent = label;
+}
+// Akhir menu samping
 
 function localDateValue(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -826,14 +884,8 @@ function applyDashboard(data) {
     return false;
   }
   if (!hasConfiguredRole(data.viewer.roles ?? [])) return false;
-  if (data.period) {
-    document.querySelector('#sidebar-period-name').textContent = data.period.name;
-    document.querySelector('#dashboard-period-name').textContent = data.period.name;
-    document.querySelector('#sidebar-period-end').textContent = `Berakhir ${formatDate(data.period.end_date)}`;
-  } else {
-    document.querySelector('#sidebar-period-name').textContent = 'Belum ada periode aktif';
-    document.querySelector('#sidebar-period-end').textContent = 'Aktifkan periode untuk mulai mencatat';
-  }
+  if (data.period) document.querySelector('#dashboard-period-name').textContent = data.period.name;
+  renderSidebarPeriod(data.period, data.viewer.roles ?? []);
 
   if (!canUsePersonalLks(data.viewer.roles ?? [])) {
     participantId = null;
@@ -2248,14 +2300,31 @@ function renderViewerBrand(currentViewer, role) {
     : '';
 }
 
+function setAccountIdentity(name, roleText) {
+  ['#account-name', '#sidebar-account-name'].forEach((selector) => { document.querySelector(selector).textContent = name; });
+  if (roleText === undefined) return;
+  ['#account-role', '#sidebar-account-role'].forEach((selector) => { document.querySelector(selector).textContent = roleText; });
+}
+
+// Grup menu samping hanya tampil untuk perannya dan bila ada menu yang boleh dibuka.
+function syncNavGroups(role) {
+  document.querySelectorAll('.sidebar .nav-item[data-nav-for]').forEach((item) => {
+    if (!item.dataset.navFor.split(' ').includes(role)) item.hidden = true;
+  });
+  document.querySelectorAll('.sidebar .nav-group').forEach((group) => {
+    group.hidden = !group.dataset.navFor.split(' ').includes(role)
+      || ![...group.querySelectorAll('.nav-item')].some((item) => !item.hidden);
+  });
+}
+
 function applyViewerIdentity(currentViewer) {
   const roles = currentViewer.roles ?? [];
   recapScope = roles.includes('leader') ? 'team' : 'personal';
   if (!hasConfiguredRole(roles)) {
-    document.querySelector('#account-name').textContent = currentViewer.name;
-    document.querySelector('#account-role').textContent = 'Akses belum dikonfigurasi';
+    setAccountIdentity(currentViewer.name, 'Akses belum dikonfigurasi');
     navButtons.forEach((button) => { button.hidden = !['dashboard', 'account'].includes(button.dataset.view); });
     document.querySelectorAll('.nav-admin, .admin-only, [data-role-panel]').forEach((item) => { item.hidden = true; });
+    syncNavGroups('santri');
     document.querySelector('[data-view-panel="dashboard"]').innerHTML = dashboardNotice(
       'Akses LKS belum siap',
       'Akun Anda belum memiliki peran LKS. Hubungi Admin LKS agar akses Peserta dapat diaktifkan, lalu muat ulang halaman ini.',
@@ -2266,14 +2335,16 @@ function applyViewerIdentity(currentViewer) {
   }
   const role = displayRole(roles);
   const roleLabels = { santri: 'Peserta', leader: 'Mentor', admin: 'Admin' };
-  document.querySelector('#account-name').textContent = currentViewer.name;
-  document.querySelector('#account-role').textContent = roleLabels[role];
+  setAccountIdentity(currentViewer.name, roleLabels[role]);
   renderViewerBrand(currentViewer, role);
   document.querySelectorAll('[data-role-panel]').forEach((panel) => { panel.hidden = panel.dataset.rolePanel !== role; });
   navButtons.forEach((button) => {
     button.hidden = !canView(button.dataset.view, roles);
   });
+  syncNavGroups(role);
   document.querySelectorAll('[data-view="recap"] span').forEach((label) => {
+    // Menu samping memberi label rekap sendiri per peran (Rekap peserta, Rekap kelompok, Rekap saya).
+    if (label.closest('.sidebar')) return;
     label.textContent = role === 'santri' && !label.closest('.mobile-nav') ? 'Rekap Saya' : 'Rekap';
   });
   document.querySelectorAll('.nav-admin, .admin-only').forEach((item) => { item.hidden = !roles.includes('admin'); });
@@ -2304,8 +2375,10 @@ function applyViewerIdentity(currentViewer) {
   finishInitialBoot();
 }
 
+const logoutButtons = [logoutButton, document.querySelector('#sidebar-logout-button')];
+
 async function logout() {
-  setButtonBusy(logoutButton, true, 'Keluar…');
+  logoutButtons.forEach((button) => setButtonBusy(button, true, 'Keluar…'));
   try {
     const response = await fetch('/logout', {
       method: 'POST',
@@ -2316,7 +2389,7 @@ async function logout() {
     window.location.assign('/login');
   } catch (error) {
     showToast(error.message, 'error');
-    setButtonBusy(logoutButton, false);
+    logoutButtons.forEach((button) => setButtonBusy(button, false));
   }
 }
 
@@ -2329,7 +2402,29 @@ async function requestLogout() {
   if (confirmed) logout();
 }
 
-logoutButton.addEventListener('click', requestLogout);
+logoutButtons.forEach((button) => button.addEventListener('click', requestLogout));
+document.querySelector('#sidebar-period-action').addEventListener('click', () => openView('settings'));
+// Muat ulang data di bilah atas (desktop dan tablet); di HP tombol di halaman tetap dipakai.
+const topbarRefresh = document.querySelector('#topbar-refresh');
+function syncTopbarRefresh() {
+  topbarRefresh.hidden = !document.querySelector('.view.is-active .admin-refresh');
+}
+new MutationObserver(syncTopbarRefresh).observe(document.querySelector('.main-content'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+topbarRefresh.addEventListener('click', async () => {
+  const name = document.querySelector('.view.is-active')?.dataset.viewPanel;
+  if (!name) return;
+  setButtonBusy(topbarRefresh, true, 'Memuat…');
+  try {
+    if (name === 'history') {
+      resetHistoryDetail();
+      await loadHistory();
+    } else {
+      await loadAdminView(name, { dataOnly: true });
+    }
+  } finally {
+    setButtonBusy(topbarRefresh, false);
+  }
+});
 
 function accountPasswordField(id, name, label, autocomplete, minimumLength = false) {
   return `<label class="account-field">${label}<span class="account-password-control"><input id="${id}" name="${name}" type="password"${minimumLength ? ' minlength="8"' : ''} autocomplete="${autocomplete}" required><button type="button" class="account-password-toggle" data-toggle-account-password="${id}" aria-label="Tampilkan ${label.toLowerCase()}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span></label>`;
@@ -2383,7 +2478,7 @@ async function submitAccountForm(form) {
     if (type === 'profile') {
       accountData = { ...accountData, ...data };
       viewer = { ...viewer, name: data.name };
-      document.querySelector('#account-name').textContent = data.name;
+      setAccountIdentity(data.name);
       renderAccount(accountData);
       showToast('Informasi akun diperbarui');
       return;
@@ -2886,6 +2981,34 @@ function paginationControls(meta, list) {
   return `<nav class="admin-pagination" aria-label="Navigasi halaman data"><span>Menampilkan ${from}–${to} dari ${meta.total} data</span><div><button class="text-button" type="button" data-admin-page="${list}" data-page="${meta.current_page - 1}"${meta.current_page === 1 ? ' disabled' : ''}>Sebelumnya</button><strong>Halaman ${meta.current_page} / ${meta.last_page}</strong><button class="text-button" type="button" data-admin-page="${list}" data-page="${meta.current_page + 1}"${meta.current_page === meta.last_page ? ' disabled' : ''}>Berikutnya</button></div></nav>`;
 }
 
+// Pengaturan: langkah persiapan periode pertama, dihitung dari data tersimpan.
+function settingsSetup(counts) {
+  const running = Boolean(counts.activePeriod);
+  const hasStructure = counts.departments > 0 && counts.teams > 0;
+  const documentsReady = counts.signatoriesTotal > 0 && counts.signatoriesReady === counts.signatoriesTotal;
+  const steps = [
+    { view: 'organization', title: 'Struktur organisasi', done: hasStructure,
+      need: hasStructure ? '' : (counts.departments > 0 ? 'Belum ada kelompok.' : 'Belum ada brand dan kelompok.'),
+      text: hasStructure ? `${counts.departments} brand, ${counts.teams} kelompok.` : 'Kelompok menentukan brand dan Mentor peserta.' },
+    { view: 'people', title: 'Data peserta', done: counts.participants > 0,
+      need: counts.participants > 0 ? '' : 'Belum ada peserta.',
+      text: counts.participants > 0 ? `${counts.participants} peserta terdaftar.` : (counts.teams > 0 ? 'Tambahkan dan tempatkan pada kelompok.' : 'Tambahkan setelah kelompok tersedia.') },
+    { view: 'activities', title: 'Aktivitas LKS', done: counts.activities > 0,
+      need: counts.activities > 0 ? '' : 'Belum ada aktivitas.',
+      text: counts.activities > 0 ? `${counts.activities} aktivitas master tersedia.` : 'Aktivitas menjadi isi checklist harian peserta.' },
+    { view: 'calendar', title: 'Kalender kerja', optional: true, done: counts.holidays > 0, need: '',
+      text: `${counts.holidays} hari libur pada ${counts.calendarYear}.` },
+    { view: 'documents', title: 'Dokumen dan verifikasi', done: documentsReady,
+      need: documentsReady ? '' : 'Perlu dilengkapi:',
+      text: `${counts.signatoriesReady} dari ${counts.signatoriesTotal} identitas pejabat siap.` },
+    { view: 'periods', title: 'Periode LKS', done: running, need: '',
+      text: running ? `${counts.activePeriod} berjalan, ${counts.periods} periode tersimpan.` : (counts.periods > 0 ? `${counts.periods} periode tersimpan, belum ada yang aktif.` : 'Belum ada periode. Buat dan aktifkan setelah langkah 1 sampai 5.') },
+  ];
+  const next = running ? null : (steps.find((step) => !step.done && !step.optional)?.view ?? null);
+  return { running, steps, next };
+}
+// Akhir langkah persiapan
+
 function adminPanel(title, description, content, actions = '', showRefresh = true) {
   return `<div class="page-intro"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div><div class="admin-page-actions">${actions}${showRefresh ? '<button class="text-button admin-refresh" type="button" data-admin-refresh>Muat ulang data</button>' : ''}</div></div><section class="admin-workbench">${content}</section>`;
 }
@@ -2915,11 +3038,29 @@ function renderAdminView(name) {
   const periodOptions = configuration.period_options ?? configuration.periods;
   const activityOptions = configuration.activity_options ?? configuration.activities;
   if (name === 'settings') {
-    panel.innerHTML = adminPanel('Pengaturan LKS', 'Pilih area yang ingin dikelola. Setiap area memisahkan keputusan administrasi agar lebih mudah ditinjau.', `<nav class="admin-hub-list" aria-label="Area pengaturan LKS"><button class="admin-hub-item" type="button" data-go="organization"><span><strong>Struktur Organisasi</strong><small>${organizationMeta.total} brand, ${teams.length} kelompok</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="people"><span><strong>Data Peserta</strong><small>${peopleMeta.total} Peserta terdaftar</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="activities"><span><strong>Aktivitas LKS</strong><small>${activityMeta.total} aktivitas master</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="periods"><span><strong>Periode LKS</strong><small>${periodMeta.total} periode tersimpan</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button></nav>`);
-    const calendarHolidayCount = configuration.calendar_holidays?.length ?? 0;
-    panel.querySelector('.admin-hub-list').insertAdjacentHTML('beforeend', `<button class="admin-hub-item" type="button" data-go="calendar"><span><strong>Kalender Kerja</strong><small>${calendarHolidayCount} hari libur pada ${escapeHtml(configuration.calendar_year)}</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button>`);
-    const configuredSignatories = documentSignatoriesData.filter((signatory) => signatory.verification_configured).length;
-    panel.querySelector('.admin-hub-list').insertAdjacentHTML('beforeend', `<button class="admin-hub-item" type="button" data-go="documents"><span><strong>Dokumen &amp; Verifikasi</strong><small>${configuredSignatories} dari 2 identitas pejabat siap digunakan</small></span><span class="admin-hub-action">Kelola <svg aria-hidden="true"><use href="#icon-chevron"/></svg></span></button>`);
+    const activePeriod = periodOptions.find((period) => period.status === 'active');
+    const setup = settingsSetup({
+      departments: organizationMeta.total, teams: teams.length, participants: peopleMeta.total, activities: activityMeta.total,
+      holidays: configuration.calendar_holidays?.length ?? 0, calendarYear: configuration.calendar_year,
+      signatoriesReady: documentSignatoriesData.filter((signatory) => signatory.verification_configured).length, signatoriesTotal: documentSignatoriesData.length,
+      periods: periodMeta.total, activePeriod: activePeriod?.name ?? null,
+    });
+    setSettingsLabel(setup.running);
+    const icons = { organization: 'icon-tree', people: 'icon-users', activities: 'icon-check', calendar: 'icon-calendar', documents: 'icon-doc', periods: 'icon-book' };
+    const chevron = '<svg aria-hidden="true"><use href="#icon-chevron"/></svg>';
+    if (setup.running) {
+      const areas = setup.steps.map((step) => `<button class="settings-area" type="button" data-go="${step.view}"><span class="settings-area-glyph"><svg aria-hidden="true"><use href="#${icons[step.view]}"/></svg></span><span><strong>${escapeHtml(step.title)}</strong><small>${escapeHtml(step.text)}</small></span><span class="settings-area-go">Kelola ${chevron}</span></button>`).join('');
+      panel.innerHTML = adminPanel('Ringkasan pengaturan', `Periode ${activePeriod.name} sedang berjalan. Pilih area yang ingin dikelola.`, `<nav class="settings-areas" aria-label="Area pengaturan LKS">${areas}</nav>`);
+      return;
+    }
+    const rows = setup.steps.map((step, index) => {
+      const isNext = step.view === setup.next;
+      const actionLabel = step.done ? 'Tinjau' : step.view === 'documents' ? 'Lengkapi' : 'Kelola';
+      const box = step.done ? '<svg aria-hidden="true"><use href="#icon-check"/></svg>' : index + 1;
+      const state = step.done ? 'Selesai.' : step.optional ? 'Opsional.' : 'Belum selesai.';
+      return `<li class="settings-step${step.done ? ' is-done' : ''}${isNext ? ' is-next' : ''}"><span class="settings-step-box" aria-hidden="true">${box}</span><div><h3>${escapeHtml(step.title)}${step.optional ? '<small>opsional</small>' : ''}</h3><p><span class="sr-only">${state} </span>${step.need ? `<span class="settings-step-need">${escapeHtml(step.need)}</span> ` : ''}${escapeHtml(step.text)}</p></div><button class="settings-step-action${isNext ? ' is-primary' : ''}" type="button" data-go="${step.view}" aria-label="${actionLabel} ${escapeHtml(step.title)}">${actionLabel} ${chevron}</button></li>`;
+    }).join('');
+    panel.innerHTML = adminPanel('Persiapan periode pertama', 'Selesaikan langkah ini berurutan. Periode dapat diaktifkan setelah aktivitas dan identitas pejabat siap.', `<ol class="settings-setup">${rows}</ol><p class="settings-setup-note">Status tiap langkah dihitung dari data yang sudah tersimpan.</p>`);
     return;
   }
   if (name === 'documents') {

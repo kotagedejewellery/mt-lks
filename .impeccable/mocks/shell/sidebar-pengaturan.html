@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mock statis menu samping baru dan halaman Pengaturan MT LKS, dalam kondisi belum ada periode dan periode berjalan.">
+<title>Mock menu samping dan Pengaturan, MT LKS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · component: app shell sidebar and Pengaturan (static mock) · genre: modern-minimal · theme: custom (Buku Mutaba'ah, decision 7d1eaaef model-pick) · surface: absolute · states: 8 · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: the sidebar becomes a book's table of contents, grouped by job, with the active page marked by a bookmark ribbon instead of a white pill; Pengaturan becomes the setup checklist it really is while no period runs · weakest: the tablet rail is not shown in this mock */
+/* Hallmark · waive 7b · stamp says surface: absolute · white is the ledger sheet itself, kept pure for contrast, same as frontend/theme.css */
+/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · this mock has no disabled control; the app keeps its existing disabled styles */
+
+:root {
+  --paper: #f5f7fb;
+  --surface: #ffffff;
+  --line: #dce1ec;
+  --line-dark: #c3cadb;
+  --ink: #1f2a55;
+  --ink-2: #2b3a75;
+  --ink-soft: #4f5a7a;
+  --pale: #e8ecf7;
+  --on-ink: #ffffff;
+  --on-ink-soft: #c9d0e6;
+  --on-ink-line: rgba(255, 255, 255, .18);
+  --on-ink-wash: rgba(255, 255, 255, .1);
+  --on-ink-wash-strong: rgba(255, 255, 255, .16);
+  --warn-ink: #7a4b0b;
+  --warn-pale: #fbf1de;
+  --focus: #2b3a75;
+  --mock-bar: #eef1f7;
+  --font-ui: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+button, a { font: inherit; color: inherit; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ===== Bilah kontrol mock (bukan bagian aplikasi) ===== */
+.mock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 24px; background: var(--mock-bar); border-bottom: 1px solid var(--line-dark); font-size: 13px; }
+.mock-bar strong { font-weight: 800; }
+.mock-group { display: flex; align-items: center; gap: 8px; }
+.mock-group > span { color: var(--ink-soft); }
+.seg { display: inline-flex; border: 1px solid var(--line-dark); border-radius: 10px; background: var(--surface); padding: 2px; }
+.seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-soft); font-weight: 700; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--ink); background: var(--pale); }
+.mock-note { color: var(--ink-soft); margin-left: auto; }
+
+/* ===== Kerangka aplikasi ===== */
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 57px); }
+
+/* Menu samping: daftar isi buku */
+.sidebar { position: sticky; top: 0; align-self: start; height: calc(100vh - 57px); display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 16px; background: var(--ink); color: var(--on-ink); overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px; text-decoration: none; border-radius: 10px; }
+.brand img { width: 40px; height: 40px; padding: 4px; border-radius: 10px; background: var(--surface); object-fit: contain; }
+.brand strong { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.brand small { display: block; color: var(--on-ink-soft); font-size: 13px; }
+
+/* Kartu periode: halaman buku yang sedang dibuka */
+.period-card { padding: 12px 12px 16px; border: 1px solid var(--on-ink-line); border-radius: 12px; background: var(--on-ink-wash); }
+.period-card p { color: var(--on-ink-soft); font-size: 13px; }
+.period-card strong { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; }
+.period-card .days { margin-top: 8px; color: var(--on-ink-soft); font-size: 13px; }
+.period-track { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--on-ink-line); overflow: hidden; }
+.period-track i { display: block; height: 100%; background: var(--on-ink); transform-origin: left; }
+.period-card .card-action { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 12px; padding: 0 12px; border: 1px solid var(--on-ink); border-radius: 9px; background: var(--on-ink); color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: none; }
+.period-card .card-action:hover { background: var(--pale); }
+.period-card .card-action:focus-visible { outline-color: var(--on-ink); }
+
+.nav-group + .nav-group { margin-top: 16px; }
+.nav-group h2 { margin: 0 0 4px; padding: 0 12px; color: var(--on-ink-soft); font-size: 13px; font-weight: 600; }
+.nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nav-link { position: relative; display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; border-radius: 9px; color: var(--on-ink-soft); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color .15s ease-out, color .15s ease-out; }
+.nav-link svg { width: 18px; height: 18px; }
+.nav-link:hover { color: var(--on-ink); background: var(--on-ink-wash); }
+.nav-link:focus-visible { outline-color: var(--on-ink); outline-offset: -2px; }
+/* Pita pembatas buku: penanda halaman aktif */
+.nav-link[aria-current="page"] { color: var(--on-ink); background: var(--on-ink-wash-strong); font-weight: 800; }
+.nav-link[aria-current="page"]::before { content: ""; position: absolute; left: -16px; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; background: var(--on-ink); }
+.nav-link .state { margin-left: auto; color: var(--on-ink-soft); font-size: 12px; font-weight: 600; }
+.nav-link:active { transform: translateY(1px); }
+
+.account { margin-top: auto; padding: 16px 12px 4px; border-top: 1px solid var(--on-ink-line); }
+.account abbr { text-decoration: none; }
+.account strong { display: block; font-size: 14px; font-weight: 800; }
+.account span { display: block; color: var(--on-ink-soft); font-size: 13px; }
+.account-actions { display: flex; gap: 8px; margin-top: 12px; }
+.account-actions a, .account-actions button { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; min-height: 36px; border: 1px solid var(--on-ink-line); border-radius: 9px; background: transparent; color: var(--on-ink); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.account-actions a:hover, .account-actions button:hover { background: var(--on-ink-wash); border-color: var(--on-ink-soft); }
+.account-actions a:focus-visible, .account-actions button:focus-visible { outline-color: var(--on-ink); }
+
+/* Bilah atas ramping: jejak lokasi dan satu aksi */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 40px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.crumbs { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 14px; }
+.crumbs svg { width: 14px; height: 14px; }
+.crumb-sep { display: inline-flex; }
+.crumbs strong { color: var(--ink); font-weight: 800; }
+.ghost-button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ghost-button svg { width: 16px; height: 16px; }
+.ghost-button:hover { border-color: var(--ink); background: var(--pale); }
+
+.page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px 40px 64px; }
+.page-head h1 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.page-head p { max-width: 64ch; margin-top: 8px; color: var(--ink-soft); font-size: 16px; }
+
+/* ===== Kondisi A: belum ada periode, daftar langkah penyiapan ===== */
+.setup { margin: 32px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-dark); }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.box { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); color: transparent; font-size: 14px; font-weight: 800; }
+.box svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.step.is-done .box { background: var(--ink); color: var(--on-ink); }
+.step.is-open .box { color: var(--ink); }
+.step h2 { font-size: 17px; font-weight: 800; }
+.step h2 small { margin-left: 8px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.step p { margin-top: 2px; color: var(--ink-soft); font-size: 14px; }
+.step .need { color: var(--warn-ink); font-weight: 700; }
+.step.is-next { margin: 0 -16px; padding: 20px 16px; border-radius: var(--radius); border-bottom-color: transparent; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-dark); }
+.step-action { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.step-action svg { width: 16px; height: 16px; }
+.step-action.primary { background: var(--ink); color: var(--on-ink); font-weight: 800; }
+.step-action.primary:hover { background: var(--ink-2); }
+.step-action.quiet { color: var(--ink); }
+.step-action.quiet:hover { background: var(--pale); }
+.step-action:active { transform: translateY(1px); }
+.setup-note { margin-top: 16px; color: var(--ink-soft); font-size: 14px; }
+
+/* ===== Kondisi B: periode berjalan, enam area ===== */
+.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.area { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 96px; padding: 16px 16px 16px 20px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: var(--surface); text-decoration: none; transition: border-color .15s ease-out, background-color .15s ease-out; }
+.area:hover { border-color: var(--ink); }
+.area:active { transform: translateY(1px); }
+.area .glyph { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--pale); color: var(--ink); }
+.area h2 { font-size: 17px; font-weight: 800; }
+.area p { margin-top: 2px; color: var(--ink-soft); font-size: 14px; }
+.area .go { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.area .go svg { width: 16px; height: 16px; }
+
+/* Peran non-Admin: isi halaman tidak berubah */
+.placeholder { margin-top: 32px; padding: 24px; border: 1px dashed var(--line-dark); border-radius: var(--radius); color: var(--ink-soft); }
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media (max-width: 1100px) {
+  .areas { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.8A4.2 4.2 0 0 0 11.8 14H6.2A4.2 4.2 0 0 0 2 18.2V20"/><circle cx="9" cy="7" r="3.5"/><path d="M16 4.2a3.5 3.5 0 0 1 0 6.7m2.4 3.5a4.1 4.1 0 0 1 3.6 4.1V20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <!-- Ikon baru yang perlu ditambahkan ke sprite aplikasi bila mock ini dipilih -->
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4M9 7h6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+
+<div class="mock-bar" role="region" aria-label="Kontrol mock">
+  <strong>Mock statis</strong>
+  <div class="mock-group"><span id="lbl-state">Kondisi</span>
+    <div class="seg" role="group" aria-labelledby="lbl-state">
+      <button type="button" data-state="kosong" aria-pressed="true">Belum ada periode</button>
+      <button type="button" data-state="berjalan" aria-pressed="false">Periode berjalan</button>
+    </div>
+  </div>
+  <div class="mock-group"><span id="lbl-role">Menu untuk</span>
+    <div class="seg" role="group" aria-labelledby="lbl-role">
+      <button type="button" data-role="admin" aria-pressed="true">Admin</button>
+      <button type="button" data-role="mentor" aria-pressed="false">Mentor</button>
+      <button type="button" data-role="mentee" aria-pressed="false">Mentee</button>
+    </div>
+  </div>
+  <p class="mock-note" data-note>Angka kondisi kosong dari tangkapan layar produksi.</p>
+</div>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="#beranda">
+      <img src="../../../backend/public/brand/yayasan-rji-mark.png" alt="">
+      <span><strong class="brand-name">MT LKS</strong><small>Mentoring Spiritual</small></span>
+    </a>
+
+    <!-- Kartu periode -->
+    <section class="period-card" aria-label="Periode" data-when="berjalan" hidden>
+      <p>Periode aktif</p>
+      <strong>Desember 2026</strong>
+      <p class="days">Hari ke-11 dari 31, berakhir 31 Desember</p>
+      <div class="period-track" aria-hidden="true"><i style="transform: scaleX(.355)"></i></div>
+    </section>
+    <section class="period-card" aria-label="Periode" data-when="kosong">
+      <p>Periode aktif</p>
+      <strong>Belum ada periode aktif</strong>
+      <a class="card-action" href="#persiapan" data-only="admin">Lihat langkah persiapan</a>
+      <p data-only="mentor mentee" hidden style="margin-top: 8px">Pencatatan dibuka setelah Admin mengaktifkan periode.</p>
+    </section>
+
+    <nav aria-label="Menu">
+      <!-- Admin -->
+      <div class="nav-group" data-only="admin">
+        <h2 id="g-pantau">Pantau</h2>
+        <ul aria-labelledby="g-pantau">
+          <li><a class="nav-link" href="#beranda"><svg aria-hidden="true"><use href="#i-home"/></svg>Beranda</a></li>
+          <li><a class="nav-link" href="#rekap"><svg aria-hidden="true"><use href="#i-users"/></svg>Rekap peserta</a></li>
+          <li><a class="nav-link" href="#laporan"><svg aria-hidden="true"><use href="#i-chart"/></svg>Laporan brand</a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-only="admin">
+        <h2 id="g-kelola">Kelola</h2>
+        <ul aria-labelledby="g-kelola">
+          <li><a class="nav-link" href="#persiapan" aria-current="page"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-when="kosong">Persiapan</span><span data-when="berjalan" hidden>Ringkasan pengaturan</span></a></li>
+          <li><a class="nav-link" href="#struktur"><svg aria-hidden="true"><use href="#i-tree"/></svg>Struktur organisasi</a></li>
+          <li><a class="nav-link" href="#peserta"><svg aria-hidden="true"><use href="#i-users"/></svg>Data peserta</a></li>
+          <li><a class="nav-link" href="#aktivitas"><svg aria-hidden="true"><use href="#i-check"/></svg>Aktivitas LKS</a></li>
+          <li><a class="nav-link" href="#kalender"><svg aria-hidden="true"><use href="#i-calendar"/></svg>Kalender kerja</a></li>
+          <li><a class="nav-link" href="#dokumen"><svg aria-hidden="true"><use href="#i-doc"/></svg>Dokumen dan verifikasi</a></li>
+          <li><a class="nav-link" href="#periode"><svg aria-hidden="true"><use href="#i-book"/></svg>Periode LKS<span class="state" data-when="kosong">Belum ada</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Mentor -->
+      <div class="nav-group" data-only="mentor" hidden>
+        <h2 id="g-catatan-mentor">Catatan saya</h2>
+        <ul aria-labelledby="g-catatan-mentor">
+          <li><a class="nav-link" href="#beranda" aria-current="page"><svg aria-hidden="true"><use href="#i-home"/></svg>Beranda</a></li>
+          <li><a class="nav-link" href="#lks"><svg aria-hidden="true"><use href="#i-check"/></svg>Aktivitas Ibadah Saya</a></li>
+          <li><a class="nav-link" href="#riwayat"><svg aria-hidden="true"><use href="#i-history"/></svg>Riwayat</a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-only="mentor" hidden>
+        <h2 id="g-kelompok">Kelompok</h2>
+        <ul aria-labelledby="g-kelompok">
+          <li><a class="nav-link" href="#rekap"><svg aria-hidden="true"><use href="#i-users"/></svg>Rekap kelompok</a></li>
+        </ul>
+      </div>
+
+      <!-- Mentee -->
+      <div class="nav-group" data-only="mentee" hidden>
+        <h2 id="g-catatan-mentee">Catatan saya</h2>
+        <ul aria-labelledby="g-catatan-mentee">
+          <li><a class="nav-link" href="#beranda" aria-current="page"><svg aria-hidden="true"><use href="#i-home"/></svg>Beranda</a></li>
+          <li><a class="nav-link" href="#lks"><svg aria-hidden="true"><use href="#i-check"/></svg>Aktivitas Ibadah Saya</a></li>
+          <li><a class="nav-link" href="#rekap"><svg aria-hidden="true"><use href="#i-chart"/></svg>Rekap saya</a></li>
+          <li><a class="nav-link" href="#riwayat"><svg aria-hidden="true"><use href="#i-history"/></svg>Riwayat</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="account">
+      <strong data-only="admin">Admin <abbr>MT LKS</abbr></strong><span data-only="admin">Admin</span>
+      <strong data-only="mentor" hidden>Mentor A1</strong><span data-only="mentor" hidden>Mentor, Kelompok A1</span>
+      <strong data-only="mentee" hidden>Mentee Awal A1</strong><span data-only="mentee" hidden>Mentee, Tahap Awal</span>
+      <div class="account-actions"><a href="#akun">Akun saya</a><button type="button">Keluar</button></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Lokasi">
+        <span data-only="admin">Kelola</span><span data-only="admin" class="crumb-sep"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        <strong data-only="admin"><span data-when="kosong">Persiapan</span><span data-when="berjalan" hidden>Ringkasan pengaturan</span></strong>
+        <strong data-only="mentor mentee" hidden>Beranda</strong>
+      </nav>
+      <button class="ghost-button" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Muat ulang data</button>
+    </header>
+
+    <!-- Admin, kondisi A -->
+    <div class="page" data-only="admin" data-when="kosong">
+      <div class="page-head">
+        <h1>Persiapan periode pertama</h1>
+        <p>Selesaikan langkah ini berurutan. Periode dapat diaktifkan setelah aktivitas dan identitas pejabat siap.</p>
+      </div>
+      <ol class="setup">
+        <li class="step is-open is-next">
+          <span class="box" aria-hidden="true">1</span>
+          <div><h2>Struktur organisasi</h2><p><span class="need">Belum ada brand dan kelompok.</span> Kelompok menentukan brand dan Mentor peserta.</p></div>
+          <a class="step-action primary" href="#struktur">Tambah brand<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+        <li class="step is-open">
+          <span class="box" aria-hidden="true">2</span>
+          <div><h2>Data peserta</h2><p>Belum ada peserta. Tambahkan setelah kelompok tersedia.</p></div>
+          <a class="step-action quiet" href="#peserta">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+        <li class="step is-done">
+          <span class="box" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div><h2>Aktivitas LKS</h2><p>20 aktivitas master tersedia.</p></div>
+          <a class="step-action quiet" href="#aktivitas">Tinjau<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+        <li class="step is-open">
+          <span class="box" aria-hidden="true">4</span>
+          <div><h2>Kalender kerja<small>opsional</small></h2><p>0 hari libur pada 2026.</p></div>
+          <a class="step-action quiet" href="#kalender">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+        <li class="step is-open">
+          <span class="box" aria-hidden="true">5</span>
+          <div><h2>Dokumen dan verifikasi</h2><p><span class="need">Perlu dilengkapi:</span> 0 dari 2 identitas pejabat siap.</p></div>
+          <a class="step-action quiet" href="#dokumen">Lengkapi<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+        <li class="step is-open">
+          <span class="box" aria-hidden="true">6</span>
+          <div><h2>Periode LKS</h2><p>Belum ada periode. Buat dan aktifkan setelah langkah 1 sampai 5.</p></div>
+          <a class="step-action quiet" href="#periode">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </li>
+      </ol>
+      <p class="setup-note">Status tiap langkah dihitung dari data yang sudah tersimpan; tidak ada data baru.</p>
+    </div>
+
+    <!-- Admin, kondisi B -->
+    <div class="page" data-only="admin" data-when="berjalan" hidden>
+      <div class="page-head">
+        <h1>Ringkasan pengaturan</h1>
+        <p>Periode Desember 2026 sedang berjalan. Pilih area yang ingin dikelola.</p>
+      </div>
+      <div class="areas">
+        <a class="area" href="#struktur"><span class="glyph"><svg aria-hidden="true"><use href="#i-tree"/></svg></span><div><h2>Struktur organisasi</h2><p>3 brand, 3 kelompok</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+        <a class="area" href="#peserta"><span class="glyph"><svg aria-hidden="true"><use href="#i-users"/></svg></span><div><h2>Data peserta</h2><p>7 peserta terdaftar</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+        <a class="area" href="#aktivitas"><span class="glyph"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><h2>Aktivitas LKS</h2><p>11 aktivitas master</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+        <a class="area" href="#kalender"><span class="glyph"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><div><h2>Kalender kerja</h2><p>1 hari libur pada 2026</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+        <a class="area" href="#dokumen"><span class="glyph"><svg aria-hidden="true"><use href="#i-doc"/></svg></span><div><h2>Dokumen dan verifikasi</h2><p>2 dari 2 identitas pejabat siap</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+        <a class="area" href="#periode"><span class="glyph"><svg aria-hidden="true"><use href="#i-book"/></svg></span><div><h2>Periode LKS</h2><p>Desember 2026 berjalan, 1 periode tersimpan</p></div><span class="go">Kelola<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
+      </div>
+    </div>
+
+    <!-- Mentor dan Mentee -->
+    <div class="page" data-only="mentor mentee" hidden>
+      <div class="page-head">
+        <h1>Beranda</h1>
+        <p>Mock ini hanya mengubah menu samping dan bilah atas. Isi Beranda, LKS, Rekap, dan Riwayat tetap seperti sekarang.</p>
+      </div>
+      <p class="placeholder">Isi halaman tidak berubah.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Hanya untuk berpindah kondisi dan peran di mock ini.
+  const state = { when: 'kosong', role: 'admin' };
+  const notes = { kosong: 'Angka kondisi kosong dari tangkapan layar produksi.', berjalan: 'Angka periode berjalan dari data contoh lokal.' };
+  function render() {
+    document.querySelectorAll('[data-when]').forEach((el) => {
+      const roleOk = !el.dataset.only || el.dataset.only.split(' ').includes(state.role);
+      el.hidden = el.dataset.when !== state.when || !roleOk;
+    });
+    document.querySelectorAll('[data-only]').forEach((el) => {
+      const roleOk = el.dataset.only.split(' ').includes(state.role);
+      const whenOk = !el.dataset.when || el.dataset.when === state.when;
+      el.hidden = !(roleOk && whenOk);
+    });
+    document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === state.when)));
+    document.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === state.role)));
+    document.querySelector('[data-note]').textContent = notes[state.when];
+  }
+  document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => { state.when = b.dataset.state; render(); }));
+  document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => { state.role = b.dataset.role; render(); }));
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  render();
+</script>
+</body>
+</html>

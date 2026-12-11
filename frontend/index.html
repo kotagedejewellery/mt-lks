@@ -27,37 +27,73 @@
       <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
       <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
       <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="icon-tree" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></symbol>
+      <symbol id="icon-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4M9 7h6"/></symbol><symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
     </svg>
 
     <div class="app-shell">
       <aside class="sidebar" aria-label="Navigasi utama">
-        <a class="brand" href="#dashboard" aria-label="MT LKS - Dashboard">
+        <a class="brand" href="#dashboard" aria-label="MT LKS - Beranda">
           <img class="brand-mark" src="/brand/yayasan-rji-mark.png" alt="" />
           <span><strong>MT LKS</strong><small>Mentoring Spiritual</small></span>
         </a>
 
-        <nav class="nav-list">
-          <button class="nav-item" data-view="dashboard"><svg><use href="#icon-home"/></svg><span>Dashboard</span></button>
-          <button class="nav-item" data-view="lks"><svg><use href="#icon-check"/></svg><span>Aktivitas Ibadah Saya</span></button>
-          <button class="nav-item" data-view="recap"><svg><use href="#icon-users"/></svg><span>Rekap</span></button>
-          <button class="nav-item" data-view="department"><svg><use href="#icon-chart"/></svg><span>Brand</span></button>
-          <button class="nav-item" data-view="history"><svg><use href="#icon-history"/></svg><span>Riwayat</span></button>
-          <button class="nav-item nav-admin" data-view="settings"><svg><use href="#icon-settings"/></svg><span>Pengaturan</span></button>
-          <button class="nav-item" data-view="account"><svg><use href="#icon-user"/></svg><span>Akun Saya</span></button>
+        <section class="sidebar-period" aria-label="Periode">
+          <p>Periode aktif</p>
+          <strong id="sidebar-period-name">Memuat periode</strong>
+          <span id="sidebar-period-end"></span>
+          <span class="sidebar-period-track" id="sidebar-period-track" aria-hidden="true" hidden><i></i></span>
+          <button class="sidebar-period-action" id="sidebar-period-action" type="button" hidden>Lihat langkah persiapan</button>
+        </section>
+
+        <nav class="nav-list" aria-label="Menu">
+          <div class="nav-group" role="group" aria-labelledby="nav-group-pantau" data-nav-for="admin">
+            <p class="nav-group-label" id="nav-group-pantau">Pantau</p>
+            <button class="nav-item" data-view="dashboard"><svg aria-hidden="true"><use href="#icon-home"/></svg><span>Beranda</span></button>
+            <button class="nav-item" data-view="recap"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Rekap peserta</span></button>
+            <button class="nav-item" data-view="department"><svg aria-hidden="true"><use href="#icon-chart"/></svg><span>Laporan brand</span></button>
+          </div>
+          <div class="nav-group" role="group" aria-labelledby="nav-group-catatan" data-nav-for="santri leader">
+            <p class="nav-group-label" id="nav-group-catatan">Catatan saya</p>
+            <button class="nav-item" data-view="dashboard"><svg aria-hidden="true"><use href="#icon-home"/></svg><span>Beranda</span></button>
+            <button class="nav-item" data-view="lks"><svg aria-hidden="true"><use href="#icon-check"/></svg><span>Aktivitas Ibadah Saya</span></button>
+            <button class="nav-item" data-view="recap" data-nav-for="santri"><svg aria-hidden="true"><use href="#icon-chart"/></svg><span>Rekap saya</span></button>
+            <button class="nav-item" data-view="history"><svg aria-hidden="true"><use href="#icon-history"/></svg><span>Riwayat</span></button>
+          </div>
+          <div class="nav-group" role="group" aria-labelledby="nav-group-kelompok" data-nav-for="leader">
+            <p class="nav-group-label" id="nav-group-kelompok">Kelompok</p>
+            <button class="nav-item" data-view="recap"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Rekap kelompok</span></button>
+          </div>
+          <div class="nav-group" role="group" aria-labelledby="nav-group-kelola" data-nav-for="admin">
+            <p class="nav-group-label" id="nav-group-kelola">Kelola</p>
+            <button class="nav-item" data-view="settings"><svg aria-hidden="true"><use href="#icon-list"/></svg><span>Ringkasan pengaturan</span></button>
+            <button class="nav-item" data-view="organization"><svg aria-hidden="true"><use href="#icon-tree"/></svg><span>Struktur organisasi</span></button>
+            <button class="nav-item" data-view="people"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Data peserta</span></button>
+            <button class="nav-item" data-view="activities"><svg aria-hidden="true"><use href="#icon-check"/></svg><span>Aktivitas LKS</span></button>
+            <button class="nav-item" data-view="calendar"><svg aria-hidden="true"><use href="#icon-calendar"/></svg><span>Kalender kerja</span></button>
+            <button class="nav-item" data-view="documents"><svg aria-hidden="true"><use href="#icon-doc"/></svg><span>Dokumen dan verifikasi</span></button>
+            <button class="nav-item" data-view="periods"><svg aria-hidden="true"><use href="#icon-book"/></svg><span>Periode LKS</span></button>
+          </div>
         </nav>
 
-        <div class="sidebar-foot">
-          <p>Periode aktif</p>
-          <strong id="sidebar-period-name">September 2026</strong>
-          <span id="sidebar-period-end">Berakhir 30 Sep</span>
+        <div class="sidebar-account">
+          <strong id="sidebar-account-name">Memuat akun</strong>
+          <span id="sidebar-account-role">Memuat peran</span>
+          <div class="sidebar-account-actions">
+            <button class="sidebar-account-button" type="button" data-view="account"><svg aria-hidden="true"><use href="#icon-user"/></svg><span>Akun saya</span></button>
+            <button class="sidebar-account-button sidebar-logout" id="sidebar-logout-button" type="button"><span>Keluar</span></button>
+          </div>
         </div>
       </aside>
 
       <main class="main-content">
         <header class="topbar">
           <div class="mobile-brand"><img class="brand-mark" src="/brand/yayasan-rji-mark.png" alt="" /><strong>MT LKS</strong></div>
-          <div class="topbar-title"><p id="breadcrumb">Ruang pribadi</p><h1 id="page-title">Dashboard</h1></div>
+          <div class="topbar-title"><p id="breadcrumb" hidden></p><svg class="topbar-crumb-sep" aria-hidden="true"><use href="#icon-chevron"/></svg><h1 id="page-title">Dashboard</h1></div>
           <div class="topbar-actions">
+            <button class="topbar-refresh" id="topbar-refresh" type="button" hidden><svg aria-hidden="true"><use href="#icon-refresh"/></svg>Muat ulang data</button>
             <div class="viewer-brand" id="viewer-brand" hidden></div>
             <div class="account-summary" aria-live="polite">
               <strong id="account-name">Memuat akun</strong>
@@ -151,8 +187,7 @@
         </section>
 
         <section class="view" data-view-panel="settings">
-          <div class="page-intro"><div><h2>Pengaturan LKS</h2><p>Pilih area yang ingin dikelola. Data dimuat saat halaman ini dibuka.</p></div></div>
-          <div class="admin-hub-list"><button class="admin-hub-item" type="button" data-go="organization"><span><strong>Struktur Organisasi</strong><small>Brand dan kelompok</small></span><span class="admin-hub-action">Kelola <svg><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="people"><span><strong>Data Peserta</strong><small>Akun, penempatan kelompok, dan leader</small></span><span class="admin-hub-action">Kelola <svg><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="activities"><span><strong>Aktivitas LKS</strong><small>Daftar aktivitas dan target periode</small></span><span class="admin-hub-action">Kelola <svg><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="periods"><span><strong>Periode LKS</strong><small>Draft, peserta, dan aktivasi periode</small></span><span class="admin-hub-action">Kelola <svg><use href="#icon-chevron"/></svg></span></button><button class="admin-hub-item" type="button" data-go="documents"><span><strong>Dokumen &amp; Tanda Tangan</strong><small>Pejabat penandatangan dan TTD PDF</small></span><span class="admin-hub-action">Kelola <svg><use href="#icon-chevron"/></svg></span></button></div>
+          <div class="page-intro"><div><h2>Pengaturan</h2><p>Data dimuat saat halaman ini dibuka.</p></div></div>
         </section>
 
         <section class="view" data-view-panel="organization"></section>
