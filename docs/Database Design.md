@@ -143,6 +143,8 @@ Profil LKS yang melekat pada akun.
 | `activated_at` | timestamptz | nullable |
 | `closed_at` | timestamptz | nullable |
 | `created_by` | uuid | FK → `users.id` |
+| `signatories_snapshot` | jsonb | nullable; pejabat pusat (`role`, `title`, `name`) saat aktivasi |
+| `department_signatories_snapshot` | jsonb | nullable; pejabat efektif tiap brand saat aktivasi, dikunci `department_id`. Kosong pada periode yang diaktifkan sebelum fitur pejabat brand, sehingga dokumennya tetap memakai `signatories_snapshot` |
 | `created_at`, `updated_at` | timestamptz | wajib |
 
 Indeks/constraint penting:
@@ -198,6 +200,19 @@ Snapshot konfigurasi aktivitas untuk satu periode.
 Constraint unik: `period_id, activity_code_snapshot`.
 
 `allowed_weekdays` adalah opsi konfigurasi, bukan syarat untuk setiap aktivitas. Bila kosong, aktivitas dapat dicatat pada semua tanggal di dalam periode. Ini memungkinkan aturan seperti Puasa Kamis tanpa membuat model aktivitas terpisah.
+
+### 5.4 `document_signatories`
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `id` | uuid | PK |
+| `department_id` | uuid | FK → `departments.id`, nullable, `ON DELETE CASCADE`. Kosong berarti pejabat pusat; terisi berarti jabatan yang diatur khusus untuk brand tersebut |
+| `role` | varchar(50) | `general_manager` atau `kabid_pengembangan_spiritual` |
+| `title` | varchar(150) | jabatan yang dicetak; brand boleh memakai sebutan sendiri (mis. Owner) |
+| `name` | varchar(150) | nullable pada pejabat pusat yang belum diisi |
+| `updated_by` | uuid | FK → `users.id`, nullable |
+
+Indeks/constraint penting: unique (`department_id`, `role`) dan partial unique index `document_signatories_central_role_unique` pada `role` bila `department_id` kosong. Jabatan brand yang tidak memiliki baris mengikuti pejabat pusat.
 
 ## 6. Tabel transaksi dan audit
 

@@ -9,5 +9,5 @@ class DocumentSignatory extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['role', 'title', 'name', 'updated_by'];
+    protected $fillable = ['department_id', 'role', 'title', 'name', 'updated_by'];
 }

@@ -276,7 +276,7 @@ class LksCoreTest extends TestCase
                 'checklist_dates' => [now()->toDateString()],
             ])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('checklist');
+            ->assertJsonValidationErrors(['checklist_dates.'.now()->toDateString() => 'Pencatatan LKS sedang dijeda oleh Admin.']);
     }
 
     public function test_santri_cannot_write_after_an_active_period_ends_but_admin_can_correct_its_history(): void
@@ -953,6 +953,7 @@ class LksCoreTest extends TestCase
                 'gender' => 'ikhwan',
                 'team_id' => $team->id,
                 'category' => 'magang',
+                'employment_started_on' => now()->subMonth()->toDateString(),
                 'level' => 'leader',
             ])
             ->assertUnprocessable()
@@ -1886,7 +1887,7 @@ class LksCoreTest extends TestCase
     {
         $admin = $this->userWithRole('admin');
         $santri = $this->userWithRole('santri');
-        $period = $this->period($admin, ['status' => 'active', 'final_passing_threshold' => 70]);
+        $period = $this->period($admin, ['status' => 'active', 'staff_passing_threshold' => 70]);
         $firstActivity = $this->periodActivity($period, 2);
         $secondActivity = $this->periodActivity($period, 4);
         $participant = $this->participant($period, $santri);
@@ -2282,8 +2283,8 @@ class LksCoreTest extends TestCase
     public function test_recap_uses_the_latest_closed_period_when_no_active_period_exists(): void
     {
         $admin = $this->userWithRole('admin');
-        $older = $this->period($admin, ['status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
-        $latest = $this->period($admin, ['status' => 'closed', 'end_date' => now()->subDay()->toDateString()]);
+        $older = $this->period($admin, ['status' => 'closed', 'start_date' => now()->subMonth()->subWeeks(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
+        $latest = $this->period($admin, ['status' => 'closed', 'start_date' => now()->subDay()->subWeeks(2)->toDateString(), 'end_date' => now()->subDay()->toDateString()]);
 
         $this->actingAs($admin)
             ->getJson(route('api.lks.recap'))
@@ -2296,7 +2297,7 @@ class LksCoreTest extends TestCase
     public function test_recap_period_options_keep_active_and_closed_periods_available(): void
     {
         $admin = $this->userWithRole('admin');
-        $closed = $this->period($admin, ['name' => 'Oktober 2026', 'status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
+        $closed = $this->period($admin, ['name' => 'Oktober 2026', 'status' => 'closed', 'start_date' => now()->subMonth()->subWeeks(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
         $active = $this->period($admin, ['name' => 'November 2026', 'status' => 'active']);
 
         $this->actingAs($admin)
@@ -2320,9 +2321,9 @@ class LksCoreTest extends TestCase
         $leader = $this->userWithRole('leader');
         $member = $this->userWithRole('santri');
         $teamActive = $this->period($admin, ['name' => 'Aktif Kelompok', 'status' => 'active']);
-        $teamClosed = $this->period($admin, ['name' => 'Riwayat Kelompok', 'status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
-        $personalClosed = $this->period($admin, ['name' => 'Riwayat Pribadi', 'status' => 'closed', 'end_date' => now()->subMonths(2)->toDateString()]);
-        $otherClosed = $this->period($admin, ['name' => 'Riwayat Lain', 'status' => 'closed', 'end_date' => now()->subMonths(3)->toDateString()]);
+        $teamClosed = $this->period($admin, ['name' => 'Riwayat Kelompok', 'status' => 'closed', 'start_date' => now()->subMonth()->subWeeks(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
+        $personalClosed = $this->period($admin, ['name' => 'Riwayat Pribadi', 'status' => 'closed', 'start_date' => now()->subMonths(2)->subWeeks(2)->toDateString(), 'end_date' => now()->subMonths(2)->toDateString()]);
+        $otherClosed = $this->period($admin, ['name' => 'Riwayat Lain', 'status' => 'closed', 'start_date' => now()->subMonths(3)->subWeeks(2)->toDateString(), 'end_date' => now()->subMonths(3)->toDateString()]);
         $this->participant($teamActive, $member, $leader);
         $this->participant($teamClosed, $member, $leader);
         $this->participant($personalClosed, $leader);
@@ -2349,8 +2350,8 @@ class LksCoreTest extends TestCase
         $admin = $this->userWithRole('admin');
         $santri = $this->userWithRole('santri');
         $active = $this->period($admin, ['name' => 'Aktif Saya', 'status' => 'active']);
-        $closed = $this->period($admin, ['name' => 'Riwayat Saya', 'status' => 'closed', 'end_date' => now()->subMonth()->toDateString()]);
-        $otherClosed = $this->period($admin, ['name' => 'Riwayat Orang Lain', 'status' => 'closed', 'end_date' => now()->subMonths(2)->toDateString()]);
+        $closed = $this->period($admin, ['name' => 'Riwayat Saya', 'status' => 'closed', 'start_date' => now()->subMonth()->subWeeks(2)->toDateString(), 'end_date' => now()->subMonth()->toDateString()]);
+        $otherClosed = $this->period($admin, ['name' => 'Riwayat Orang Lain', 'status' => 'closed', 'start_date' => now()->subMonths(2)->subWeeks(2)->toDateString(), 'end_date' => now()->subMonths(2)->toDateString()]);
         $this->participant($active, $santri);
         $this->participant($closed, $santri);
         $this->participant($otherClosed, $this->userWithRole('santri'));
@@ -2719,8 +2720,8 @@ class LksCoreTest extends TestCase
     public function test_admin_can_sync_missing_master_activities_to_a_draft_without_overwriting_existing_rules(): void
     {
         $admin = $this->userWithRole('admin');
-        $this->withoutMiddleware();
-        LksActivity::query()->update(['is_active' => false]);
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        LksActivity::query()->update(['is_active' => false, 'default_magang_is_active' => false]);
         $period = $this->period($admin);
         $existingMaster = LksActivity::query()->create([
             'code' => 'EXISTING', 'name' => 'Aktivitas tersedia', 'is_active' => true, 'sort_order' => 1,
@@ -2761,7 +2762,7 @@ class LksCoreTest extends TestCase
     {
         $admin = $this->userWithRole('admin');
         $periodActivity = $this->periodActivity($this->period($admin), 4);
-        $this->withoutMiddleware();
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $activity = LksActivity::query()->findOrFail($periodActivity->activity_id);
 
         $this->actingAs($admin)
@@ -2776,7 +2777,7 @@ class LksCoreTest extends TestCase
     {
         $admin = $this->userWithRole('admin');
         $periodActivity = $this->periodActivity($this->period($admin, ['status' => 'active']), 4);
-        $this->withoutMiddleware();
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $activity = LksActivity::query()->findOrFail($periodActivity->activity_id);
 
         $this->actingAs($admin)

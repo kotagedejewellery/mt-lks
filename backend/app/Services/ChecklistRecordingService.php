@@ -161,7 +161,7 @@ class ChecklistRecordingService
     public function weeklyLimitReached(
         PeriodParticipantSnapshot $participant,
         PeriodActivity $activity,
-        Carbon $date,
+        CarbonInterface $date,
         iterable $completedDates,
         array $holidayDates = [],
         array $dispensationDates = [],

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
-use App\Models\DocumentSignatory;
 use App\Models\LksPeriod;
+use App\Services\DocumentSignatories;
 use App\Services\LksParticipantRanking;
 use App\Services\LksScoreCalculator;
 use App\Services\LksSpreadsheetWriter;
@@ -116,12 +116,9 @@ class PeriodSpreadsheetController extends Controller
             }
         }
 
-        $signatories = collect($period->signatories_snapshot ?? []);
-        if ($signatories->isEmpty()) {
-            $signatories = DocumentSignatory::query()
-                ->orderByRaw("CASE role WHEN 'general_manager' THEN 1 ELSE 2 END")
-                ->get(['role', 'title', 'name'])->map(fn (DocumentSignatory $signatory): array => $signatory->only(['role', 'title', 'name']));
-        }
+        // Rekap brand memakai pejabat brand; rekap lintas brand memakai pejabat pusat.
+        $departmentId = $report === 'department' && Str::isUuid($filters['department_id'] ?? '') ? $filters['department_id'] : null;
+        $signatories = collect(app(DocumentSignatories::class)->forPeriod($period, $departmentId));
         $rows[] = ['Tanggal pengesahan', config('lks-export.document_location').', '.$period->end_date->copy()->locale('id')->translatedFormat('j F Y')];
         foreach ($signatories->values() as $index => $signatory) {
             $rows[] = [$index === 0 ? 'Disetujui oleh' : 'Diketahui oleh', $signatory['title'] ?? '', ($signatory['name'] ?? null) ?: 'Belum dikonfigurasi'];

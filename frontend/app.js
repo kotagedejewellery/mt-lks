@@ -21,6 +21,8 @@ let viewer = null;
 let organizationData = null;
 let configurationData = null;
 let documentSignatoriesData = null;
+// Pejabat efektif tiap brand dari API dokumen; dimuat bersama pejabat pusat.
+let documentBrandSignatoriesData = [];
 let recapData = null;
 let historyData = null;
 let historyRecapData = null;
@@ -3088,7 +3090,17 @@ function renderAdminView(name) {
   }
   if (name === 'documents') {
     const signatoryRows = documentSignatoriesData.map((signatory) => `<article class="signature-settings-row"><div class="signature-settings-preview"><span>${signatory.verification_configured ? 'Siap diverifikasi' : 'Nama belum diatur'}</span></div><div><strong>${escapeHtml(signatory.title)}</strong><small>${escapeHtml(signatory.name || 'Nama pejabat belum diatur')}</small><small>Nama dan jabatan dicantumkan pada PDF serta disimpan sebagai snapshot periode.</small></div><button class="text-button organization-row-action" type="button" data-open-admin-modal="signatory-edit" data-signatory-id="${escapeHtml(signatory.id)}">Kelola</button></article>`).join('');
-    panel.innerHTML = adminPanel('Dokumen dan verifikasi', 'PDF periode tertutup memiliki QR untuk memverifikasi bahwa dokumen diterbitkan oleh sistem. Tidak diperlukan unggahan gambar TTD.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav><section class="signature-settings-list" aria-label="Identitas pejabat dokumen">${signatoryRows}</section><p class="admin-context-note">QR verifikasi hanya ditampilkan pada LKS dari periode yang sudah ditutup.</p>`);
+    const brandGroups = documentBrandSignatoriesData.map((department) => {
+      const rows = department.signatories.map((signatory) => {
+        const custom = signatory.source === 'department';
+        const actions = `<button class="text-button organization-row-action" type="button" data-open-admin-modal="brand-signatory-edit" data-signatory-id="${escapeHtml(`${department.id}:${signatory.role}`)}">${custom ? 'Ubah' : 'Atur khusus'}</button>${custom ? `<button class="text-button organization-row-action" type="button" data-follow-central-signatory data-brand-id="${escapeHtml(department.id)}" data-signatory-role="${escapeHtml(signatory.role)}" data-brand-name="${escapeHtml(department.name)}" data-signatory-title="${escapeHtml(signatory.title)}">Ikuti pusat</button>` : ''}`;
+        return `<div class="brand-signatory-row" role="row"><span role="cell"><strong>${escapeHtml(signatory.title)}</strong></span><span role="cell">${escapeHtml(signatory.name || 'Nama belum diatur')}</span><span role="cell">${custom ? 'Khusus brand ini' : 'Mengikuti pusat'}</span><span class="organization-row-actions" role="cell">${actions}</span></div>`;
+      }).join('');
+      const logo = department.logo_url ? `<img class="organization-brand-logo" src="${escapeHtml(department.logo_url)}" alt="" width="28" height="28">` : '';
+      return `<section class="brand-signatory-group" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="organization-brand-cell brand-signatory-brand">${logo}<span><strong>${escapeHtml(department.name)}</strong>${department.is_active ? '' : '<small>Diarsipkan</small>'}</span></div><div class="brand-signatory-table" role="table" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="brand-signatory-row brand-signatory-head" role="row"><span role="columnheader">Jabatan</span><span role="columnheader">Nama</span><span role="columnheader">Sumber</span><span role="columnheader">Aksi</span></div>${rows}</div></section>`;
+    }).join('');
+    const brandSection = `<section class="brand-signatory-section" aria-labelledby="brand-signatory-title"><div class="organization-section-head"><div><h3 id="brand-signatory-title">Pejabat per brand</h3><p>Dipakai pada PDF individu peserta brand tersebut serta PDF dan Excel rekap brand. Jabatan yang tidak diatur khusus mengikuti pejabat pusat. Perubahan berlaku pada periode yang diaktifkan berikutnya.</p></div></div>${brandGroups || '<p class="admin-context-note">Belum ada brand. Tambahkan brand di Struktur organisasi.</p>'}</section>`;
+    panel.innerHTML = adminPanel('Dokumen dan verifikasi', 'PDF periode tertutup memiliki QR untuk memverifikasi bahwa dokumen diterbitkan oleh sistem. Tidak diperlukan unggahan gambar TTD.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav><section aria-labelledby="central-signatory-title"><div class="organization-section-head"><div><h3 id="central-signatory-title">Pejabat pusat</h3><p>Menandatangani rekap seluruh organisasi, rekap Mentor, dan peringkat Mentee, serta menjadi bawaan untuk setiap brand.</p></div></div><div class="signature-settings-list" aria-label="Identitas pejabat pusat">${signatoryRows}</div></section>${brandSection}<p class="admin-context-note">QR verifikasi hanya ditampilkan pada LKS dari periode yang sudah ditutup.</p>`);
     return;
   }
   if (name === 'organization') {
@@ -3314,7 +3326,10 @@ async function loadAdminView(name, { dataOnly = false } = {}) {
     if (requestId !== latestAdminRequest) return;
     if (organizationPayload) organizationData = organizationPayload.data;
     if (configurationPayload) configurationData = configurationPayload.data;
-    if (signatoriesPayload) documentSignatoriesData = signatoriesPayload.data;
+    if (signatoriesPayload) {
+      documentSignatoriesData = signatoriesPayload.data;
+      documentBrandSignatoriesData = signatoriesPayload.departments ?? [];
+    }
     if (name === 'period-detail') {
       const period = (configurationPayload?.data?.period_options ?? []).find((item) => item.id === selectedPeriodId);
       if (period && period.status !== 'draft') {
@@ -3426,6 +3441,11 @@ async function submitAdminForm(form) {
     if (!confirmed) return;
   }
   if (type === 'signatory-edit') endpoint = `/admin/document-signatories/${payload.signatory_id}`;
+  if (type === 'brand-signatory-edit') {
+    endpoint = `/admin/departments/${encodeURIComponent(payload.department_id)}/signatories/${encodeURIComponent(payload.role)}`;
+    method = 'PUT';
+    payload = { title: payload.title, name: payload.name };
+  }
   if (type === 'department-edit' || type === 'team-edit') {
     const resource = type === 'department-edit' ? 'departments' : 'teams';
     endpoint = `/admin/${resource}/${form.dataset.organizationId}`;
@@ -3907,6 +3927,9 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const selectedActivityUsage = (configuration.activities ?? []).find((activity) => activity.id === departmentId) ?? selectedActivity;
   const activityCodeLocked = Boolean((selectedActivityUsage?.period_activities ?? []).length);
   const selectedSignatory = (documentSignatoriesData ?? []).find((signatory) => signatory.id === departmentId);
+  const [brandSignatoryBrandId, brandSignatoryRole] = type === 'brand-signatory-edit' ? String(departmentId).split(':') : [];
+  const brandSignatoryBrand = documentBrandSignatoriesData.find((department) => department.id === brandSignatoryBrandId);
+  const brandSignatory = brandSignatoryBrand?.signatories.find((signatory) => signatory.role === brandSignatoryRole);
   const activeActivityOptions = activityOptions.filter(isMasterActivityActive);
   const activeTeamOptions = teams.filter((team) => team.is_active);
   const santriTeamField = selectedTeam
@@ -3946,6 +3969,10 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     'signatory-edit': selectedSignatory ? {
       title: `Kelola identitas pejabat, ${escapeHtml(selectedSignatory.title)}`, description: 'Nama pejabat dicantumkan pada PDF dan disimpan sebagai snapshot saat periode diaktifkan. Tidak diperlukan unggahan TTD.', submitLabel: 'Simpan identitas pejabat',
       fields: `<input type="hidden" name="signatory_id" value="${escapeHtml(selectedSignatory.id)}"><label>Nama pejabat<input name="name" maxlength="150" value="${escapeHtml(selectedSignatory.name ?? '')}" required></label>`,
+    } : null,
+    'brand-signatory-edit': brandSignatory ? {
+      title: `Atur pejabat ${escapeHtml(brandSignatoryBrand.name)}`, description: `Jabatan dan nama ini dicantumkan pada PDF individu peserta ${escapeHtml(brandSignatoryBrand.name)} serta rekap brand ini. Berlaku pada periode yang diaktifkan berikutnya; periode yang sedang berjalan tetap memakai snapshot-nya.`, submitLabel: 'Simpan pejabat brand',
+      fields: `<input type="hidden" name="department_id" value="${escapeHtml(brandSignatoryBrand.id)}"><input type="hidden" name="role" value="${escapeHtml(brandSignatory.role)}">${brandSignatory.source === 'central' ? `<p class="admin-form-note">Saat ini mengikuti pejabat pusat: ${escapeHtml(brandSignatory.title)}, ${escapeHtml(brandSignatory.name || 'nama belum diatur')}.</p>` : ''}<label>Jabatan<input name="title" maxlength="150" value="${escapeHtml(brandSignatory.title)}" autocomplete="organization-title" required><small>Contoh: General Manager, Direktur, atau Owner.</small></label><label>Nama pejabat<input name="name" maxlength="150" value="${escapeHtml(brandSignatory.source === 'department' ? brandSignatory.name ?? '' : '')}" autocomplete="name" required></label>`,
     } : null,
     period: {
       title: 'Tambah periode LKS', description: 'Periode dibuat sebagai draft agar aktivitas dapat disiapkan sebelum diaktifkan.', submitLabel: 'Simpan periode draft',
@@ -4054,7 +4081,8 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   adminFormDialog.dataset.returnView = returnView;
   adminFormDialog.showModal();
   markAdminFormPristine();
-  adminFormDialog.querySelector('input, select')?.focus();
+  // Input tersembunyi tidak dapat difokus; tanpa pengecualian ini fokus jatuh ke tombol Tutup.
+  adminFormDialog.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
   return true;
 }
 
@@ -4340,6 +4368,21 @@ document.addEventListener('click', async (event) => {
       configurationData = null;
       return loadAdminView('calendar', { dataOnly: true });
     } catch (error) { showToast(error.message || 'Hari libur belum dapat dihapus.', 'error'); } finally { setButtonBusy(holidayDeletion, false); }
+  }
+  const followCentral = event.target.closest('[data-follow-central-signatory]');
+  if (followCentral) {
+    const { brandId, signatoryRole, brandName, signatoryTitle } = followCentral.dataset;
+    const confirmed = await confirmAction({ title: 'Ikuti pejabat pusat?', message: `${signatoryTitle} khusus ${brandName} dihapus, lalu dokumen brand ini memakai pejabat pusat untuk jabatan tersebut. Berlaku pada periode yang diaktifkan berikutnya.`, confirmLabel: 'Ikuti pusat' });
+    if (!confirmed) return;
+    setButtonBusy(followCentral, true, 'Menyimpan…');
+    try {
+      const response = await fetch(`${apiBase}/admin/departments/${encodeURIComponent(brandId)}/signatories/${encodeURIComponent(signatoryRole)}`, { method: 'DELETE', credentials: 'same-origin', headers: { Accept: 'application/json', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) } });
+      if (!response.ok) throw new Error(await apiError(response));
+      showToast(`${brandName} kini mengikuti pejabat pusat untuk ${signatoryTitle}`);
+      documentSignatoriesData = null;
+      return loadAdminView('documents', { dataOnly: true });
+    } catch (error) { showToast(error.message || 'Pejabat brand belum dapat diubah.', 'error'); } finally { setButtonBusy(followCentral, false); }
+    return;
   }
   const deletion = event.target.closest('[data-delete-resource]');
   if (deletion) {

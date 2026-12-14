@@ -37,6 +37,8 @@
 
 Aktivitas LKS Santri Karya lainnya dinonaktifkan, bukan dihapus. Master aktivitas dibuat oleh migration dan dikelola Admin; `db:seed` hanya memastikan role dan tidak menambah atau mengaktifkan ulang aktivitas.
 
+**Pejabat dokumen per brand (MT LKS).** Admin mengatur pejabat pusat dan, bila perlu, pejabat khusus setiap brand (jabatan dan nama) di **Dokumen dan verifikasi**. Jabatan brand yang tidak diatur mengikuti pejabat pusat. Dokumen individu dan rekap brand memakai pejabat brand; rekap lintas brand memakai pejabat pusat. Aktivasi periode tetap mewajibkan pejabat pusat lengkap, lalu menyimpan snapshot pejabat efektif setiap brand; perubahan sesudahnya berlaku pada periode berikutnya, dan setiap perubahan tercatat di audit log.
+
 **Identitas brand (MT LKS).** Admin dapat mengunggah satu logo per brand (PNG/JPG) melalui **Tambah brand** atau **Kelola brand**. Browser menerima file hingga 10 MB dan memperkecil gambar yang sisi terpanjangnya lebih dari 1000 px sebelum dikirim, dengan format tetap PNG atau JPG; server tetap menolak file lebih dari 1 MB atau lebih dari 3000 x 3000 piksel. Admin juga dapat mengganti atau menghapus logo; setiap perubahan tercatat di audit log. Mentee dan Mentor melihat logo dan nama brand mereka di header aplikasi; Admin pusat tetap melihat MT LKS. PDF LKS individu tetap memakai logo Yayasan Riyadhul Jannah Indonesia dan Kotagede Jewellery, lalu menambahkan logo dan nama brand peserta di bawah judul. PDF rekap per brand menampilkan logo brand tersebut. Nama brand pada PDF mengikuti snapshot periode, sedangkan logo mengikuti logo brand saat dokumen dibuat; rekap per brand yang logonya berubah menerbitkan kode verifikasi baru.
 
 

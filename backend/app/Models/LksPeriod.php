@@ -13,7 +13,7 @@ class LksPeriod extends Model
 
     protected $fillable = [
         'name', 'start_date', 'end_date', 'status', 'recording_enabled', 'target_proration_enabled', 'final_passing_threshold', 'staff_passing_threshold', 'magang_passing_threshold',
-        'activated_at', 'closed_at', 'created_by', 'signatories_snapshot',
+        'activated_at', 'closed_at', 'created_by', 'signatories_snapshot', 'department_signatories_snapshot',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class LksPeriod extends Model
             'staff_passing_threshold' => 'decimal:2',
             'magang_passing_threshold' => 'decimal:2',
             'signatories_snapshot' => 'array',
+            'department_signatories_snapshot' => 'array',
         ];
     }
 

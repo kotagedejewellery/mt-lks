@@ -30,6 +30,8 @@ Pada setiap baris peserta, PDF rekap Admin juga mencantumkan kategori LKS (Regul
 
 Admin mengelola **nama dan jabatan** pejabat dari **Pengaturan → Dokumen & Verifikasi**. Tidak ada unggahan gambar TTD. Saat periode diaktifkan, sistem menyimpan snapshot nama dan jabatan yang berlaku; perubahan setelahnya hanya berlaku pada periode berikutnya.
 
+Setiap brand dapat memiliki pejabat sendiri untuk kedua jabatan, termasuk sebutan jabatannya (misalnya Owner atau Direktur). Jabatan yang tidak diatur khusus mengikuti pejabat pusat. PDF individu memakai pejabat brand peserta menurut snapshot periode, sedangkan PDF dan Excel rekap brand memakai pejabat brand tersebut. Rekap seluruh organisasi, rekap Mentor, dan peringkat Mentee ditandatangani pejabat pusat. Snapshot pejabat tiap brand disimpan saat aktivasi; periode yang diaktifkan sebelum fitur ini tetap memakai snapshot pejabat pusat sehingga dokumen dan sidik jari verifikasinya tidak berubah.
+
 PDF individu dari periode tertutup memuat QR verifikasi. Saat PDF tersebut pertama kali dibuat, sistem menerbitkan satu rekam verifikasi untuk kombinasi peserta dan periode; preview dan unduhan berikutnya memakai rekam yang sama. QR mengarah ke halaman publik yang menyatakan dokumen diterbitkan oleh sistem tanpa menampilkan identitas peserta atau nilai LKS.
 
 QR verifikasi menunjukkan asal dokumen dari sistem, bukan tanda tangan elektronik tersertifikasi.

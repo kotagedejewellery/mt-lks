@@ -616,3 +616,21 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .organization-brand-cell > span { min-width: 0; }
 .organization-brand-logo { flex: 0 0 auto; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); object-fit: contain; }
 .brand-logo-field legend small { color: var(--ink-soft); font-size: 12px; font-weight: 400; }
+
+/* Dokumen dan verifikasi: pejabat pusat lalu pejabat per brand (tabel ringkas per brand, gaya kepala seperti Struktur organisasi). */
+.brand-signatory-section { margin-top: 36px; }
+.brand-signatory-group { padding: 16px 0 8px; border-top: 1px solid var(--line-dark); }
+.brand-signatory-brand { margin-bottom: 6px; }
+.brand-signatory-brand strong { color: var(--ink); font-size: 15px; }
+.brand-signatory-brand small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 12px; }
+.brand-signatory-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) 140px minmax(200px, auto); align-items: center; column-gap: 20px; min-height: 52px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
+.brand-signatory-row strong { color: var(--ink); }
+.brand-signatory-head { min-height: 36px; border-top: 0; font-size: 12px; font-weight: 700; }
+.brand-signatory-row > :last-child { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .brand-signatory-head { display: none; }
+  .brand-signatory-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 0; }
+  .brand-signatory-row > :nth-child(2) { grid-column: 1; }
+  .brand-signatory-row > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
+  .brand-signatory-row > :last-child { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
+}

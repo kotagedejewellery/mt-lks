@@ -42,11 +42,7 @@ class PeriodActivationService
                 throw ValidationException::withMessages(['period_activities' => 'Periode aktif harus memiliki minimal satu aktivitas aktif.']);
             }
 
-            $signatories = DocumentSignatory::query()
-                ->whereIn('role', ['general_manager', 'kabid_pengembangan_spiritual'])
-                ->orderByRaw("CASE role WHEN 'general_manager' THEN 1 ELSE 2 END")
-                ->get(['role', 'title', 'name'])
-                ->keyBy('role');
+            $signatories = app(DocumentSignatories::class)->central();
             $missingSignatories = collect(['general_manager', 'kabid_pengembangan_spiritual'])
                 ->filter(fn (string $role): bool => blank($signatories->get($role)?->name))
                 ->map(fn (string $role): string => $role === 'general_manager' ? 'General Manager' : 'Kabid. Pengembangan Spiritual')
@@ -79,6 +75,7 @@ class PeriodActivationService
                     ->map(fn (DocumentSignatory $signatory): array => $this->snapshotSignatory($signatory))
                     ->values()
                     ->all(),
+                'department_signatories_snapshot' => app(DocumentSignatories::class)->snapshotByDepartment(),
             ]);
 
             AuditLog::create([

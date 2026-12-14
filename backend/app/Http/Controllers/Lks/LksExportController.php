@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
-use App\Models\DocumentSignatory;
 use App\Models\LksDocumentVerification;
 use App\Models\LksPeriod;
 use App\Models\LksSummaryVerification;
 use App\Models\PeriodParticipantSnapshot;
+use App\Services\DocumentSignatories;
 use App\Services\LksParticipantRanking;
 use App\Services\LksScoreCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -93,7 +93,8 @@ class LksExportController extends Controller
                 'staff' => 'Peringkat Mentee Ikhwan dan Akhwat',
             };
             $rankings = $ranking->forScores($scores);
-            $signatories = $this->signatoriesForPeriod($period);
+            // Rekap brand ditandatangani pejabat brand; rekap Mentor dan peringkat Mentee lintas brand memakai pejabat pusat.
+            $signatories = $this->signatoriesForPeriod($period, $report === 'department' ? $departmentId : null);
             $departmentLogoPath = $report === 'department' ? $this->departmentLogoPath($departmentId) : null;
             $verification = $this->summaryVerification($period, $title, [$report, $departmentId], [
                 $report, $departmentId, $report === 'leaders' ? ($filters['sort'] ?? 'individual') : null,
@@ -146,7 +147,7 @@ class LksExportController extends Controller
     private function individualPdf(LksPeriod $period, PeriodParticipantSnapshot $participant, LksScoreCalculator $calculator)
     {
         $score = $calculator->calculate($participant);
-        $signatories = $this->signatoriesForPeriod($period);
+        $signatories = $this->signatoriesForPeriod($period, $score['department_id'] ?? null);
         $verification = $period->status === 'closed'
             ? $this->issueVerification($period, $participant)
             : null;
@@ -226,17 +227,11 @@ class LksExportController extends Controller
     }
 
     /** @return list<array{role: string, title: string, name: string}> */
-    private function signatoriesForPeriod(LksPeriod $period): array
+    private function signatoriesForPeriod(LksPeriod $period, ?string $departmentId = null): array
     {
-        $snapshot = collect($period->signatories_snapshot ?? []);
-        $signatories = $snapshot->isNotEmpty()
-            ? $snapshot
-            : DocumentSignatory::query()
-                ->orderByRaw("CASE role WHEN 'general_manager' THEN 1 ELSE 2 END")
-                ->get(['role', 'title', 'name'])
-                ->map(fn (DocumentSignatory $signatory): array => $signatory->only(['role', 'title', 'name']));
+        $departmentId = $departmentId !== null && Str::isUuid($departmentId) ? $departmentId : null;
 
-        return $signatories
+        return collect(app(DocumentSignatories::class)->forPeriod($period, $departmentId))
             ->map(fn (array $signatory): array => [
                 'role' => $signatory['role'],
                 'title' => $signatory['title'],

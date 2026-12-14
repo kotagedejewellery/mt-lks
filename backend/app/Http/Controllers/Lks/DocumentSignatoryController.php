@@ -4,29 +4,43 @@ namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Department;
 use App\Models\DocumentSignatory;
+use App\Services\DocumentSignatories;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DocumentSignatoryController extends Controller
 {
+    public function __construct(private readonly DocumentSignatories $signatories) {}
+
     public function index(Request $request): JsonResponse
     {
         $this->ensureAdmin($request);
-        $this->ensureRequiredSignatories();
+        $this->signatories->ensureCentral();
 
-        return response()->json(['data' => DocumentSignatory::query()
-            ->orderByRaw("CASE role WHEN 'general_manager' THEN 1 ELSE 2 END")
-            ->get()
-            ->map(fn (DocumentSignatory $signatory): array => $this->payload($signatory))
-            ->values()]);
+        return response()->json([
+            'data' => $this->signatories->central()
+                ->map(fn (DocumentSignatory $signatory): array => $this->payload($signatory))
+                ->values(),
+            // Setiap brand menampilkan pejabat efektifnya: diatur khusus brand atau mengikuti pusat.
+            'departments' => Department::query()->orderByDesc('is_active')->orderBy('name')->get()
+                ->map(fn (Department $department): array => [
+                    'id' => $department->getKey(),
+                    'code' => $department->code,
+                    'name' => $department->name,
+                    'is_active' => $department->is_active,
+                    'logo_url' => $department->logo_url,
+                    'signatories' => $this->signatories->effective($department->getKey()),
+                ])->values(),
+        ]);
     }
 
     public function update(Request $request, DocumentSignatory $signatory): JsonResponse
     {
         $this->ensureAdmin($request);
-        abort_unless(in_array($signatory->role, ['general_manager', 'kabid_pengembangan_spiritual'], true), 404);
+        abort_unless($signatory->department_id === null && array_key_exists($signatory->role, DocumentSignatories::ROLES), 404);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -51,6 +65,65 @@ class DocumentSignatoryController extends Controller
         return response()->json(['data' => $this->payload($signatory->refresh())]);
     }
 
+    /** Mengatur jabatan dan nama pejabat khusus brand; berlaku pada periode yang diaktifkan berikutnya. */
+    public function updateDepartment(Request $request, Department $department, string $role): JsonResponse
+    {
+        $this->ensureAdmin($request);
+        abort_unless(array_key_exists($role, DocumentSignatories::ROLES), 404);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:150'],
+        ]);
+
+        DB::transaction(function () use ($request, $department, $role, $data): void {
+            $signatory = DocumentSignatory::query()->firstOrNew(['department_id' => $department->getKey(), 'role' => $role]);
+            $before = $signatory->exists ? $signatory->only(['role', 'title', 'name']) : null;
+            $signatory->fill(['title' => $data['title'], 'name' => $data['name'], 'updated_by' => $request->user()->getKey()])->save();
+            AuditLog::create([
+                'actor_user_id' => $request->user()->getKey(),
+                'event' => 'document_signatory.department_updated',
+                'auditable_type' => $department->getMorphClass(),
+                'auditable_id' => $department->getKey(),
+                'before_data' => $before,
+                'after_data' => $signatory->only(['role', 'title', 'name']),
+            ]);
+        });
+
+        return response()->json(['data' => $this->effectiveRole($department, $role)]);
+    }
+
+    /** Mengembalikan jabatan brand agar mengikuti pejabat pusat. */
+    public function destroyDepartment(Request $request, Department $department, string $role): JsonResponse
+    {
+        $this->ensureAdmin($request);
+        abort_unless(array_key_exists($role, DocumentSignatories::ROLES), 404);
+
+        DB::transaction(function () use ($request, $department, $role): void {
+            $signatory = DocumentSignatory::query()->where('department_id', $department->getKey())->where('role', $role)->first();
+            if ($signatory === null) {
+                return;
+            }
+            $before = $signatory->only(['role', 'title', 'name']);
+            $signatory->delete();
+            AuditLog::create([
+                'actor_user_id' => $request->user()->getKey(),
+                'event' => 'document_signatory.department_reset',
+                'auditable_type' => $department->getMorphClass(),
+                'auditable_id' => $department->getKey(),
+                'before_data' => $before,
+                'after_data' => ['role' => $role, 'source' => 'central'],
+            ]);
+        });
+
+        return response()->json(['data' => $this->effectiveRole($department, $role)]);
+    }
+
+    /** @return array{role: string, title: string, name: string|null, source: string} */
+    private function effectiveRole(Department $department, string $role): array
+    {
+        return collect($this->signatories->effective($department->getKey()))->firstWhere('role', $role);
+    }
+
     /** @return array<string, mixed> */
     private function payload(DocumentSignatory $signatory): array
     {
@@ -67,15 +140,5 @@ class DocumentSignatoryController extends Controller
     private function ensureAdmin(Request $request): void
     {
         abort_unless($request->user()?->isAdmin(), 403);
-    }
-
-    private function ensureRequiredSignatories(): void
-    {
-        foreach ([
-            'general_manager' => 'General Manager',
-            'kabid_pengembangan_spiritual' => 'Kabid. Pengembangan Spiritual',
-        ] as $role => $title) {
-            DocumentSignatory::query()->firstOrCreate(['role' => $role], ['title' => $title]);
-        }
     }
 }

@@ -85,6 +85,8 @@ Route::middleware(['auth', 'active-user'])->group(function () {
             Route::get('organization', [OrganizationController::class, 'index'])->name('organization.index');
             Route::get('document-signatories', [DocumentSignatoryController::class, 'index'])->name('document-signatories.index');
             Route::post('document-signatories/{signatory}', [DocumentSignatoryController::class, 'update'])->name('document-signatories.update');
+            Route::put('departments/{department}/signatories/{role}', [DocumentSignatoryController::class, 'updateDepartment'])->name('departments.signatories.update');
+            Route::delete('departments/{department}/signatories/{role}', [DocumentSignatoryController::class, 'destroyDepartment'])->name('departments.signatories.destroy');
             Route::post('departments', [OrganizationController::class, 'storeDepartment'])->name('departments.store');
             Route::patch('departments/{department}', [OrganizationController::class, 'updateDepartment'])->name('departments.update');
             Route::delete('departments/{department}', [OrganizationController::class, 'destroyDepartment'])->name('departments.destroy');
