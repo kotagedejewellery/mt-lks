@@ -3349,10 +3349,49 @@ async function loadAdminView(name, { dataOnly = false } = {}) {
   }
 }
 
-async function saveDepartmentLogo(form, departmentId = form.dataset.organizationId) {
+// Logo brand: rencana perkecil sebelum unggah
+// Logo tampil paling besar sekitar 1 cm (header 32 px, kop PDF 38 px), jadi sisi terpanjang 1000 px sudah tajam untuk layar retina dan cetak.
+const departmentLogoLimits = { sourceBytes: 10 * 1024 * 1024, uploadBytes: 1024 * 1024, edge: 1000 };
+function departmentLogoPlan({ type, size, width, height }) {
+  if (!['image/png', 'image/jpeg'].includes(type)) return { error: 'Logo harus berupa PNG atau JPG.' };
+  if (size > departmentLogoLimits.sourceBytes) return { error: 'Ukuran file logo maksimal 10 MB.' };
+  if (width === undefined || height === undefined) return { action: 'inspect' };
+  const longest = Math.max(width, height);
+  if (longest > departmentLogoLimits.edge) {
+    const scale = departmentLogoLimits.edge / longest;
+    return { action: 'resize', width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+  }
+  // Resolusi sudah kecil tetapi file berat (mis. tanpa kompresi): disimpan ulang pada ukuran yang sama.
+  if (size > departmentLogoLimits.uploadBytes) return { action: 'resize', width, height };
+  return { action: 'keep' };
+}
+// Akhir rencana logo brand
+
+async function prepareDepartmentLogo(file) {
+  const precheck = departmentLogoPlan({ type: file.type, size: file.size });
+  if (precheck.error) throw new Error(precheck.error);
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch { throw new Error('Logo tidak dapat dibaca. Pilih file PNG atau JPG lain.'); }
+  const plan = departmentLogoPlan({ type: file.type, size: file.size, width: bitmap.width, height: bitmap.height });
+  if (plan.action === 'keep') { bitmap.close(); return file; }
+  const canvas = document.createElement('canvas');
+  canvas.width = plan.width;
+  canvas.height = plan.height;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, 0, 0, plan.width, plan.height);
+  bitmap.close();
+  // Format asli dipertahankan: PNG tetap PNG (transparansi utuh), JPG tetap JPG.
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, file.type, 0.9));
+  if (!blob) throw new Error('Logo tidak dapat diperkecil. Pilih file PNG atau JPG lain.');
+  if (blob.size > departmentLogoLimits.uploadBytes) throw new Error('Logo masih lebih dari 1 MB setelah diperkecil. Gunakan gambar yang lebih sederhana.');
+  const name = `${file.name.replace(/\.[^.]*$/, '') || 'logo'}.${file.type === 'image/png' ? 'png' : 'jpg'}`;
+  return new File([blob], name, { type: file.type });
+}
+
+async function saveDepartmentLogo(form, departmentId = form.dataset.organizationId, logo = form.elements.logo?.files?.[0]) {
   const logoEndpoint = `${apiBase}/admin/departments/${encodeURIComponent(departmentId)}/logo`;
   const headers = { Accept: 'application/json', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) };
-  const logo = form.elements.logo?.files?.[0];
   let response = null;
   if (logo) {
     const body = new FormData();
@@ -3370,6 +3409,7 @@ async function submitAdminForm(form) {
   if (type === 'bulk-checklist') return submitBulkChecklistForm(form);
   let payload = Object.fromEntries(formData.entries());
   let method = 'POST';
+  let departmentLogo = null;
   const endpoints = { department: '/admin/departments', team: '/admin/teams', santri: '/admin/santri', period: '/admin/periods', activity: '/admin/activities', holiday: '/admin/calendar-holidays', 'holiday-import': '/admin/calendar-holidays/import' };
   let endpoint = type === 'period-activity' ? `/admin/periods/${payload.period_id}/activities` : type === 'participant' ? `/periods/${payload.period_id}/participants/${payload.profile_id}` : endpoints[type];
   if (type === 'active-period-rule') {
@@ -3396,9 +3436,14 @@ async function submitAdminForm(form) {
     delete payload.logo;
     delete payload.remove_logo;
     const logo = form.elements.logo?.files?.[0];
-    // Diperiksa sebelum menyimpan brand agar data brand tidak tersimpan sebagian saat file ditolak.
-    if (logo && !['image/png', 'image/jpeg'].includes(logo.type)) return setFormError(form, 'Logo harus berupa PNG atau JPG.', { logo: ['Logo harus berupa PNG atau JPG.'] });
-    if (logo && logo.size > 1024 * 1024) return setFormError(form, 'Ukuran logo maksimal 1 MB.', { logo: ['Ukuran logo maksimal 1 MB.'] });
+    // Diperiksa dan diperkecil sebelum menyimpan brand agar data brand tidak tersimpan sebagian saat file ditolak.
+    if (logo) {
+      try {
+        departmentLogo = await prepareDepartmentLogo(logo);
+      } catch (error) {
+        return setFormError(form, error.message, { logo: [error.message] });
+      }
+    }
   }
   if (type === 'santri-edit') {
     endpoint = `/admin/santri/${form.dataset.santriId}`;
@@ -3526,11 +3571,11 @@ async function submitAdminForm(form) {
     const response = await fetch(`${apiBase}${endpoint}`, { method, credentials: 'same-origin', headers: { Accept: 'application/json', ...(!multipart ? { 'Content-Type': 'application/json' } : {}), ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) }, body: multipart ? formData : JSON.stringify(payload) });
     if (!response.ok) throw await apiFormError(response);
     const result = await response.json().catch(() => ({}));
-    if (type === 'department-edit') await saveDepartmentLogo(form);
+    if (type === 'department-edit') await saveDepartmentLogo(form, form.dataset.organizationId, departmentLogo);
     let departmentLogoError = null;
     if (type === 'department' && result.data?.id) {
       // Brand sudah tersimpan; modal tetap ditutup agar kirim ulang tidak membuat brand ganda.
-      await saveDepartmentLogo(form, result.data.id).catch((error) => { departmentLogoError = error; });
+      await saveDepartmentLogo(form, result.data.id, departmentLogo).catch((error) => { departmentLogoError = error; });
     }
     if (departmentLogoError) showToast(`Brand tersimpan, tetapi logo belum terunggah: ${departmentLogoError.message || 'coba lagi'}. Unggah ulang lewat Edit.`, 'error');
     else showToast(type === 'santri-password-reset'
@@ -3872,7 +3917,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const definitions = {
     department: {
       title: 'Tambah brand', description: 'Tambahkan unit utama untuk penempatan Peserta.', submitLabel: 'Simpan brand',
-      fields: '<label>Kode<input name="code" maxlength="30" autocomplete="off" required></label><label>Nama brand<input name="name" maxlength="100" autocomplete="organization" required></label><fieldset class="brand-logo-field"><legend>Logo brand <small>(opsional)</small></legend><label>Unggah logo<input type="file" name="logo" accept="image/png,image/jpeg"><small>PNG atau JPG, maksimal 1 MB. Tampil di header Mentee/Mentor dan kop PDF. Dapat ditambahkan nanti lewat Edit.</small></label></fieldset>',
+      fields: '<label>Kode<input name="code" maxlength="30" autocomplete="off" required></label><label>Nama brand<input name="name" maxlength="100" autocomplete="organization" required></label><fieldset class="brand-logo-field"><legend>Logo brand <small>(opsional)</small></legend><label>Unggah logo<input type="file" name="logo" accept="image/png,image/jpeg"><small>PNG atau JPG hingga 10 MB; gambar besar otomatis diperkecil. Paling rapi: PNG berlatar transparan. Tampil di header Mentee/Mentor dan kop PDF. Dapat ditambahkan nanti lewat Edit.</small></label></fieldset>',
     },
     team: {
       title: 'Tambah kelompok', description: 'Pilih brand induk, lalu simpan Kelompok. Setelahnya, tambahkan anggota dari baris Kelompok agar penempatan tidak perlu diisi dua kali.', submitLabel: 'Simpan kelompok',
@@ -3880,7 +3925,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     },
     'department-edit': selectedDepartment ? {
       title: `Kelola brand, ${escapeHtml(selectedDepartment.name)}`, description: 'Perubahan nama dan kode berlaku untuk penempatan berikutnya. Brand hanya dapat diarsipkan setelah seluruh kelompok aktifnya diarsipkan.', submitLabel: 'Simpan perubahan',
-      fields: `<label>Kode<input name="code" maxlength="30" value="${escapeHtml(selectedDepartment.code)}" required></label><label>Nama brand<input name="name" maxlength="100" value="${escapeHtml(selectedDepartment.name)}" required></label><label class="admin-modal-checkbox"><input type="checkbox" name="is_active"${selectedDepartment.is_active ? ' checked' : ''}> Brand aktif</label><fieldset class="brand-logo-field"><legend>Logo brand</legend>${selectedDepartment.logo_url ? `<img class="brand-logo-preview" src="${escapeHtml(selectedDepartment.logo_url)}" alt="Logo ${escapeHtml(selectedDepartment.name)} saat ini">` : '<p class="admin-form-note">Belum ada logo. Header dan PDF menampilkan nama brand saja.</p>'}<label>${selectedDepartment.logo_url ? 'Ganti logo' : 'Unggah logo'}<input type="file" name="logo" accept="image/png,image/jpeg"><small>PNG atau JPG, maksimal 1 MB. Tampil di header Mentee/Mentor dan kop PDF.</small></label>${selectedDepartment.logo_url ? '<label class="admin-modal-checkbox"><input type="checkbox" name="remove_logo"> Hapus logo</label>' : ''}</fieldset>`,
+      fields: `<label>Kode<input name="code" maxlength="30" value="${escapeHtml(selectedDepartment.code)}" required></label><label>Nama brand<input name="name" maxlength="100" value="${escapeHtml(selectedDepartment.name)}" required></label><label class="admin-modal-checkbox"><input type="checkbox" name="is_active"${selectedDepartment.is_active ? ' checked' : ''}> Brand aktif</label><fieldset class="brand-logo-field"><legend>Logo brand</legend>${selectedDepartment.logo_url ? `<img class="brand-logo-preview" src="${escapeHtml(selectedDepartment.logo_url)}" alt="Logo ${escapeHtml(selectedDepartment.name)} saat ini">` : '<p class="admin-form-note">Belum ada logo. Header dan PDF menampilkan nama brand saja.</p>'}<label>${selectedDepartment.logo_url ? 'Ganti logo' : 'Unggah logo'}<input type="file" name="logo" accept="image/png,image/jpeg"><small>PNG atau JPG hingga 10 MB; gambar besar otomatis diperkecil. Paling rapi: PNG berlatar transparan. Tampil di header Mentee/Mentor dan kop PDF.</small></label>${selectedDepartment.logo_url ? '<label class="admin-modal-checkbox"><input type="checkbox" name="remove_logo"> Hapus logo</label>' : ''}</fieldset>`,
     } : null,
     'team-edit': selectedTeam ? {
       title: `Kelola kelompok, ${escapeHtml(selectedTeam.name)}`, description: 'Pilih satu Mentor Kelompok agar seluruh anggota mengikuti akses dan catatan LKS yang sama. Anggota tidak perlu ditempatkan ulang di sini.', submitLabel: 'Simpan perubahan',

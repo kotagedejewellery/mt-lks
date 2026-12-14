@@ -96,7 +96,7 @@ Folder merupakan batas pengelompokan, bukan alasan membuat abstraction tambahan.
 - Menyimpan profil LKS, gender, departemen, tim, dan leader.
 - Admin mengelola data master dan status aktif.
 - Perubahan profil tidak menulis ulang hasil periode yang sudah aktif/selesai; snapshot periode menyimpan keadaan saat peserta dimasukkan.
-- Logo brand (MT LKS) disimpan sebagai file privat di `storage/app/private/department-logos` dan disajikan oleh `GET /api/lks/departments/{department}/logo` yang wajib login. Hanya Admin yang dapat mengunggah (`POST`) atau menghapus (`DELETE`) logo melalui `/api/lks/admin/departments/{department}/logo`; PNG/JPG maksimal 1 MB, SVG ditolak.
+- Logo brand (MT LKS) disimpan sebagai file privat di `storage/app/private/department-logos` dan disajikan oleh `GET /api/lks/departments/{department}/logo` yang wajib login. Hanya Admin yang dapat mengunggah (`POST`) atau menghapus (`DELETE`) logo melalui `/api/lks/admin/departments/{department}/logo`; server menerima PNG/JPG maksimal 1 MB dan 3000 x 3000 piksel (dompdf membuka gambar tanpa kompresi di memori), SVG ditolak. Sebelum unggah, browser menerima file hingga 10 MB dan memperkecil sisi terpanjang ke 1000 px lewat canvas dengan format tetap. Nginx proyek memakai `client_max_body_size 2m` agar file yang mendekati 1 MB tetap mendapat pesan validasi Laravel.
 
 ### 4.3 LKS Domain
 

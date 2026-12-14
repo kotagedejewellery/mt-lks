@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1796981160.2379653,
-    "seen": 1796981628.6318874,
-    "ast_hash": "1975430bb10d2b90e17fd61eb381dbc4",
+    "mtime": 1797211676.4313345,
+    "seen": 1797211761.3115423,
+    "ast_hash": "e808dedbbc342295dbc6ec55f6f55134",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/OrganizationController.php": {
-    "mtime": 1796864791.378218,
-    "seen": 1796867528.2856088,
-    "ast_hash": "f5320adbfec9913385bde7ee25cebc84",
+    "mtime": 1797211108.8895705,
+    "seen": 1797211761.310918,
+    "ast_hash": "19cec0914e7fb7dc3cdf5b53a038ca7b",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/PeriodConfigurationController.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796982924.381343,
-    "seen": 1796982938.660154,
-    "ast_hash": "a938718724435c006b96571df21f41cc",
+    "mtime": 1797211725.420496,
+    "seen": 1797211761.3117259,
+    "ast_hash": "c7106ead50a6e8f64c27ab82e67b22ad",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/DepartmentLogoTest.php": {
-    "mtime": 1796876937.2158544,
-    "seen": 1796877919.315365,
-    "ast_hash": "c60029d1ec9abf62dda4bebdd30fd072",
+    "mtime": 1797210623.286916,
+    "seen": 1797211761.3114789,
+    "ast_hash": "9600ead7532553537cc9134c8b47b0c8",
     "semantic_hash": ""
   },
   ".impeccable/mocks/decision/assigned.html": {

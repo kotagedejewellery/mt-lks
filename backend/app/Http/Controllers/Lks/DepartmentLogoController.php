@@ -26,7 +26,11 @@ class DepartmentLogoController extends Controller
     {
         abort_unless($request->user()?->isAdmin(), 403);
         // PNG/JPG saja: SVG dapat membawa skrip, dan dompdf tidak andal membaca WebP.
-        $request->validate(['logo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg', 'max:1024']]);
+        // Resolusi dibatasi karena dompdf membuka gambar tanpa kompresi di memori; browser sudah memperkecil ke 1000 px sebelum unggah.
+        $request->validate(
+            ['logo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000']],
+            ['logo.dimensions' => 'Resolusi logo maksimal 3000 x 3000 piksel.'],
+        );
 
         $previous = $department->logo_path;
         $path = $request->file('logo')->store('department-logos', 'local');

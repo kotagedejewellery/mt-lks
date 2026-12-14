@@ -43,6 +43,10 @@ jobs:
             $COMPOSE build
             $COMPOSE up -d --remove-orphans
 
+            # Konfigurasi nginx dipasang sebagai file; up -d tidak memuat ulang isinya, jadi diuji lalu di-reload tanpa menghentikan layanan.
+            $COMPOSE exec -T nginx nginx -t
+            $COMPOSE exec -T nginx nginx -s reload
+
             # Container app menjalankan composer install sebelum php-fpm; tunggu sampai php-fpm siap.
             ready=0
             for attempt in $(seq 1 120); do

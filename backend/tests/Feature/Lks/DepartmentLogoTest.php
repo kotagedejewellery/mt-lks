@@ -56,6 +56,21 @@ class DepartmentLogoTest extends TestCase
         $this->assertNull($department->refresh()->logo_url);
     }
 
+    public function test_logo_resolution_is_capped_at_3000_pixels_to_protect_pdf_memory(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $department = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $url = route('api.lks.admin.departments.logo.store', $department);
+
+        $this->actingAs($admin)->post($url, ['logo' => UploadedFile::fake()->image('lebar.png', 3001, 10)], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonPath('errors.logo.0', 'Resolusi logo maksimal 3000 x 3000 piksel.');
+        $this->actingAs($admin)->post($url, ['logo' => UploadedFile::fake()->image('tinggi.png', 10, 3001)], ['Accept' => 'application/json'])
+            ->assertUnprocessable();
+        $this->assertNull($department->refresh()->logo_url);
+
+        $this->actingAs($admin)->post($url, ['logo' => UploadedFile::fake()->image('batas.png', 3000, 3000)], ['Accept' => 'application/json'])->assertOk();
+    }
+
     public function test_guests_cannot_fetch_a_brand_logo(): void
     {
         $admin = $this->userWithRole('admin');

@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "docs/Architecture System.md": {
-    "mtime": 1796877895.2642987,
-    "seen": 1796877919.3154974,
-    "ast_hash": "c58a074d49263be094581add7337cb2e",
+    "mtime": 1797215140.8356285,
+    "seen": 1797215160.3811686,
+    "ast_hash": "9457369a7aaffe6cfead1179fe6c57da",
     "semantic_hash": ""
   },
   "docs/Database Design.md": {
@@ -24,15 +24,15 @@
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1796877895.1374784,
-    "seen": 1796877919.315529,
-    "ast_hash": "f2b3f3169fec10101354b78b635258c1",
+    "mtime": 1797215140.8356285,
+    "seen": 1797215160.3811877,
+    "ast_hash": "1dda57a348b507d8528f7e6e1050b3e2",
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
-    "mtime": 1796877895.2671075,
-    "seen": 1796877919.3155348,
-    "ast_hash": "0244bef298e7161883022234b8c3e2e3",
+    "mtime": 1797215140.8356285,
+    "seen": 1797215160.3811939,
+    "ast_hash": "03b9ae375379fe56bd4c680214b435e5",
     "semantic_hash": ""
   },
   "backend/app/Actions/Fortify/CreateNewUser.php": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1797211676.4313345,
-    "seen": 1797211761.3115423,
-    "ast_hash": "e808dedbbc342295dbc6ec55f6f55134",
+    "mtime": 1797214669.819162,
+    "seen": 1797215160.3810754,
+    "ast_hash": "36dad9fb3162d097d61f61227fc94a6d",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796789774.3114607,
-    "seen": 1796789796.6458123,
-    "ast_hash": "53a26ce6deb9c2f02966f32c04cbb661",
+    "mtime": 1797214743.0749834,
+    "seen": 1797215160.381116,
+    "ast_hash": "e4e6aafee631595cb06d012185f78339",
     "semantic_hash": ""
   },
   "backend/app/Http/Middleware/EnsureUserIsActive.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1797211725.420496,
-    "seen": 1797211761.3117259,
-    "ast_hash": "c7106ead50a6e8f64c27ab82e67b22ad",
+    "mtime": 1797215140.837637,
+    "seen": 1797215160.381145,
+    "ast_hash": "5e336e6fc3b6b7844111321b4c4b55c5",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1314,9 +1314,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/DepartmentLogoController.php": {
-    "mtime": 1796876767.25623,
-    "seen": 1796877919.3148458,
-    "ast_hash": "ee4d54c5dddc0fdaa2ec2e05365751ee",
+    "mtime": 1797214680.6481714,
+    "seen": 1797215160.3804297,
+    "ast_hash": "65472f9b6fd0db9064492b856485a3ea",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_12_10_000000_add_logo_path_to_departments_table.php": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/DepartmentLogoTest.php": {
-    "mtime": 1797210623.286916,
-    "seen": 1797211761.3114789,
-    "ast_hash": "9600ead7532553537cc9134c8b47b0c8",
+    "mtime": 1797214679.593979,
+    "seen": 1797215160.3810153,
+    "ast_hash": "768bcdea1b9dcfd4b207eee2e41f528a",
     "semantic_hash": ""
   },
   ".impeccable/mocks/decision/assigned.html": {
@@ -1383,6 +1383,12 @@
     "mtime": 1796975118.061217,
     "seen": 1796975703.0334034,
     "ast_hash": "cee36177c75a33e75f61687c9a22dce1",
+    "semantic_hash": ""
+  },
+  "frontend/tests/department-logo.test.cjs": {
+    "mtime": 1797214702.2765272,
+    "seen": 1797215160.3810787,
+    "ast_hash": "58e7ddb988858f907eec7bb693e8dac9",
     "semantic_hash": ""
   }
 }
