@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -224,10 +225,15 @@ class OrganizationController extends Controller
         }
 
         $before = $department->only(['id', 'code', 'name']);
+        $logoPath = $department->logo_path;
         DB::transaction(function () use ($request, $department, $before): void {
             AuditLog::create(['actor_user_id' => $request->user()->getKey(), 'event' => 'department.deleted', 'auditable_type' => $department->getMorphClass(), 'auditable_id' => $department->getKey(), 'before_data' => $before]);
             $department->delete();
         });
+        // File dihapus setelah commit agar logo tetap utuh bila penghapusan brand gagal.
+        if ($logoPath !== null) {
+            Storage::disk('local')->delete($logoPath);
+        }
 
         return response()->noContent();
     }

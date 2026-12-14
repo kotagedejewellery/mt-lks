@@ -610,3 +610,9 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .account-form { grid-template-rows: auto auto; align-content: space-between; }
 .account-actions { align-items: flex-end; }
 .account-actions .primary-button { justify-content: center; }
+
+/* Struktur organisasi: logo brand di depan nama, di atas tile putih seperti slot brand di header; tanpa logo, keterangannya ada di baris meta. */
+.organization-brand-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.organization-brand-cell > span { min-width: 0; }
+.organization-brand-logo { flex: 0 0 auto; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); object-fit: contain; }
+.brand-logo-field legend small { color: var(--ink-soft); font-size: 12px; font-weight: 400; }

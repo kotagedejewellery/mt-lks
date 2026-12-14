@@ -88,6 +88,20 @@ class DepartmentLogoTest extends TestCase
             \App\Models\AuditLog::query()->where('auditable_id', $department->id)->orderBy('created_at')->orderBy('id')->pluck('event')->all());
     }
 
+    public function test_deleting_a_brand_also_removes_its_logo_file(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $department = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $this->actingAs($admin)->post(route('api.lks.admin.departments.logo.store', $department), [
+            'logo' => UploadedFile::fake()->image('logo.png'),
+        ], ['Accept' => 'application/json'])->assertOk();
+        $this->assertCount(1, Storage::disk('local')->allFiles('department-logos'));
+
+        $this->actingAs($admin)->deleteJson(route('api.lks.admin.departments.destroy', $department))->assertNoContent();
+
+        $this->assertCount(0, Storage::disk('local')->allFiles('department-logos'));
+    }
+
     public function test_mentee_dashboard_identity_carries_brand_name_and_logo(): void
     {
         $admin = $this->userWithRole('admin');

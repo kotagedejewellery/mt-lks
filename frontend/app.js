@@ -3097,7 +3097,7 @@ function renderAdminView(name) {
     const showOrganizationEmpty = organizationMeta.total === 0 && !hasOrganizationSearch;
     const hierarchyRows = departments.map((department) => {
       const departmentActions = `<button class="text-button organization-row-action" type="button" data-open-admin-modal="department-edit" data-organization-id="${escapeHtml(department.id)}">Edit</button><button class="text-button organization-row-action" type="button" data-open-admin-modal="team" data-department-id="${escapeHtml(department.id)}"${department.is_active ? '' : ' disabled'}>Tambah kelompok</button>${department.is_active ? `<button class="text-button organization-row-action organization-archive-action" type="button" data-archive-organization="department" data-organization-id="${escapeHtml(department.id)}" data-organization-name="${escapeHtml(department.name)}">Arsipkan</button>` : ''}${department.teams.length === 0 && department.santri_profiles_count === 0 ? `<button class="text-button organization-row-action" type="button" data-delete-resource="department" data-resource-id="${escapeHtml(department.id)}" data-resource-name="${escapeHtml(department.name)}">Hapus</button>` : ''}`;
-      const departmentRow = `<div class="organization-hierarchy-row organization-department-row" role="row"><span role="cell"><strong>Brand: ${escapeHtml(department.name)}</strong><small>${department.teams.length} kelompok, ${department.santri_profiles_count} anggota</small></span><span class="organization-code" role="cell">${escapeHtml(department.code)}</span><span role="cell">${department.santri_profiles_count} anggota</span><span role="cell">—</span><span role="cell">${department.is_active ? 'Aktif' : 'Diarsipkan'}</span><span class="organization-row-actions" role="cell">${departmentActions}</span></div>`;
+      const departmentRow = `<div class="organization-hierarchy-row organization-department-row" role="row"><span class="organization-brand-cell" role="cell">${department.logo_url ? `<img class="organization-brand-logo" src="${escapeHtml(department.logo_url)}" alt="" width="28" height="28">` : ''}<span><strong>Brand: ${escapeHtml(department.name)}</strong><small>${department.teams.length} kelompok, ${department.santri_profiles_count} anggota${department.logo_url ? '' : '. Belum ada logo'}</small></span></span><span class="organization-code" role="cell">${escapeHtml(department.code)}</span><span role="cell">${department.santri_profiles_count} anggota</span><span role="cell">—</span><span role="cell">${department.is_active ? 'Aktif' : 'Diarsipkan'}</span><span class="organization-row-actions" role="cell">${departmentActions}</span></div>`;
       const teamRows = department.teams.map((team) => `<div class="organization-hierarchy-row organization-team-child-row" role="row"><span role="cell"><strong>Kelompok: ${escapeHtml(team.name)}</strong><small>Di dalam brand: ${escapeHtml(department.name)}</small></span><span class="organization-code" role="cell">${escapeHtml(team.code)}</span><span role="cell">${team.santri_profiles_count} anggota</span><span role="cell">${escapeHtml(team.leader?.name ?? 'Belum ditetapkan')}</span><span role="cell">${team.is_active ? 'Aktif' : 'Diarsipkan'}</span><span class="organization-row-actions" role="cell">${team.is_active ? `<button class="text-button organization-row-action" type="button" data-open-admin-modal="santri" data-team-id="${escapeHtml(team.id)}">Tambah Peserta</button>` : ''}<button class="text-button organization-row-action" type="button" data-open-admin-modal="team-edit" data-organization-id="${escapeHtml(team.id)}">Kelola kelompok</button>${team.is_active ? `<button class="text-button organization-row-action organization-archive-action" type="button" data-archive-organization="team" data-organization-id="${escapeHtml(team.id)}" data-organization-name="${escapeHtml(team.name)}">Arsipkan</button>` : ''}${team.santri_profiles_count === 0 ? `<button class="text-button organization-row-action" type="button" data-delete-resource="team" data-resource-id="${escapeHtml(team.id)}" data-resource-name="${escapeHtml(team.name)}">Hapus</button>` : ''}</span></div>`).join('');
       return `${departmentRow}${teamRows || '<div class="organization-no-team">Belum ada kelompok. Tambahkan kelompok dari baris brand di atas.</div>'}`;
     }).join('');
@@ -3349,8 +3349,8 @@ async function loadAdminView(name, { dataOnly = false } = {}) {
   }
 }
 
-async function saveDepartmentLogo(form) {
-  const logoEndpoint = `${apiBase}/admin/departments/${encodeURIComponent(form.dataset.organizationId)}/logo`;
+async function saveDepartmentLogo(form, departmentId = form.dataset.organizationId) {
+  const logoEndpoint = `${apiBase}/admin/departments/${encodeURIComponent(departmentId)}/logo`;
   const headers = { Accept: 'application/json', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) };
   const logo = form.elements.logo?.files?.[0];
   let response = null;
@@ -3391,14 +3391,14 @@ async function submitAdminForm(form) {
     endpoint = `/admin/${resource}/${form.dataset.organizationId}`;
     method = 'PATCH';
     payload.is_active = form.elements.is_active.checked;
-    if (type === 'department-edit') {
-      delete payload.logo;
-      delete payload.remove_logo;
-      const logo = form.elements.logo?.files?.[0];
-      // Diperiksa sebelum PATCH agar perubahan nama tidak tersimpan sebagian saat file ditolak.
-      if (logo && !['image/png', 'image/jpeg'].includes(logo.type)) return setFormError(form, 'Logo harus berupa PNG atau JPG.', { logo: ['Logo harus berupa PNG atau JPG.'] });
-      if (logo && logo.size > 1024 * 1024) return setFormError(form, 'Ukuran logo maksimal 1 MB.', { logo: ['Ukuran logo maksimal 1 MB.'] });
-    }
+  }
+  if (type === 'department' || type === 'department-edit') {
+    delete payload.logo;
+    delete payload.remove_logo;
+    const logo = form.elements.logo?.files?.[0];
+    // Diperiksa sebelum menyimpan brand agar data brand tidak tersimpan sebagian saat file ditolak.
+    if (logo && !['image/png', 'image/jpeg'].includes(logo.type)) return setFormError(form, 'Logo harus berupa PNG atau JPG.', { logo: ['Logo harus berupa PNG atau JPG.'] });
+    if (logo && logo.size > 1024 * 1024) return setFormError(form, 'Ukuran logo maksimal 1 MB.', { logo: ['Ukuran logo maksimal 1 MB.'] });
   }
   if (type === 'santri-edit') {
     endpoint = `/admin/santri/${form.dataset.santriId}`;
@@ -3527,7 +3527,13 @@ async function submitAdminForm(form) {
     if (!response.ok) throw await apiFormError(response);
     const result = await response.json().catch(() => ({}));
     if (type === 'department-edit') await saveDepartmentLogo(form);
-    showToast(type === 'santri-password-reset'
+    let departmentLogoError = null;
+    if (type === 'department' && result.data?.id) {
+      // Brand sudah tersimpan; modal tetap ditutup agar kirim ulang tidak membuat brand ganda.
+      await saveDepartmentLogo(form, result.data.id).catch((error) => { departmentLogoError = error; });
+    }
+    if (departmentLogoError) showToast(`Brand tersimpan, tetapi logo belum terunggah: ${departmentLogoError.message || 'coba lagi'}. Unggah ulang lewat Edit.`, 'error');
+    else showToast(type === 'santri-password-reset'
       ? 'Password sementara berhasil disimpan'
       : type === 'checklist-correction'
       ? 'Koreksi tersimpan dan nilai telah diperbarui'
@@ -3866,7 +3872,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const definitions = {
     department: {
       title: 'Tambah brand', description: 'Tambahkan unit utama untuk penempatan Peserta.', submitLabel: 'Simpan brand',
-      fields: '<label>Kode<input name="code" maxlength="30" autocomplete="off" required></label><label>Nama brand<input name="name" maxlength="100" autocomplete="organization" required></label>',
+      fields: '<label>Kode<input name="code" maxlength="30" autocomplete="off" required></label><label>Nama brand<input name="name" maxlength="100" autocomplete="organization" required></label><fieldset class="brand-logo-field"><legend>Logo brand <small>(opsional)</small></legend><label>Unggah logo<input type="file" name="logo" accept="image/png,image/jpeg"><small>PNG atau JPG, maksimal 1 MB. Tampil di header Mentee/Mentor dan kop PDF. Dapat ditambahkan nanti lewat Edit.</small></label></fieldset>',
     },
     team: {
       title: 'Tambah kelompok', description: 'Pilih brand induk, lalu simpan Kelompok. Setelahnya, tambahkan anggota dari baris Kelompok agar penempatan tidak perlu diisi dua kali.', submitLabel: 'Simpan kelompok',
