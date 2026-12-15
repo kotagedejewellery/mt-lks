@@ -4,14 +4,18 @@ namespace Tests\Feature\Auth;
 
 use App\Models\AuditLog;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -42,7 +46,7 @@ class PasswordResetTest extends TestCase
 
         $this->post(route('password.request'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPasswordNotification::class);
 
         $audit = AuditLog::query()->where('event', 'password_reset.link_requested')->sole();
         $this->assertNull($audit->actor_user_id);
@@ -60,11 +64,61 @@ class PasswordResetTest extends TestCase
 
         $this->post(route('password.request'), ['email' => 'khulatulasfi123@gmail.com']);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPasswordNotification::class);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'password_reset.link_requested',
             'auditable_id' => $user->id,
         ]);
+    }
+
+    public function test_reset_email_is_written_in_indonesian_for_mt_lks(): void
+    {
+        $user = User::factory()->create(['name' => 'Fulan Santri']);
+
+        $mail = (new ResetPasswordNotification('token-uji'))->toMail($user);
+        $html = (string) $mail->render();
+        $resetUrl = route('password.reset', ['token' => 'token-uji', 'email' => $user->email]);
+
+        $this->assertSame('Atur ulang password MT LKS', $mail->subject);
+        $this->assertStringContainsString('Fulan Santri', $html);
+        $this->assertStringContainsString('Buat password baru', $html);
+        $this->assertStringContainsString('berlaku 60 menit', $html);
+        $this->assertStringContainsString($resetUrl, html_entity_decode($html));
+        $this->assertStringNotContainsString('Laravel', $html);
+        $this->assertStringNotContainsString('Reset Password', $html);
+
+        $text = view($mail->view['text'], $mail->viewData)->render();
+        $this->assertStringContainsString('Buat password baru:', $text);
+        $this->assertStringContainsString($resetUrl, $text);
+    }
+
+    public function test_mail_delivery_failure_keeps_the_generic_response_and_is_audited(): void
+    {
+        Mail::extend('failing', fn () => new class extends AbstractTransport
+        {
+            protected function doSend(SentMessage $message): void
+            {
+                throw new TransportException('Koneksi SMTP ditolak.');
+            }
+
+            public function __toString(): string
+            {
+                return 'failing://';
+            }
+        });
+        config(['mail.default' => 'failing', 'mail.mailers.failing' => ['transport' => 'failing']]);
+        $user = User::factory()->create();
+
+        $this->from(route('password.request'))
+            ->post(route('password.request'), ['email' => $user->email])
+            ->assertRedirect(route('password.request'));
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Jika alamat email ini terdaftar pada akun LKS yang aktif, tautan reset akan dikirim.');
+
+        $audit = AuditLog::query()->where('event', 'password_reset.link_requested')->sole();
+        $this->assertSame($user->getKey(), $audit->auditable_id);
+        $this->assertEquals(['delivery' => 'failed', 'error' => 'TransportException'], $audit->after_data);
     }
 
     public function test_unknown_or_inactive_accounts_receive_the_same_reset_request_response(): void
@@ -123,7 +177,7 @@ class PasswordResetTest extends TestCase
 
         $this->post(route('password.request'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
+        Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) {
             $response = $this->get(route('password.reset', $notification->token));
 
             $response->assertOk();
@@ -141,7 +195,7 @@ class PasswordResetTest extends TestCase
         $this->post(route('password.request'), ['email' => $user->email]);
 
         $this->withProductionPasswordPolicy(function () use ($user): void {
-            Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) use ($user) {
                 $response = $this->post(route('password.update'), [
                     'token' => $notification->token,
                     'email' => $user->email,
@@ -192,7 +246,7 @@ class PasswordResetTest extends TestCase
 
         $this->post(route('password.request'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) use ($user) {
             $this->post(route('password.update'), [
                 'token' => $notification->token,
                 'email' => $user->email,

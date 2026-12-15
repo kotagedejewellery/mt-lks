@@ -3920,7 +3920,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const lastPasswordReset = selectedProfile?.last_password_reset;
   const lastPasswordResetLinkRequest = selectedProfile?.last_password_reset_link_request;
   const passwordResetHistory = lastPasswordReset ? ` Password terakhir diatur ulang oleh ${escapeHtml(lastPasswordReset.actor_name ?? 'Admin')} pada ${escapeHtml(formatDateTime(lastPasswordReset.created_at))}.` : '';
-  const passwordResetLinkRequestHistory = lastPasswordResetLinkRequest ? ` Permintaan tautan reset terakhir diteruskan ke mailer pada ${escapeHtml(formatDateTime(lastPasswordResetLinkRequest.created_at))}. Periksa Brevo untuk status pengiriman.` : '';
+  const passwordResetLinkRequestHistory = !lastPasswordResetLinkRequest ? '' : lastPasswordResetLinkRequest.delivery === 'failed' ? ` Permintaan tautan reset terakhir pada ${escapeHtml(formatDateTime(lastPasswordResetLinkRequest.created_at))} gagal dikirim. Periksa konfigurasi email server, atau atur ulang password langsung dari sini.` : ` Permintaan tautan reset terakhir diteruskan ke Resend pada ${escapeHtml(formatDateTime(lastPasswordResetLinkRequest.created_at))}. Status pengirimannya ada di menu Emails pada Resend.`;
   const teamLeaderOptions = (organization.team_leader_options ?? []).filter((profile) => profile.team_id === selectedTeam?.id).map((profile) => ({ id: profile.user_id, name: profile.user.name }));
   const selectedJobLevel = selectedProfile?.level === 'leader' ? 'leader' : 'staff';
   const selectedActivity = activityOptions.find((activity) => activity.id === departmentId);

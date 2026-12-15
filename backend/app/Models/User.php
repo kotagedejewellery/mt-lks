@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * @property string $id
@@ -97,13 +98,19 @@ class User extends Authenticatable implements PasskeyUser
 
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new ResetPassword($token));
+        $delivery = ['delivery' => 'accepted_by_mailer'];
+        try {
+            $this->notify(new ResetPasswordNotification($token));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+            $delivery = ['delivery' => 'failed', 'error' => class_basename($exception)];
+        }
 
         AuditLog::create([
             'event' => 'password_reset.link_requested',
             'auditable_type' => $this->getMorphClass(),
             'auditable_id' => $this->getKey(),
-            'after_data' => ['delivery' => 'accepted_by_mailer'],
+            'after_data' => $delivery,
         ]);
     }
 

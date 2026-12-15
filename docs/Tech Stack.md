@@ -128,7 +128,7 @@ Kebutuhan produksi minimum:
 - Migration `2026_12_02_000002_add_weekly_target_capacity_to_lks_periods` menambahkan penanda aturan kapasitas mingguan; periode tertutup saat migrasi memakai aturan sebelumnya, sedangkan periode aktif dan periode baru memakai aturan baru. Jalankan migrasi sebelum kode baru dan cadangkan database sesuai prosedur deployment.
 - Logo brand tersimpan di `backend/storage/app/private/department-logos` pada host (bind mount `./backend`). Deploy hanya memakai `git pull --ff-only`, sehingga file tidak terhapus; jangan menjalankan `git clean` di direktori aplikasi dan sertakan folder tersebut dalam backup bersama dump PostgreSQL.
 - `docker/nginx/default.conf` dipasang sebagai file ke container `nginx`; `up -d` tidak memuat ulang isinya, jadi workflow deploy menjalankan `nginx -t` lalu `nginx -s reload` setelah `up -d`. Batas body nginx proyek `client_max_body_size 2m`; Traefik di depannya tidak membatasi ukuran body.
-- Brevo SMTP untuk tautan reset password; konfigurasi dan verifikasinya ada pada [Panduan Brevo untuk Email Reset Password](Email Reset Password.md).
+- Resend (SMTP `smtp.resend.com`, tanpa package tambahan) untuk email reset password berbahasa Indonesia dari `ResetPasswordNotification`; konfigurasi DNS, API key, dan verifikasinya ada pada [Panduan Resend untuk Email Reset Password](Email Reset Password.md).
 - Scheduler Laravel aktif untuk pekerjaan rutin masa depan; tidak diperlukan worker queue permanen sebelum ada job asynchronous yang disetujui.
 - Log aplikasi terpusat atau setidaknya rotasi log server.
 

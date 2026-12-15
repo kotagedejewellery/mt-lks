@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "PRODUCT.md": {
-    "mtime": 1797217410.7179496,
-    "seen": 1797217674.8443444,
-    "ast_hash": "1d60dfefedcfbb7e6dcaa370c5660f29",
+    "mtime": 1797299072.929344,
+    "seen": 1797299220.2059724,
+    "ast_hash": "b6830a83a013428d2ff63f081c1697f4",
     "semantic_hash": ""
   },
   "docs/Architecture System.md": {
@@ -24,15 +24,15 @@
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1797217410.7352443,
-    "seen": 1797217674.8443902,
-    "ast_hash": "a009f0b5f89a048f8d7e96acf9d59fb3",
+    "mtime": 1797298682.2144022,
+    "seen": 1797299220.2060099,
+    "ast_hash": "2dea6ab262e098316b5a968fc01a56b7",
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
-    "mtime": 1797215140.8356285,
-    "seen": 1797215160.3811939,
-    "ast_hash": "03b9ae375379fe56bd4c680214b435e5",
+    "mtime": 1797298682.1918023,
+    "seen": 1797299220.206016,
+    "ast_hash": "89d545fad4bcbf190ef4074bd21f836f",
     "semantic_hash": ""
   },
   "backend/app/Actions/Fortify/CreateNewUser.php": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "backend/app/Models/User.php": {
-    "mtime": 1794969756.287011,
-    "seen": 1794969864.8304002,
-    "ast_hash": "fcff6de3aea204b738947276d97a027b",
+    "mtime": 1797298713.4220178,
+    "seen": 1797299220.2054033,
+    "ast_hash": "3ab2b1433e9e8fb3e34150085c265f1b",
     "semantic_hash": ""
   },
   "backend/app/Providers/AppServiceProvider.php": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/PasswordResetTest.php": {
-    "mtime": 1795059370.214325,
-    "seen": 1795060175.2694514,
-    "ast_hash": "8f76a51ddfd6ca3fcd413962f8001f77",
+    "mtime": 1797298957.8444366,
+    "seen": 1797299220.2058337,
+    "ast_hash": "1c4d07012d2fb2561a66e09a99f23df6",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/RegistrationTest.php": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1797217410.7400246,
-    "seen": 1797217674.8442593,
-    "ast_hash": "ec97afe7e36c9d5c15cdbdbcfbb41f1d",
+    "mtime": 1797298724.3955653,
+    "seen": 1797299220.2059133,
+    "ast_hash": "1b2d1e58ab9a40947e1fb164a4760802",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "docs/Email Reset Password.md": {
-    "mtime": 1791256252.373114,
-    "seen": 1791256270.7674537,
-    "ast_hash": "f173c031e0f011c9c1b1c124695142f9",
+    "mtime": 1797298673.2841089,
+    "seen": 1797299220.2059968,
+    "ast_hash": "c52ea4f4584354a320e92e0a97dc4b34",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_06_000000_ensure_required_lks_roles_exist.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1797217410.7179496,
-    "seen": 1797217674.8443408,
-    "ast_hash": "92fef811e8db64a0c70294d746ffd310",
+    "mtime": 1797299063.685981,
+    "seen": 1797299220.2059708,
+    "ast_hash": "ca6dbe67f02b6f088187eec39ae8350b",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1407,6 +1407,24 @@
     "mtime": 1797217558.1352305,
     "seen": 1797217674.8441885,
     "ast_hash": "f21c564e9b3e8bdd36c9843d14e269c7",
+    "semantic_hash": ""
+  },
+  "backend/app/Notifications/ResetPasswordNotification.php": {
+    "mtime": 1797298693.516546,
+    "seen": 1797299220.2054088,
+    "ast_hash": "7a3ad20308fee29928f271fdd549bc63",
+    "semantic_hash": ""
+  },
+  "backend/resources/views/mail/reset-password-text.blade.php": {
+    "mtime": 1797298693.589504,
+    "seen": 1797299220.205744,
+    "ast_hash": "5081ce41bdbdaa51db88e2577cc95ba7",
+    "semantic_hash": ""
+  },
+  "backend/resources/views/mail/reset-password.blade.php": {
+    "mtime": 1797298705.8202577,
+    "seen": 1797299220.2057474,
+    "ast_hash": "1f4c9b4f10c8cca8b5f43693e6f317f8",
     "semantic_hash": ""
   }
 }
