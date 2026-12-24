@@ -91,6 +91,9 @@ Route::middleware(['auth', 'active-user'])->group(function () {
             Route::get('document-logos/{slot}', [DocumentLogoController::class, 'show'])->name('document-logos.show');
             Route::post('document-logos/{slot}', [DocumentLogoController::class, 'store'])->name('document-logos.store');
             Route::delete('document-logos/{slot}', [DocumentLogoController::class, 'destroy'])->name('document-logos.destroy');
+            Route::get('departments/{department}/partner-logo', [DocumentLogoController::class, 'showDepartment'])->name('departments.partner-logo.show');
+            Route::post('departments/{department}/partner-logo', [DocumentLogoController::class, 'storeDepartment'])->name('departments.partner-logo.store');
+            Route::delete('departments/{department}/partner-logo', [DocumentLogoController::class, 'destroyDepartment'])->name('departments.partner-logo.destroy');
             Route::post('departments', [OrganizationController::class, 'storeDepartment'])->name('departments.store');
             Route::patch('departments/{department}', [OrganizationController::class, 'updateDepartment'])->name('departments.update');
             Route::delete('departments/{department}', [OrganizationController::class, 'destroyDepartment'])->name('departments.destroy');

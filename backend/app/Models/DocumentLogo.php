@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Logo kop PDF yang dapat diganti Admin. Slot tanpa unggahan memakai file bawaan di public/brand.
@@ -31,6 +32,28 @@ class DocumentLogo extends Model
         $default = public_path(self::SLOTS[$slot]['default']);
 
         return is_file($default) ? $default : null;
+    }
+
+    /** Logo mitra untuk PDF individu brand: logo khusus brand bila ada, selain itu logo mitra pusat. */
+    public static function partnerPdfPath(?string $departmentId): ?string
+    {
+        $path = $departmentId === null || ! Str::isUuid($departmentId) ? null : Department::query()->whereKey($departmentId)->value('partner_logo_path');
+        if ($path !== null && Storage::disk('local')->exists($path)) {
+            return Storage::disk('local')->path($path);
+        }
+
+        return static::pdfPath('partner');
+    }
+
+    /** @return array{custom: bool, url: string} */
+    public static function departmentPartner(Department $department, string $centralUrl): array
+    {
+        $path = $department->partner_logo_path;
+
+        return [
+            'custom' => $path !== null,
+            'url' => $path === null ? $centralUrl : route('api.lks.admin.departments.partner-logo.show', ['department' => $department->getKey(), 'v' => substr(sha1($path), 0, 10)]),
+        ];
     }
 
     /** @return array<int, array{slot: string, label: string, placement: string, custom: bool, url: string}> */

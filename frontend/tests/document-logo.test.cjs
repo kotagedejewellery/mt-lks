@@ -7,15 +7,15 @@ const start = source.indexOf('async function submitDocumentLogoForm(');
 const code = source.slice(start, source.indexOf('\nasync function submitBulkChecklistForm(', start));
 assert.ok(start >= 0 && code.length > 0);
 
-function run({ file = null, restore = false, ok = true, prepare = async (input) => ({ prepared: input }) }) {
+function run({ file = null, restore = false, ok = true, target, prepare = async (input) => ({ prepared: input }) }) {
   const calls = { fetch: [], errors: [], toasts: [], reloads: [], closed: false };
   const dialog = { dataset: { returnView: 'documents' }, close() { calls.closed = true; } };
   const form = {
-    elements: { logo: { files: file ? [file] : [] }, remove_logo: { checked: restore }, slot: { value: 'institution' } },
+    elements: { logo: { files: file ? [file] : [] }, remove_logo: { checked: restore }, slot: { value: target === undefined ? 'institution' : 'partner' }, ...(target === undefined ? {} : { target: { value: target } }) },
     closest: () => dialog,
   };
   const context = {
-    apiBase: '/api/lks', csrfToken: 'token', documentSignatoriesData: [],
+    apiBase: '/api/lks', csrfToken: 'token', documentSignatoriesData: [], documentBrandSignatoriesData: [{ id: 'b1', name: 'SportiID' }, { id: 'b2', name: 'Brand B' }],
     FormData: class { constructor() { this.entries = []; } append(key, value) { this.entries.push([key, value]); } },
     prepareDepartmentLogo: prepare,
     setFormError: (_form, message) => { if (message) calls.errors.push(message); },
@@ -33,7 +33,7 @@ function run({ file = null, restore = false, ok = true, prepare = async (input) 
   // Tanpa file dan tanpa pilihan kembali ke bawaan: tidak ada request.
   let { calls } = await run({});
   assert.equal(calls.fetch.length, 0);
-  assert.deepEqual(calls.errors, ['Pilih file logo baru atau kembalikan logo bawaan.']);
+  assert.deepEqual(calls.errors, ['Pilih file logo baru terlebih dahulu.']);
 
   // File baru diperkecil dulu, lalu dikirim sebagai multipart ke slot yang dipilih.
   ({ calls } = await run({ file: { name: 'lembaga.png' } }));
@@ -59,6 +59,22 @@ function run({ file = null, restore = false, ok = true, prepare = async (input) 
   ({ calls } = await run({ file: { name: 'a.png' }, ok: false }));
   assert.equal(calls.closed, false);
   assert.deepEqual(calls.errors, ['Logo ditolak server.']);
+
+  // Brand lebih dari satu: logo mitra khusus brand dikirim ke endpoint brand tersebut.
+  ({ calls } = await run({ file: { name: 'mitra.png' }, target: 'b1' }));
+  assert.equal(calls.fetch[0].url, '/api/lks/admin/departments/b1/partner-logo');
+  assert.equal(calls.fetch[0].method, 'POST');
+  assert.deepEqual(calls.toasts, ['Logo mitra SportiID tersimpan']);
+
+  // Brand kembali mengikuti logo mitra pusat.
+  ({ calls } = await run({ restore: true, target: 'b1' }));
+  assert.equal(calls.fetch[0].url, '/api/lks/admin/departments/b1/partner-logo');
+  assert.equal(calls.fetch[0].method, 'DELETE');
+  assert.deepEqual(calls.toasts, ['SportiID kembali memakai logo mitra pusat']);
+
+  // Pilihan "Semua brand" tetap mengganti logo mitra pusat.
+  ({ calls } = await run({ file: { name: 'pusat.png' }, target: '' }));
+  assert.equal(calls.fetch[0].url, '/api/lks/admin/document-logos/partner');
 
   console.log('document-logo: ok');
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -157,7 +157,7 @@ class LksExportController extends Controller
             'period' => $period,
             'organizationName' => config('lks-export.organization_name'),
             'logoPath' => $this->logoPath(),
-            'kotagedeJewelleryLogoPath' => $this->kotagedeJewelleryLogoPath(),
+            'kotagedeJewelleryLogoPath' => DocumentLogo::partnerPdfPath($score['department_id'] ?? null),
             'departmentLogoPath' => $this->departmentLogoPath($score['department_id'] ?? null),
             'report' => $this->reportRow($score),
             'signatories' => $signatories,
@@ -260,12 +260,6 @@ class LksExportController extends Controller
         }
 
         return Storage::disk('local')->path($logo);
-    }
-
-    /** Logo mitra (kanan kop PDF individu): unggahan Admin terbaru atau file bawaan. */
-    private function kotagedeJewelleryLogoPath(): ?string
-    {
-        return DocumentLogo::pdfPath('partner');
     }
 
     private function ensureExportable(LksPeriod $period): void

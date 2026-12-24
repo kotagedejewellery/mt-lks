@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Department;
 use App\Models\DocumentLogo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,11 +30,7 @@ class DocumentLogoController extends Controller
     {
         $this->ensureAdmin($request);
         $this->ensureSlot($slot);
-        // Aturan sama dengan logo brand: PNG/JPG saja (SVG dapat membawa skrip), resolusi dibatasi demi memori dompdf.
-        $request->validate(
-            ['logo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000']],
-            ['logo.dimensions' => 'Resolusi logo maksimal 3000 x 3000 piksel.'],
-        );
+        $this->validateLogo($request);
 
         $logo = DocumentLogo::query()->firstOrNew(['slot' => $slot]);
         $previous = $logo->exists ? $logo->path : null;
@@ -59,6 +56,72 @@ class DocumentLogoController extends Controller
         }
 
         return response()->json(['data' => DocumentLogo::settings()]);
+    }
+
+    public function showDepartment(Request $request, Department $department): StreamedResponse
+    {
+        $this->ensureAdmin($request);
+        $path = $department->partner_logo_path;
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, null, [
+            'Cache-Control' => 'private, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /** Logo mitra khusus brand; menggantikan logo mitra pusat hanya pada PDF individu peserta brand ini. */
+    public function storeDepartment(Request $request, Department $department): JsonResponse
+    {
+        $this->ensureAdmin($request);
+        $this->validateLogo($request);
+
+        $previous = $department->partner_logo_path;
+        $department->update(['partner_logo_path' => $request->file('logo')->store('document-logos', 'local')]);
+        if ($previous !== null) {
+            Storage::disk('local')->delete($previous);
+        }
+        $this->auditDepartment($request, $department, 'department.partner_logo_updated', $previous !== null);
+
+        return response()->json(['data' => $this->departmentPayload($department)]);
+    }
+
+    /** Menghapus logo mitra khusus sehingga brand kembali mengikuti logo mitra pusat. */
+    public function destroyDepartment(Request $request, Department $department): JsonResponse
+    {
+        $this->ensureAdmin($request);
+        $previous = $department->partner_logo_path;
+        if ($previous !== null) {
+            $department->update(['partner_logo_path' => null]);
+            Storage::disk('local')->delete($previous);
+            $this->auditDepartment($request, $department, 'department.partner_logo_removed', true);
+        }
+
+        return response()->json(['data' => $this->departmentPayload($department)]);
+    }
+
+    /** @return array{custom: bool, url: string} */
+    private function departmentPayload(Department $department): array
+    {
+        return DocumentLogo::departmentPartner($department->refresh(), collect(DocumentLogo::settings())->firstWhere('slot', 'partner')['url']);
+    }
+
+    private function auditDepartment(Request $request, Department $department, string $event, bool $hadCustom): void
+    {
+        AuditLog::create([
+            'actor_user_id' => $request->user()->getKey(), 'event' => $event,
+            'auditable_type' => $department->getMorphClass(), 'auditable_id' => $department->getKey(),
+            'before_data' => ['custom_partner_logo' => $hadCustom], 'after_data' => ['custom_partner_logo' => $department->partner_logo_path !== null],
+        ]);
+    }
+
+    private function validateLogo(Request $request): void
+    {
+        // Aturan sama dengan logo brand: PNG/JPG saja (SVG dapat membawa skrip), resolusi dibatasi demi memori dompdf.
+        $request->validate(
+            ['logo' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000']],
+            ['logo.dimensions' => 'Resolusi logo maksimal 3000 x 3000 piksel.'],
+        );
     }
 
     private function logo(string $slot): ?DocumentLogo

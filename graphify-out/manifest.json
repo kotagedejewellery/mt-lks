@@ -6,27 +6,27 @@
     "semantic_hash": ""
   },
   "PRODUCT.md": {
-    "mtime": 1798074806.8276384,
-    "seen": 1798074835.5690124,
-    "ast_hash": "5dde4f8a6974ea775d51fe950b2baa06",
+    "mtime": 1798078129.010853,
+    "seen": 1798078144.9966154,
+    "ast_hash": "84851a66b188076cd110a08a122cc446",
     "semantic_hash": ""
   },
   "docs/Architecture System.md": {
-    "mtime": 1798074806.8045044,
-    "seen": 1798074835.5690243,
-    "ast_hash": "db600ddba0982a8768c414b9a16d3c54",
+    "mtime": 1798078129.0133646,
+    "seen": 1798078144.9966261,
+    "ast_hash": "e39eac9feb26a0477e59faac5795bacf",
     "semantic_hash": ""
   },
   "docs/Database Design.md": {
-    "mtime": 1798074806.8019867,
-    "seen": 1798074835.569026,
-    "ast_hash": "b5061139107d849c22a5b6f11bba1eae",
+    "mtime": 1798078135.2309265,
+    "seen": 1798078144.9966278,
+    "ast_hash": "c86eb32b72297d4cb10b9c878135aa15",
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1798074806.800989,
-    "seen": 1798074835.5690353,
-    "ast_hash": "cc4827e3c8dfcc2be08baa2d3c29b381",
+    "mtime": 1798078129.010853,
+    "seen": 1798078144.9966347,
+    "ast_hash": "022cfe3c0a1c80920aeaafb572d03280",
     "semantic_hash": ""
   },
   "docs/Tech Stack.md": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "backend/routes/web.php": {
-    "mtime": 1798073942.8811038,
-    "seen": 1798074835.56891,
-    "ast_hash": "c400b33bb9e26f5da3a3fb0f4abeca2e",
+    "mtime": 1798076657.266986,
+    "seen": 1798078144.9965346,
+    "ast_hash": "e5e593479e917a985faff0d439233973",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/AuthenticationTest.php": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1798074367.184088,
-    "seen": 1798074835.568967,
-    "ast_hash": "0b5be9cc27780e88c4eb66784b3639e3",
+    "mtime": 1798076834.3835573,
+    "seen": 1798078144.9965796,
+    "ast_hash": "abc6dbdcb41483e6ebe56c6721f41590",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "backend/app/Models/Department.php": {
-    "mtime": 1796876622.031742,
-    "seen": 1796877919.314897,
-    "ast_hash": "abbcc47c7e0b599af6620e13e24d8caa",
+    "mtime": 1798076657.263988,
+    "seen": 1798078144.9963255,
+    "ast_hash": "7a714a7fac562279fb907244c212b91c",
     "semantic_hash": ""
   },
   "backend/app/Models/LksActivity.php": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/OrganizationController.php": {
-    "mtime": 1797211108.8895705,
-    "seen": 1797211761.310918,
-    "ast_hash": "19cec0914e7fb7dc3cdf5b53a038ca7b",
+    "mtime": 1798076657.2659872,
+    "seen": 1798078144.9962978,
+    "ast_hash": "a2cb7c173ba3d76122d9674545700f13",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/PeriodConfigurationController.php": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/LksExportController.php": {
-    "mtime": 1798073942.880092,
-    "seen": 1798074835.5686061,
-    "ast_hash": "0369d72dab469a7f015309e25b402397",
+    "mtime": 1798076657.2649853,
+    "seen": 1798078144.9962938,
+    "ast_hash": "3583a2f6b87b5ac681c282230cbed941",
     "semantic_hash": ""
   },
   "backend/config/lks-export.php": {
@@ -984,15 +984,15 @@
     "semantic_hash": ""
   },
   "docs/PDF Export LKS.md": {
-    "mtime": 1798074806.803494,
-    "seen": 1798074835.5690336,
-    "ast_hash": "5f74b547377cefa3a6480e83c1c2369b",
+    "mtime": 1798078129.0133646,
+    "seen": 1798078144.9966333,
+    "ast_hash": "9bcb5a8c8982f9cce8cbbc1c328b8f45",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/DocumentSignatoryController.php": {
-    "mtime": 1798073942.8785849,
-    "seen": 1798074835.5685992,
-    "ast_hash": "b64f4f01720829c2987066069dbfc1a7",
+    "mtime": 1798076657.2649853,
+    "seen": 1798078144.9962897,
+    "ast_hash": "2baba96eef6dc5f08a56a14d2771ccdb",
     "semantic_hash": ""
   },
   "backend/app/Models/DocumentSignatory.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1798074806.8287475,
-    "seen": 1798074835.5690107,
-    "ast_hash": "28e88b6d6ce3a0ec40014471bb229f57",
+    "mtime": 1798078129.0118556,
+    "seen": 1798078144.996614,
+    "ast_hash": "3b8ad829a92a5d8290f7fbb7e2893d65",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1428,15 +1428,15 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Lks/DocumentLogoController.php": {
-    "mtime": 1798073015.2327547,
-    "seen": 1798074835.5685945,
-    "ast_hash": "6b945603887fdfe696cf375fe004ac5f",
+    "mtime": 1798076671.6274607,
+    "seen": 1798078144.9962878,
+    "ast_hash": "03a5e1145bf8ff2faa5ba87f3afbc736",
     "semantic_hash": ""
   },
   "backend/app/Models/DocumentLogo.php": {
-    "mtime": 1798073737.488759,
-    "seen": 1798074835.5686524,
-    "ast_hash": "13bed7a30709950a9f4ee1653c1b6251",
+    "mtime": 1798076657.263988,
+    "seen": 1798078144.996327,
+    "ast_hash": "0e5b59aa4311e73c78dcdf22c1289616",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_12_24_000000_create_document_logos_table.php": {
@@ -1446,21 +1446,27 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Lks/DocumentLogoTest.php": {
-    "mtime": 1798073954.5934296,
-    "seen": 1798074835.5689325,
-    "ast_hash": "bac7acd05caa61ee558be4d2ce42847a",
+    "mtime": 1798076705.5768287,
+    "seen": 1798078144.9965525,
+    "ast_hash": "ca3683326027059064b4a47fb8ec99ff",
     "semantic_hash": ""
   },
   "frontend/tests/document-logo.test.cjs": {
-    "mtime": 1798073406.881514,
-    "seen": 1798074835.568971,
-    "ast_hash": "f6be16bcfd1986625c3ee059f633d063",
+    "mtime": 1798076848.2810895,
+    "seen": 1798078144.9965827,
+    "ast_hash": "e03914cfe92aa03602af2bb8d99d0e43",
     "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1798075040.4386687,
     "seen": 1798075105.9604964,
     "ast_hash": "91922bec99c84b7d249ac0d4ea911fbd",
+    "semantic_hash": ""
+  },
+  "backend/database/migrations/2026_12_24_000001_add_partner_logo_path_to_departments_table.php": {
+    "mtime": 1798076656.9023058,
+    "seen": 1798078144.9964492,
+    "ast_hash": "b659d273592d5b74777c9849c76d7502",
     "semantic_hash": ""
   }
 }

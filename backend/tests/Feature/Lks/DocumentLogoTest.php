@@ -147,9 +147,115 @@ class DocumentLogoTest extends TestCase
         $this->assertSame(2, LksSummaryVerification::query()->count());
     }
 
-    private function exportablePeriod(User $admin, User $mentee): LksPeriod
+    public function test_brand_follows_the_central_partner_logo_until_admin_sets_its_own(): void
     {
-        $department = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $admin = $this->userWithRole('admin');
+        $brandA = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $brandB = Department::query()->create(['code' => 'BRAND_B', 'name' => 'Brand B']);
+        $index = route('api.lks.admin.document-signatories.index');
+
+        $departments = collect($this->actingAs($admin)->getJson($index)->assertOk()->json('departments'))->keyBy('id');
+        $this->assertFalse($departments[$brandA->id]['partner_logo']['custom']);
+        $this->assertStringEndsWith('/brand/kotagede-jewellery.png', $departments[$brandA->id]['partner_logo']['url']);
+
+        $url = $this->actingAs($admin)->post(route('api.lks.admin.departments.partner-logo.store', $brandA), [
+            'logo' => UploadedFile::fake()->image('mitra-a.png'),
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.custom', true)->json('data.url');
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $departments = collect($this->actingAs($admin)->getJson($index)->json('departments'))->keyBy('id');
+        $this->assertTrue($departments[$brandA->id]['partner_logo']['custom']);
+        $this->assertFalse($departments[$brandB->id]['partner_logo']['custom']);
+        $this->assertStringStartsWith(Storage::disk('local')->path('document-logos'), DocumentLogo::partnerPdfPath($brandA->id));
+        $this->assertSame(public_path('brand/kotagede-jewellery.png'), DocumentLogo::partnerPdfPath($brandB->id));
+        $this->assertSame(public_path('brand/kotagede-jewellery.png'), DocumentLogo::partnerPdfPath(null));
+
+        // Logo mitra pusat yang diganti tetap menjadi cadangan brand tanpa logo khusus.
+        $this->actingAs($admin)->post(route('api.lks.admin.document-logos.store', 'partner'), [
+            'logo' => UploadedFile::fake()->image('mitra-pusat.png'),
+        ], ['Accept' => 'application/json'])->assertOk();
+        $this->assertSame(DocumentLogo::pdfPath('partner'), DocumentLogo::partnerPdfPath($brandB->id));
+        $this->assertNotSame(DocumentLogo::pdfPath('partner'), DocumentLogo::partnerPdfPath($brandA->id));
+    }
+
+    public function test_following_central_again_removes_the_brand_file_and_is_audited(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $brand = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $store = route('api.lks.admin.departments.partner-logo.store', $brand);
+
+        $this->actingAs($admin)->post($store, ['logo' => UploadedFile::fake()->image('a.png')], ['Accept' => 'application/json'])->assertOk();
+        $url = $this->actingAs($admin)->post($store, ['logo' => UploadedFile::fake()->image('b.png')], ['Accept' => 'application/json'])->json('data.url');
+        $this->assertCount(1, Storage::disk('local')->allFiles('document-logos'));
+
+        $this->actingAs($admin)->deleteJson(route('api.lks.admin.departments.partner-logo.destroy', $brand))
+            ->assertOk()->assertJsonPath('data.custom', false);
+        $this->get($url)->assertNotFound();
+        $this->assertCount(0, Storage::disk('local')->allFiles('document-logos'));
+        $this->assertNull($brand->refresh()->partner_logo_path);
+        $this->assertSame(['department.partner_logo_updated', 'department.partner_logo_updated', 'department.partner_logo_removed'],
+            AuditLog::query()->where('auditable_id', $brand->id)->orderBy('created_at')->orderBy('id')->pluck('event')->all());
+    }
+
+    public function test_only_admin_can_manage_a_brand_partner_logo_with_the_same_file_rules(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $mentee = $this->userWithRole('santri');
+        $brand = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $store = route('api.lks.admin.departments.partner-logo.store', $brand);
+
+        $this->actingAs($mentee)->post($store, ['logo' => UploadedFile::fake()->image('a.png')], ['Accept' => 'application/json'])->assertForbidden();
+        $this->actingAs($mentee)->deleteJson(route('api.lks.admin.departments.partner-logo.destroy', $brand))->assertForbidden();
+        $this->actingAs($mentee)->getJson(route('api.lks.admin.departments.partner-logo.show', $brand))->assertForbidden();
+        $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        $this->actingAs($admin)->post($store, ['logo' => $svg], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('logo');
+        $this->actingAs($admin)->post($store, ['logo' => UploadedFile::fake()->image('lebar.png', 3001, 10)], ['Accept' => 'application/json'])->assertUnprocessable();
+
+        $this->assertNull($brand->refresh()->partner_logo_path);
+    }
+
+    public function test_individual_pdf_uses_each_brand_partner_logo_or_the_central_fallback(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $menteeA = $this->userWithRole('santri');
+        $menteeB = $this->userWithRole('santri');
+        $brandA = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $brandB = Department::query()->create(['code' => 'BRAND_B', 'name' => 'Brand B']);
+        $period = $this->exportablePeriod($admin, $menteeA, $brandA);
+        $this->addParticipant($period, $menteeB, $brandB);
+        $this->actingAs($admin)->post(route('api.lks.admin.departments.partner-logo.store', $brandA), [
+            'logo' => UploadedFile::fake()->image('mitra-a.png'),
+        ], ['Accept' => 'application/json'])->assertOk();
+        $captured = [];
+        View::composer('pdf.lks-individual', function ($view) use (&$captured): void {
+            $captured = $view->getData();
+        });
+
+        $this->actingAs($menteeA)->get(route('api.lks.exports.personal', $period))->assertOk();
+        $this->assertSame(DocumentLogo::partnerPdfPath($brandA->id), $captured['kotagedeJewelleryLogoPath']);
+        $this->assertStringStartsWith(Storage::disk('local')->path('document-logos'), $captured['kotagedeJewelleryLogoPath']);
+        $this->assertStringContainsString('src="'.$captured['kotagedeJewelleryLogoPath'].'"', view('pdf.lks-individual', $captured)->render());
+
+        $this->actingAs($menteeB)->get(route('api.lks.exports.personal', $period))->assertOk();
+        $this->assertSame(public_path('brand/kotagede-jewellery.png'), $captured['kotagedeJewelleryLogoPath']);
+    }
+
+    public function test_deleting_a_brand_also_removes_its_partner_logo_file(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $brand = Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
+        $this->actingAs($admin)->post(route('api.lks.admin.departments.partner-logo.store', $brand), [
+            'logo' => UploadedFile::fake()->image('mitra.png'),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $this->actingAs($admin)->deleteJson(route('api.lks.admin.departments.destroy', $brand))->assertNoContent();
+
+        $this->assertCount(0, Storage::disk('local')->allFiles('document-logos'));
+    }
+
+    private function exportablePeriod(User $admin, User $mentee, ?Department $department = null): LksPeriod
+    {
+        $department ??= Department::query()->create(['code' => 'BRAND_A', 'name' => 'Brand A']);
         $period = LksPeriod::query()->create([
             'name' => 'Uji Logo', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30',
             'status' => 'active', 'final_passing_threshold' => 85, 'created_by' => $admin->id,
@@ -166,6 +272,16 @@ class DocumentLogoTest extends TestCase
         ]);
 
         return $period;
+    }
+
+    private function addParticipant(LksPeriod $period, User $mentee, Department $department): void
+    {
+        PeriodParticipantSnapshot::query()->create([
+            'period_id' => $period->id, 'user_id' => $mentee->id, 'participant_name_snapshot' => $mentee->name,
+            'gender_snapshot' => 'ikhwan', 'level_snapshot' => 'staff', 'category_snapshot' => 'regular',
+            'department_id_snapshot' => $department->id, 'department_name_snapshot' => $department->name,
+            'participation_start_date' => '2026-11-01',
+        ]);
     }
 
     private function userWithRole(string $role): User

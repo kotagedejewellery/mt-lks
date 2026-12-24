@@ -621,6 +621,11 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .brand-signatory-section { margin-top: 36px; }
 .document-logo-section { margin-bottom: 36px; }
 .document-logo-section .signature-settings-preview img { max-width: calc(100% - 16px); }
+.admin-modal-checkbox[data-document-logo-restore][hidden] { display: none !important; }
+.document-partner-brands { margin-top: 24px; }
+.document-partner-brands h4 { margin: 0; color: var(--ink); font-size: 15px; }
+.document-partner-brands > p { margin: 4px 0 8px; color: var(--ink-soft); font-size: 13px; }
+.document-partner-thumb { display: block; width: auto; max-width: 120px; height: 32px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); object-fit: contain; }
 .brand-signatory-group { padding: 16px 0 8px; border-top: 1px solid var(--line-dark); }
 .brand-signatory-brand { margin-bottom: 6px; }
 .brand-signatory-brand strong { color: var(--ink); font-size: 15px; }

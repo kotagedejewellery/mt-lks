@@ -225,14 +225,14 @@ class OrganizationController extends Controller
         }
 
         $before = $department->only(['id', 'code', 'name']);
-        $logoPath = $department->logo_path;
+        $logoPaths = array_filter([$department->logo_path, $department->partner_logo_path]);
         DB::transaction(function () use ($request, $department, $before): void {
             AuditLog::create(['actor_user_id' => $request->user()->getKey(), 'event' => 'department.deleted', 'auditable_type' => $department->getMorphClass(), 'auditable_id' => $department->getKey(), 'before_data' => $before]);
             $department->delete();
         });
         // File dihapus setelah commit agar logo tetap utuh bila penghapusan brand gagal.
-        if ($logoPath !== null) {
-            Storage::disk('local')->delete($logoPath);
+        if ($logoPaths !== []) {
+            Storage::disk('local')->delete($logoPaths);
         }
 
         return response()->noContent();

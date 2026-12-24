@@ -11,9 +11,9 @@ class Department extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['code', 'name', 'is_active', 'logo_path'];
+    protected $fillable = ['code', 'name', 'is_active', 'logo_path', 'partner_logo_path'];
 
-    protected $hidden = ['logo_path'];
+    protected $hidden = ['logo_path', 'partner_logo_path'];
 
     protected $appends = ['logo_url'];
 

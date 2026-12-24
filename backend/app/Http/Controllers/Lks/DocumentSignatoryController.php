@@ -20,6 +20,8 @@ class DocumentSignatoryController extends Controller
     {
         $this->ensureAdmin($request);
         $this->signatories->ensureCentral();
+        $logos = DocumentLogo::settings();
+        $centralPartnerUrl = collect($logos)->firstWhere('slot', 'partner')['url'];
 
         return response()->json([
             'data' => $this->signatories->central()
@@ -34,9 +36,11 @@ class DocumentSignatoryController extends Controller
                     'is_active' => $department->is_active,
                     'logo_url' => $department->logo_url,
                     'signatories' => $this->signatories->effective($department->getKey()),
+                    // Logo mitra efektif brand: khusus brand atau mengikuti logo mitra pusat.
+                    'partner_logo' => DocumentLogo::departmentPartner($department, $centralPartnerUrl),
                 ])->values(),
             // Logo kop PDF (kiri dan kanan) dikelola pada halaman yang sama.
-            'logos' => DocumentLogo::settings(),
+            'logos' => $logos,
         ]);
     }
 

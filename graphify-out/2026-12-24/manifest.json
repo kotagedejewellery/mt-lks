@@ -1,8 +1,8 @@
 {
   "AGENTS.md": {
-    "mtime": 1796783416.94744,
-    "seen": 1796783474.0296092,
-    "ast_hash": "f43ef08f880d9676b63ab5bd8a5dbfa2",
+    "mtime": 1798075090.2898972,
+    "seen": 1798075105.9604833,
+    "ast_hash": "f1e4e4c736cafd9566bd284ed3cb4dd8",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -1455,6 +1455,12 @@
     "mtime": 1798073406.881514,
     "seen": 1798074835.568971,
     "ast_hash": "f6be16bcfd1986625c3ee059f633d063",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798075040.4386687,
+    "seen": 1798075105.9604964,
+    "ast_hash": "91922bec99c84b7d249ac0d4ea911fbd",
     "semantic_hash": ""
   }
 }

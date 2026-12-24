@@ -93,6 +93,7 @@ Primary key gabungan: `user_id, role_id`.
 | `name` | varchar(100) | wajib |
 | `is_active` | boolean | default `true` |
 | `logo_path` | varchar(255) | nullable; path relatif pada disk `local` (`storage/app/private/department-logos`). Tidak diserialisasi; API memberi `logo_url` terautentikasi. Ditambahkan oleh migration `2026_12_10_000000_add_logo_path_to_departments_table`. |
+| `partner_logo_path` | varchar(255) | nullable; logo mitra (kanan kop PDF individu) khusus brand pada disk `local` (`storage/app/private/document-logos`). Kosong berarti mengikuti logo mitra pusat di `document_logos`. Tidak diserialisasi. Ditambahkan oleh migration `2026_12_24_000001_add_partner_logo_path_to_departments_table`. |
 | `created_at`, `updated_at` | timestamptz | wajib |
 
 ### 4.5 `teams`
@@ -225,7 +226,7 @@ Logo kop PDF yang diunggah Admin. Ditambahkan oleh migration forward-only `2026_
 | `path` | varchar(255) | path relatif pada disk `local` (`storage/app/private/document-logos`) |
 | `updated_by` | uuid | FK → `users.id`, nullable, `ON DELETE SET NULL` |
 
-Mengembalikan logo bawaan menghapus baris dan file-nya. Audit memakai event `document_logo.updated` dan `document_logo.removed`.
+Logo mitra khusus brand disimpan pada `departments.partner_logo_path` (nullable, migration forward-only `2026_12_24_000001_add_partner_logo_path_to_departments_table.php`); kosong berarti brand mengikuti slot `partner` di tabel ini. Mengembalikan logo bawaan menghapus baris dan file-nya. Audit memakai event `document_logo.updated` dan `document_logo.removed`.
 
 ## 6. Tabel transaksi dan audit
 

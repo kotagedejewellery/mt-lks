@@ -3101,7 +3101,10 @@ function renderAdminView(name) {
       return `<section class="brand-signatory-group" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="organization-brand-cell brand-signatory-brand">${logo}<span><strong>${escapeHtml(department.name)}</strong>${department.is_active ? '' : '<small>Diarsipkan</small>'}</span></div><div class="brand-signatory-table" role="table" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="brand-signatory-row brand-signatory-head" role="row"><span role="columnheader">Jabatan</span><span role="columnheader">Nama</span><span role="columnheader">Sumber</span><span role="columnheader">Aksi</span></div>${rows}</div></section>`;
     }).join('');
     const logoRows = documentLogosData.map((logo) => `<article class="signature-settings-row"><div class="signature-settings-preview"><img src="${escapeHtml(logo.url)}" alt="${escapeHtml(logo.label)} saat ini"></div><div><strong>${escapeHtml(logo.label)}</strong><small>${logo.custom ? 'Diunggah Admin' : 'Logo bawaan'}</small><small>${escapeHtml(logo.placement)}</small></div><button class="text-button organization-row-action" type="button" data-open-admin-modal="document-logo-edit" data-logo-slot="${escapeHtml(logo.slot)}" aria-label="Ganti ${escapeHtml(logo.label.toLowerCase())}">Ganti logo</button></article>`).join('');
-    const logoSection = `<section class="document-logo-section" aria-labelledby="document-logo-title"><div class="organization-section-head"><div><h3 id="document-logo-title">Logo kop dokumen</h3><p>Logo terbaru langsung dipakai pada setiap PDF yang diunduh berikutnya, termasuk PDF periode yang sudah ditutup.</p></div></div><div class="signature-settings-list" aria-label="Logo kop dokumen">${logoRows}</div></section>`;
+    // Lebih dari satu brand: tampilkan logo mitra yang dipakai tiap brand (khusus brand atau mengikuti pusat).
+    const partnerRows = documentBrandSignatoriesData.length > 1 ? documentBrandSignatoriesData.map((department) => `<div class="brand-signatory-row" role="row"><span role="cell"><strong>${escapeHtml(department.name)}</strong>${department.is_active ? '' : ' <small>Diarsipkan</small>'}</span><span role="cell"><img class="document-partner-thumb" src="${escapeHtml(department.partner_logo.url)}" alt="Logo mitra ${escapeHtml(department.name)}"></span><span role="cell">${department.partner_logo.custom ? 'Khusus brand ini' : 'Mengikuti pusat'}</span><span class="organization-row-actions" role="cell"><button class="text-button organization-row-action" type="button" data-open-admin-modal="document-logo-edit" data-logo-slot="${escapeHtml(`partner:${department.id}`)}" aria-label="${department.partner_logo.custom ? 'Ganti' : 'Atur khusus'} logo mitra ${escapeHtml(department.name)}">${department.partner_logo.custom ? 'Ganti' : 'Atur khusus'}</button></span></div>`).join('') : '';
+    const partnerTable = partnerRows ? `<div class="document-partner-brands"><h4 id="document-partner-title">Logo mitra per brand</h4><p>Brand tanpa logo khusus memakai logo mitra pusat di atas.</p><div class="brand-signatory-table" role="table" aria-labelledby="document-partner-title"><div class="brand-signatory-row brand-signatory-head" role="row"><span role="columnheader">Brand</span><span role="columnheader">Logo mitra</span><span role="columnheader">Sumber</span><span role="columnheader">Aksi</span></div>${partnerRows}</div></div>` : '';
+    const logoSection = `<section class="document-logo-section" aria-labelledby="document-logo-title"><div class="organization-section-head"><div><h3 id="document-logo-title">Logo kop dokumen</h3><p>Logo terbaru langsung dipakai pada setiap PDF yang diunduh berikutnya, termasuk PDF periode yang sudah ditutup.</p></div></div><div class="signature-settings-list" aria-label="Logo kop dokumen">${logoRows}</div>${partnerTable}</section>`;
     const brandSection = `<section class="brand-signatory-section" aria-labelledby="brand-signatory-title"><div class="organization-section-head"><div><h3 id="brand-signatory-title">Pejabat per brand</h3><p>Dipakai pada PDF individu peserta brand tersebut serta PDF dan Excel rekap brand. Jabatan yang tidak diatur khusus mengikuti pejabat pusat. Perubahan berlaku pada periode yang diaktifkan berikutnya.</p></div></div>${brandGroups || '<p class="admin-context-note">Belum ada brand. Tambahkan brand di Struktur organisasi.</p>'}</section>`;
     panel.innerHTML = adminPanel('Dokumen dan verifikasi', 'PDF periode tertutup memiliki QR untuk memverifikasi bahwa dokumen diterbitkan oleh sistem. Tidak diperlukan unggahan gambar TTD.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav>${logoSection}<section aria-labelledby="central-signatory-title"><div class="organization-section-head"><div><h3 id="central-signatory-title">Pejabat pusat</h3><p>Menandatangani rekap seluruh organisasi, rekap Mentor, dan peringkat Mentee, serta menjadi bawaan untuk setiap brand.</p></div></div><div class="signature-settings-list" aria-label="Identitas pejabat pusat">${signatoryRows}</div></section>${brandSection}<p class="admin-context-note">QR verifikasi hanya ditampilkan pada LKS dari periode yang sudah ditutup.</p>`);
     return;
@@ -3637,11 +3640,39 @@ async function submitAdminForm(form) {
   } finally { setFormBusy(form, false); }
 }
 
+// Tujuan unggahan logo kop: logo pusat, dan untuk logo mitra setiap brand bila brand lebih dari satu.
+function documentLogoTargets(logo) {
+  const central = { id: '', name: '', option: logo.slot === 'partner' ? 'Semua brand (logo mitra pusat)' : logo.label, url: logo.url, custom: logo.custom, restoreLabel: 'Kembalikan logo bawaan' };
+  if (logo.slot !== 'partner' || documentBrandSignatoriesData.length < 2) return [central];
+  return [central, ...documentBrandSignatoriesData.map((department) => ({
+    id: department.id,
+    name: department.name,
+    option: `${department.name}${department.is_active ? '' : ' (diarsipkan)'}: ${department.partner_logo.custom ? 'logo khusus' : 'mengikuti pusat'}`,
+    url: department.partner_logo.url,
+    custom: department.partner_logo.custom,
+    restoreLabel: 'Ikuti logo mitra pusat',
+  }))];
+}
+
+document.addEventListener('change', (event) => {
+  if (!event.target.matches('[data-document-logo-target]')) return;
+  const form = event.target.form;
+  const logo = documentLogosData.find((item) => item.slot === form.elements.slot.value);
+  const target = documentLogoTargets(logo).find((item) => item.id === event.target.value);
+  if (!target) return;
+  form.querySelector('[data-document-logo-preview]').src = target.url;
+  const restore = form.querySelector('[data-document-logo-restore]');
+  restore.hidden = !target.custom;
+  restore.querySelector('span').textContent = target.restoreLabel;
+  form.elements.remove_logo.checked = false;
+  form.elements.logo.required = !target.custom;
+});
+
 // Logo kop PDF: memakai pemeriksaan dan pengecilan yang sama dengan logo brand.
 async function submitDocumentLogoForm(form) {
   const logo = form.elements.logo?.files?.[0];
   const restore = form.elements.remove_logo?.checked;
-  if (!logo && !restore) return setFormError(form, 'Pilih file logo baru atau kembalikan logo bawaan.', { logo: ['Pilih file logo baru.'] });
+  if (!logo && !restore) return setFormError(form, 'Pilih file logo baru terlebih dahulu.', { logo: ['Pilih file logo baru.'] });
   let prepared = null;
   if (logo) {
     try { prepared = await prepareDepartmentLogo(logo); } catch (error) { return setFormError(form, error.message, { logo: [error.message] }); }
@@ -3649,7 +3680,11 @@ async function submitDocumentLogoForm(form) {
   setFormError(form);
   setFormBusy(form, true, 'Menyimpan…');
   try {
-    const endpoint = `${apiBase}/admin/document-logos/${encodeURIComponent(form.elements.slot.value)}`;
+    const brandId = form.elements.target?.value ?? '';
+    const brandName = brandId ? documentBrandSignatoriesData.find((department) => department.id === brandId)?.name ?? 'Brand' : '';
+    const endpoint = brandId
+      ? `${apiBase}/admin/departments/${encodeURIComponent(brandId)}/partner-logo`
+      : `${apiBase}/admin/document-logos/${encodeURIComponent(form.elements.slot.value)}`;
     const headers = { Accept: 'application/json', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) };
     let response;
     if (prepared) {
@@ -3660,7 +3695,9 @@ async function submitDocumentLogoForm(form) {
       response = await fetch(endpoint, { method: 'DELETE', credentials: 'same-origin', headers });
     }
     if (!response.ok) throw await apiFormError(response);
-    showToast(prepared ? 'Logo tersimpan dan dipakai pada PDF berikutnya' : 'Logo bawaan dipakai kembali');
+    showToast(brandId
+      ? (prepared ? `Logo mitra ${brandName} tersimpan` : `${brandName} kembali memakai logo mitra pusat`)
+      : (prepared ? 'Logo tersimpan dan dipakai pada PDF berikutnya' : 'Logo bawaan dipakai kembali'));
     const returnView = form.closest('dialog')?.dataset.returnView;
     form.closest('dialog')?.close();
     documentSignatoriesData = null;
@@ -3965,7 +4002,10 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const selectedActivityUsage = (configuration.activities ?? []).find((activity) => activity.id === departmentId) ?? selectedActivity;
   const activityCodeLocked = Boolean((selectedActivityUsage?.period_activities ?? []).length);
   const selectedSignatory = (documentSignatoriesData ?? []).find((signatory) => signatory.id === departmentId);
-  const selectedDocumentLogo = type === 'document-logo-edit' ? documentLogosData.find((logo) => logo.slot === departmentId) : null;
+  const [documentLogoSlot, documentLogoBrandId = ''] = type === 'document-logo-edit' ? String(departmentId).split(':') : [];
+  const selectedDocumentLogo = type === 'document-logo-edit' ? documentLogosData.find((logo) => logo.slot === documentLogoSlot) : null;
+  const documentLogoTargetList = selectedDocumentLogo ? documentLogoTargets(selectedDocumentLogo) : [];
+  const documentLogoTarget = documentLogoTargetList.find((target) => target.id === documentLogoBrandId) ?? documentLogoTargetList[0];
   const [brandSignatoryBrandId, brandSignatoryRole] = type === 'brand-signatory-edit' ? String(departmentId).split(':') : [];
   const brandSignatoryBrand = documentBrandSignatoriesData.find((department) => department.id === brandSignatoryBrandId);
   const brandSignatory = brandSignatoryBrand?.signatories.find((signatory) => signatory.role === brandSignatoryRole);
@@ -4010,8 +4050,8 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
       fields: `<input type="hidden" name="signatory_id" value="${escapeHtml(selectedSignatory.id)}"><label>Nama pejabat<input name="name" maxlength="150" value="${escapeHtml(selectedSignatory.name ?? '')}" required></label>`,
     } : null,
     'document-logo-edit': selectedDocumentLogo ? {
-      title: `Ganti ${escapeHtml(selectedDocumentLogo.label.toLowerCase())}`, description: `${escapeHtml(selectedDocumentLogo.placement)} Logo baru langsung dipakai pada PDF berikutnya. Rekap periode tertutup yang diunduh ulang akan mendapat kode verifikasi baru.`, submitLabel: 'Simpan logo',
-      fields: `<input type="hidden" name="slot" value="${escapeHtml(selectedDocumentLogo.slot)}"><fieldset class="brand-logo-field"><legend>${escapeHtml(selectedDocumentLogo.label)}</legend><img class="brand-logo-preview" src="${escapeHtml(selectedDocumentLogo.url)}" alt="${escapeHtml(selectedDocumentLogo.label)} saat ini"><label>Unggah logo baru<input type="file" name="logo" accept="image/png,image/jpeg"${selectedDocumentLogo.custom ? '' : ' required'}><small>PNG atau JPG hingga 10 MB; gambar besar otomatis diperkecil. Paling rapi: PNG berlatar transparan.</small></label>${selectedDocumentLogo.custom ? '<label class="admin-modal-checkbox"><input type="checkbox" name="remove_logo"> Kembalikan logo bawaan</label>' : ''}</fieldset>`,
+      title: `Ganti ${escapeHtml(selectedDocumentLogo.label.toLowerCase())}`, description: documentLogoTargetList.length > 1 ? 'Pilih brand yang memakai logo ini. Logo pusat berlaku untuk setiap brand yang tidak memiliki logo mitra khusus. Logo baru langsung dipakai pada PDF individu berikutnya.' : `${escapeHtml(selectedDocumentLogo.placement)} Logo baru langsung dipakai pada PDF berikutnya. Rekap periode tertutup yang diunduh ulang akan mendapat kode verifikasi baru.`, submitLabel: 'Simpan logo',
+      fields: `<input type="hidden" name="slot" value="${escapeHtml(selectedDocumentLogo.slot)}">${documentLogoTargetList.length > 1 ? `<label>Berlaku untuk<select name="target" data-document-logo-target>${documentLogoTargetList.map((target) => `<option value="${escapeHtml(target.id)}"${target === documentLogoTarget ? ' selected' : ''}>${escapeHtml(target.option)}</option>`).join('')}</select></label>` : ''}<fieldset class="brand-logo-field"><legend>${escapeHtml(selectedDocumentLogo.label)}</legend><img class="brand-logo-preview" src="${escapeHtml(documentLogoTarget.url)}" alt="${escapeHtml(selectedDocumentLogo.label)} saat ini" data-document-logo-preview><label>Unggah logo baru<input type="file" name="logo" accept="image/png,image/jpeg"${documentLogoTarget.custom ? '' : ' required'}><small>PNG atau JPG hingga 10 MB; gambar besar otomatis diperkecil. Paling rapi: PNG berlatar transparan.</small></label><label class="admin-modal-checkbox"${documentLogoTarget.custom ? '' : ' hidden'} data-document-logo-restore><input type="checkbox" name="remove_logo"> <span>${escapeHtml(documentLogoTarget.restoreLabel)}</span></label></fieldset>`,
     } : null,
     'brand-signatory-edit': brandSignatory ? {
       title: `Atur pejabat ${escapeHtml(brandSignatoryBrand.name)}`, description: `Jabatan dan nama ini dicantumkan pada PDF individu peserta ${escapeHtml(brandSignatoryBrand.name)} serta rekap brand ini. Berlaku pada periode yang diaktifkan berikutnya; periode yang sedang berjalan tetap memakai snapshot-nya.`, submitLabel: 'Simpan pejabat brand',
