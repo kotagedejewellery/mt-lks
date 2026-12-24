@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lks;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Department;
+use App\Models\DocumentLogo;
 use App\Models\DocumentSignatory;
 use App\Services\DocumentSignatories;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,8 @@ class DocumentSignatoryController extends Controller
                     'logo_url' => $department->logo_url,
                     'signatories' => $this->signatories->effective($department->getKey()),
                 ])->values(),
+            // Logo kop PDF (kiri dan kanan) dikelola pada halaman yang sama.
+            'logos' => DocumentLogo::settings(),
         ]);
     }
 

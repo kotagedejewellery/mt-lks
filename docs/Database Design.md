@@ -214,6 +214,19 @@ Constraint unik: `period_id, activity_code_snapshot`.
 
 Indeks/constraint penting: unique (`department_id`, `role`) dan partial unique index `document_signatories_central_role_unique` pada `role` bila `department_id` kosong. Jabatan brand yang tidak memiliki baris mengikuti pejabat pusat.
 
+### 5.5 `document_logos`
+
+Logo kop PDF yang diunggah Admin. Ditambahkan oleh migration forward-only `2026_12_24_000000_create_document_logos_table.php`; slot tanpa baris memakai file bawaan di `public/brand`.
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `id` | uuid | PK |
+| `slot` | varchar(30) | unique; `institution` (kiri, bawaan `brand/yayasan-riyadhul-jannah.png`) atau `partner` (kanan, bawaan `brand/kotagede-jewellery.png`) |
+| `path` | varchar(255) | path relatif pada disk `local` (`storage/app/private/document-logos`) |
+| `updated_by` | uuid | FK → `users.id`, nullable, `ON DELETE SET NULL` |
+
+Mengembalikan logo bawaan menghapus baris dan file-nya. Audit memakai event `document_logo.updated` dan `document_logo.removed`.
+
 ## 6. Tabel transaksi dan audit
 
 ### 6.1 `period_participant_snapshots`

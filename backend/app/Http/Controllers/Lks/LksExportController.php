@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lks;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\DocumentLogo;
 use App\Models\LksDocumentVerification;
 use App\Models\LksPeriod;
 use App\Models\LksSummaryVerification;
@@ -244,11 +245,10 @@ class LksExportController extends Controller
         return config('lks-export.document_location').', '.$period->end_date->copy()->locale('id')->translatedFormat('j F Y');
     }
 
+    /** Logo lembaga (kiri kop): unggahan Admin terbaru atau file bawaan. */
     private function logoPath(): ?string
     {
-        $path = public_path('brand/yayasan-riyadhul-jannah.png');
-
-        return is_file($path) ? $path : null;
+        return DocumentLogo::pdfPath('institution');
     }
 
     /** Logo brand saat ini (bukan snapshot): nama brand tetap dari snapshot periode. */
@@ -262,11 +262,10 @@ class LksExportController extends Controller
         return Storage::disk('local')->path($logo);
     }
 
+    /** Logo mitra (kanan kop PDF individu): unggahan Admin terbaru atau file bawaan. */
     private function kotagedeJewelleryLogoPath(): ?string
     {
-        $path = public_path('brand/kotagede-jewellery.png');
-
-        return is_file($path) ? $path : null;
+        return DocumentLogo::pdfPath('partner');
     }
 
     private function ensureExportable(LksPeriod $period): void

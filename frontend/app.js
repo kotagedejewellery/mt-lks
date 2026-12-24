@@ -23,6 +23,7 @@ let configurationData = null;
 let documentSignatoriesData = null;
 // Pejabat efektif tiap brand dari API dokumen; dimuat bersama pejabat pusat.
 let documentBrandSignatoriesData = [];
+let documentLogosData = [];
 let recapData = null;
 let historyData = null;
 let historyRecapData = null;
@@ -3099,8 +3100,10 @@ function renderAdminView(name) {
       const logo = department.logo_url ? `<img class="organization-brand-logo" src="${escapeHtml(department.logo_url)}" alt="" width="28" height="28">` : '';
       return `<section class="brand-signatory-group" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="organization-brand-cell brand-signatory-brand">${logo}<span><strong>${escapeHtml(department.name)}</strong>${department.is_active ? '' : '<small>Diarsipkan</small>'}</span></div><div class="brand-signatory-table" role="table" aria-label="Pejabat ${escapeHtml(department.name)}"><div class="brand-signatory-row brand-signatory-head" role="row"><span role="columnheader">Jabatan</span><span role="columnheader">Nama</span><span role="columnheader">Sumber</span><span role="columnheader">Aksi</span></div>${rows}</div></section>`;
     }).join('');
+    const logoRows = documentLogosData.map((logo) => `<article class="signature-settings-row"><div class="signature-settings-preview"><img src="${escapeHtml(logo.url)}" alt="${escapeHtml(logo.label)} saat ini"></div><div><strong>${escapeHtml(logo.label)}</strong><small>${logo.custom ? 'Diunggah Admin' : 'Logo bawaan'}</small><small>${escapeHtml(logo.placement)}</small></div><button class="text-button organization-row-action" type="button" data-open-admin-modal="document-logo-edit" data-logo-slot="${escapeHtml(logo.slot)}" aria-label="Ganti ${escapeHtml(logo.label.toLowerCase())}">Ganti logo</button></article>`).join('');
+    const logoSection = `<section class="document-logo-section" aria-labelledby="document-logo-title"><div class="organization-section-head"><div><h3 id="document-logo-title">Logo kop dokumen</h3><p>Logo terbaru langsung dipakai pada setiap PDF yang diunduh berikutnya, termasuk PDF periode yang sudah ditutup.</p></div></div><div class="signature-settings-list" aria-label="Logo kop dokumen">${logoRows}</div></section>`;
     const brandSection = `<section class="brand-signatory-section" aria-labelledby="brand-signatory-title"><div class="organization-section-head"><div><h3 id="brand-signatory-title">Pejabat per brand</h3><p>Dipakai pada PDF individu peserta brand tersebut serta PDF dan Excel rekap brand. Jabatan yang tidak diatur khusus mengikuti pejabat pusat. Perubahan berlaku pada periode yang diaktifkan berikutnya.</p></div></div>${brandGroups || '<p class="admin-context-note">Belum ada brand. Tambahkan brand di Struktur organisasi.</p>'}</section>`;
-    panel.innerHTML = adminPanel('Dokumen dan verifikasi', 'PDF periode tertutup memiliki QR untuk memverifikasi bahwa dokumen diterbitkan oleh sistem. Tidak diperlukan unggahan gambar TTD.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav><section aria-labelledby="central-signatory-title"><div class="organization-section-head"><div><h3 id="central-signatory-title">Pejabat pusat</h3><p>Menandatangani rekap seluruh organisasi, rekap Mentor, dan peringkat Mentee, serta menjadi bawaan untuk setiap brand.</p></div></div><div class="signature-settings-list" aria-label="Identitas pejabat pusat">${signatoryRows}</div></section>${brandSection}<p class="admin-context-note">QR verifikasi hanya ditampilkan pada LKS dari periode yang sudah ditutup.</p>`);
+    panel.innerHTML = adminPanel('Dokumen dan verifikasi', 'PDF periode tertutup memiliki QR untuk memverifikasi bahwa dokumen diterbitkan oleh sistem. Tidak diperlukan unggahan gambar TTD.', `<nav class="admin-back-link" aria-label="Navigasi pengaturan"><button class="text-button" type="button" data-go="settings">Kembali ke Pengaturan</button></nav>${logoSection}<section aria-labelledby="central-signatory-title"><div class="organization-section-head"><div><h3 id="central-signatory-title">Pejabat pusat</h3><p>Menandatangani rekap seluruh organisasi, rekap Mentor, dan peringkat Mentee, serta menjadi bawaan untuk setiap brand.</p></div></div><div class="signature-settings-list" aria-label="Identitas pejabat pusat">${signatoryRows}</div></section>${brandSection}<p class="admin-context-note">QR verifikasi hanya ditampilkan pada LKS dari periode yang sudah ditutup.</p>`);
     return;
   }
   if (name === 'organization') {
@@ -3329,6 +3332,7 @@ async function loadAdminView(name, { dataOnly = false } = {}) {
     if (signatoriesPayload) {
       documentSignatoriesData = signatoriesPayload.data;
       documentBrandSignatoriesData = signatoriesPayload.departments ?? [];
+      documentLogosData = signatoriesPayload.logos ?? [];
     }
     if (name === 'period-detail') {
       const period = (configurationPayload?.data?.period_options ?? []).find((item) => item.id === selectedPeriodId);
@@ -3422,6 +3426,7 @@ async function submitAdminForm(form) {
   const formData = new FormData(form);
   const type = form.dataset.adminForm;
   if (type === 'bulk-checklist') return submitBulkChecklistForm(form);
+  if (type === 'document-logo-edit') return submitDocumentLogoForm(form);
   let payload = Object.fromEntries(formData.entries());
   let method = 'POST';
   let departmentLogo = null;
@@ -3629,6 +3634,39 @@ async function submitAdminForm(form) {
   } catch (error) {
     const message = error.message || 'Data belum dapat disimpan. Coba lagi.';
     setFormError(form, message, error.fieldErrors);
+  } finally { setFormBusy(form, false); }
+}
+
+// Logo kop PDF: memakai pemeriksaan dan pengecilan yang sama dengan logo brand.
+async function submitDocumentLogoForm(form) {
+  const logo = form.elements.logo?.files?.[0];
+  const restore = form.elements.remove_logo?.checked;
+  if (!logo && !restore) return setFormError(form, 'Pilih file logo baru atau kembalikan logo bawaan.', { logo: ['Pilih file logo baru.'] });
+  let prepared = null;
+  if (logo) {
+    try { prepared = await prepareDepartmentLogo(logo); } catch (error) { return setFormError(form, error.message, { logo: [error.message] }); }
+  }
+  setFormError(form);
+  setFormBusy(form, true, 'Menyimpan…');
+  try {
+    const endpoint = `${apiBase}/admin/document-logos/${encodeURIComponent(form.elements.slot.value)}`;
+    const headers = { Accept: 'application/json', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) };
+    let response;
+    if (prepared) {
+      const body = new FormData();
+      body.append('logo', prepared);
+      response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers, body });
+    } else {
+      response = await fetch(endpoint, { method: 'DELETE', credentials: 'same-origin', headers });
+    }
+    if (!response.ok) throw await apiFormError(response);
+    showToast(prepared ? 'Logo tersimpan dan dipakai pada PDF berikutnya' : 'Logo bawaan dipakai kembali');
+    const returnView = form.closest('dialog')?.dataset.returnView;
+    form.closest('dialog')?.close();
+    documentSignatoriesData = null;
+    if (returnView) loadAdminView(returnView, { dataOnly: true });
+  } catch (error) {
+    setFormError(form, error.message || 'Logo belum dapat disimpan. Coba lagi.', error.fieldErrors);
   } finally { setFormBusy(form, false); }
 }
 
@@ -3927,6 +3965,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const selectedActivityUsage = (configuration.activities ?? []).find((activity) => activity.id === departmentId) ?? selectedActivity;
   const activityCodeLocked = Boolean((selectedActivityUsage?.period_activities ?? []).length);
   const selectedSignatory = (documentSignatoriesData ?? []).find((signatory) => signatory.id === departmentId);
+  const selectedDocumentLogo = type === 'document-logo-edit' ? documentLogosData.find((logo) => logo.slot === departmentId) : null;
   const [brandSignatoryBrandId, brandSignatoryRole] = type === 'brand-signatory-edit' ? String(departmentId).split(':') : [];
   const brandSignatoryBrand = documentBrandSignatoriesData.find((department) => department.id === brandSignatoryBrandId);
   const brandSignatory = brandSignatoryBrand?.signatories.find((signatory) => signatory.role === brandSignatoryRole);
@@ -3969,6 +4008,10 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     'signatory-edit': selectedSignatory ? {
       title: `Kelola identitas pejabat, ${escapeHtml(selectedSignatory.title)}`, description: 'Nama pejabat dicantumkan pada PDF dan disimpan sebagai snapshot saat periode diaktifkan. Tidak diperlukan unggahan TTD.', submitLabel: 'Simpan identitas pejabat',
       fields: `<input type="hidden" name="signatory_id" value="${escapeHtml(selectedSignatory.id)}"><label>Nama pejabat<input name="name" maxlength="150" value="${escapeHtml(selectedSignatory.name ?? '')}" required></label>`,
+    } : null,
+    'document-logo-edit': selectedDocumentLogo ? {
+      title: `Ganti ${escapeHtml(selectedDocumentLogo.label.toLowerCase())}`, description: `${escapeHtml(selectedDocumentLogo.placement)} Logo baru langsung dipakai pada PDF berikutnya. Rekap periode tertutup yang diunduh ulang akan mendapat kode verifikasi baru.`, submitLabel: 'Simpan logo',
+      fields: `<input type="hidden" name="slot" value="${escapeHtml(selectedDocumentLogo.slot)}"><fieldset class="brand-logo-field"><legend>${escapeHtml(selectedDocumentLogo.label)}</legend><img class="brand-logo-preview" src="${escapeHtml(selectedDocumentLogo.url)}" alt="${escapeHtml(selectedDocumentLogo.label)} saat ini"><label>Unggah logo baru<input type="file" name="logo" accept="image/png,image/jpeg"${selectedDocumentLogo.custom ? '' : ' required'}><small>PNG atau JPG hingga 10 MB; gambar besar otomatis diperkecil. Paling rapi: PNG berlatar transparan.</small></label>${selectedDocumentLogo.custom ? '<label class="admin-modal-checkbox"><input type="checkbox" name="remove_logo"> Kembalikan logo bawaan</label>' : ''}</fieldset>`,
     } : null,
     'brand-signatory-edit': brandSignatory ? {
       title: `Atur pejabat ${escapeHtml(brandSignatoryBrand.name)}`, description: `Jabatan dan nama ini dicantumkan pada PDF individu peserta ${escapeHtml(brandSignatoryBrand.name)} serta rekap brand ini. Berlaku pada periode yang diaktifkan berikutnya; periode yang sedang berjalan tetap memakai snapshot-nya.`, submitLabel: 'Simpan pejabat brand',
@@ -4187,7 +4230,7 @@ document.addEventListener('click', async (event) => {
   if (trigger) {
     openAdminFormModal(
       trigger.dataset.openAdminModal,
-      trigger.dataset.departmentId ?? trigger.dataset.periodId ?? trigger.dataset.organizationId ?? trigger.dataset.santriId ?? trigger.dataset.activityId ?? trigger.dataset.signatoryId ?? trigger.dataset.teamId,
+      trigger.dataset.departmentId ?? trigger.dataset.periodId ?? trigger.dataset.organizationId ?? trigger.dataset.santriId ?? trigger.dataset.activityId ?? trigger.dataset.signatoryId ?? trigger.dataset.teamId ?? trigger.dataset.logoSlot,
       trigger.closest('[data-view-panel]')?.dataset.viewPanel,
       trigger.dataset.activityRuleScope,
     );

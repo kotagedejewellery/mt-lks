@@ -5,6 +5,7 @@ use App\Http\Controllers\Lks\ChecklistController;
 use App\Http\Controllers\Lks\AccountController;
 use App\Http\Controllers\Lks\DashboardController;
 use App\Http\Controllers\Lks\DepartmentLogoController;
+use App\Http\Controllers\Lks\DocumentLogoController;
 use App\Http\Controllers\Lks\DocumentSignatoryController;
 use App\Http\Controllers\Lks\DocumentVerificationController;
 use App\Http\Controllers\Lks\LksExportController;
@@ -87,6 +88,9 @@ Route::middleware(['auth', 'active-user'])->group(function () {
             Route::post('document-signatories/{signatory}', [DocumentSignatoryController::class, 'update'])->name('document-signatories.update');
             Route::put('departments/{department}/signatories/{role}', [DocumentSignatoryController::class, 'updateDepartment'])->name('departments.signatories.update');
             Route::delete('departments/{department}/signatories/{role}', [DocumentSignatoryController::class, 'destroyDepartment'])->name('departments.signatories.destroy');
+            Route::get('document-logos/{slot}', [DocumentLogoController::class, 'show'])->name('document-logos.show');
+            Route::post('document-logos/{slot}', [DocumentLogoController::class, 'store'])->name('document-logos.store');
+            Route::delete('document-logos/{slot}', [DocumentLogoController::class, 'destroy'])->name('document-logos.destroy');
             Route::post('departments', [OrganizationController::class, 'storeDepartment'])->name('departments.store');
             Route::patch('departments/{department}', [OrganizationController::class, 'updateDepartment'])->name('departments.update');
             Route::delete('departments/{department}', [OrganizationController::class, 'destroyDepartment'])->name('departments.destroy');
