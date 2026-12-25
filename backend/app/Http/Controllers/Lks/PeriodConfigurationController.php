@@ -164,6 +164,7 @@ class PeriodConfigurationController extends Controller
             'default_menstruation_exempt' => ['nullable', 'boolean'],
             'default_magang_menstruation_exempt' => ['nullable', 'boolean'],
             'default_magang_is_active' => ['nullable', 'boolean'],
+            ...self::departmentIdRules('default_applicable_department_ids'),
         ]);
         $data['default_menstruation_exempt'] ??= false;
         $data['default_magang_applicable_levels'] = self::MAGANG_APPLICABLE_LEVELS;
@@ -171,6 +172,7 @@ class PeriodConfigurationController extends Controller
         $this->completeMagangTargets($data, 'default_');
         $this->completeMagangRules($data, 'default_');
         $data = $this->serializeMasterRules($data);
+        $data['default_applicable_department_ids'] = $this->departmentIdsOrNull($data['default_applicable_department_ids'] ?? null);
         $data['sort_order'] = ((int) LksActivity::query()->max('sort_order')) + 1;
         $activity = LksActivity::create($data);
 
@@ -191,8 +193,22 @@ class PeriodConfigurationController extends Controller
             'final_passing_threshold' => ['required', 'numeric', 'between:0,100'],
             'staff_passing_threshold' => ['required', 'numeric', 'between:0,100'],
             'magang_passing_threshold' => ['nullable', 'numeric', 'between:0,100'],
+            'department_passing_thresholds' => ['sometimes', 'nullable', 'array'],
+            'department_passing_thresholds.*.department_id' => ['required', 'uuid', 'distinct', 'exists:departments,id'],
+            'department_passing_thresholds.*.final_passing_threshold' => ['required', 'numeric', 'between:0,100'],
+            'department_passing_thresholds.*.staff_passing_threshold' => ['required', 'numeric', 'between:0,100'],
+            'department_passing_thresholds.*.magang_passing_threshold' => ['nullable', 'numeric', 'between:0,100'],
         ]);
         $data['magang_passing_threshold'] ??= $period->magang_passing_threshold ?? 75;
+        if (array_key_exists('department_passing_thresholds', $data)) {
+            $data['department_passing_thresholds'] = collect($data['department_passing_thresholds'] ?? [])
+                ->map(fn (array $row): array => [
+                    'department_id' => $row['department_id'],
+                    'final_passing_threshold' => (float) $row['final_passing_threshold'],
+                    'staff_passing_threshold' => (float) $row['staff_passing_threshold'],
+                    'magang_passing_threshold' => isset($row['magang_passing_threshold']) ? (float) $row['magang_passing_threshold'] : null,
+                ])->values()->all() ?: null;
+        }
         $rangeChanged = $period->start_date->toDateString() !== $data['start_date']
             || $period->end_date->toDateString() !== $data['end_date'];
 
@@ -250,6 +266,7 @@ class PeriodConfigurationController extends Controller
             'default_menstruation_exempt' => ['nullable', 'boolean'],
             'default_magang_menstruation_exempt' => ['nullable', 'boolean'],
             'default_magang_is_active' => ['nullable', 'boolean'],
+            ...self::departmentIdRules('default_applicable_department_ids'),
         ]);
         $this->ensureActivityCodeIsMutable($activity, $data['code']);
         $data['default_menstruation_exempt'] ??= $activity->default_menstruation_exempt;
@@ -258,6 +275,9 @@ class PeriodConfigurationController extends Controller
         $this->completeMagangTargets($data, 'default_');
         $this->completeMagangRules($data, 'default_');
         $data = $this->serializeMasterRules($data);
+        if (array_key_exists('default_applicable_department_ids', $data)) {
+            $data['default_applicable_department_ids'] = $this->departmentIdsOrNull($data['default_applicable_department_ids']);
+        }
         $activity->update($data);
         $this->recordActivityIdentityChange($request, $activity, $identityBefore);
         if ($wasActive !== $activity->is_active) {
@@ -273,9 +293,14 @@ class PeriodConfigurationController extends Controller
         $data = $request->validate([
             'code' => ['required', 'string', 'max:50', Rule::unique('lks_activities', 'code')->ignore($activity)],
             'name' => ['required', 'string', 'max:150'],
+            ...self::departmentIdRules('default_applicable_department_ids'),
         ]);
         $before = $activity->only(['code', 'name']);
         $this->ensureActivityCodeIsMutable($activity, $data['code']);
+        if (array_key_exists('default_applicable_department_ids', $data)) {
+            // Brand sasaran hanya menjadi default untuk periode draft berikutnya; periode aktif tetap memakai salinannya.
+            $data['default_applicable_department_ids'] = $this->departmentIdsOrNull($data['default_applicable_department_ids']);
+        }
         $activity->update($data);
         $this->recordActivityIdentityChange($request, $activity, $before);
 
@@ -538,6 +563,7 @@ class PeriodConfigurationController extends Controller
             'magang_menstruation_exempt' => ['nullable', 'boolean'],
             'magang_is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:32767'],
+            ...self::departmentIdRules('applicable_department_ids'),
         ]);
         $data['minimum_target_count'] ??= $data['target_count'];
         $this->ensureMinimumDoesNotExceedTarget($data['minimum_target_count'], $data['target_count']);
@@ -577,6 +603,9 @@ class PeriodConfigurationController extends Controller
             'magang_applicable_levels' => isset($data['magang_applicable_levels']) ? '{'.implode(',', $data['magang_applicable_levels']).'}' : null,
             'magang_menstruation_exempt' => $data['magang_menstruation_exempt'],
             'magang_is_active' => $data['magang_is_active'],
+            'applicable_department_ids' => array_key_exists('applicable_department_ids', $data)
+                ? $this->departmentIdsOrNull($data['applicable_department_ids'])
+                : $activity->default_applicable_department_ids,
             'weight' => 1,
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
@@ -591,6 +620,13 @@ class PeriodConfigurationController extends Controller
             throw ValidationException::withMessages(['period' => 'Aktivitas hanya dapat diatur pada periode draft.']);
         }
 
+        // Aturan distinct bawaan pada wildcard bertingkat membandingkan nilai antar-aktivitas,
+        // sehingga pengulangan dicek di dalam daftar milik masing-masing aktivitas.
+        $uniqueItems = function (string $attribute, mixed $value, \Closure $fail): void {
+            if (is_array($value) && count($value) !== count(array_unique($value, SORT_REGULAR))) {
+                $fail('Isian :attribute tidak boleh berisi nilai yang sama lebih dari sekali.');
+            }
+        };
         $data = $request->validate([
             'activities' => ['required', 'array', 'min:1'],
             'activities.*.id' => ['required', 'uuid', 'distinct'],
@@ -602,20 +638,22 @@ class PeriodConfigurationController extends Controller
             'activities.*.magang_max_per_week' => ['nullable', 'integer', 'min:1'],
             'activities.*.is_active' => ['required', 'boolean'],
             'activities.*.magang_is_active' => ['nullable', 'boolean'],
-            'activities.*.allowed_weekdays' => ['nullable', 'array'],
-            'activities.*.allowed_weekdays.*' => ['integer', 'between:1,7', 'distinct'],
-            'activities.*.magang_allowed_weekdays' => ['nullable', 'array'],
-            'activities.*.magang_allowed_weekdays.*' => ['integer', 'between:1,7', 'distinct'],
-            'activities.*.applicable_genders' => ['required', 'array', 'min:1'],
-            'activities.*.applicable_genders.*' => ['in:ikhwan,akhwat', 'distinct'],
-            'activities.*.magang_applicable_genders' => ['nullable', 'array', 'min:1'],
-            'activities.*.magang_applicable_genders.*' => ['in:ikhwan,akhwat', 'distinct'],
-            'activities.*.applicable_levels' => ['required', 'array', 'min:1'],
-            'activities.*.applicable_levels.*' => ['in:leader,staff', 'distinct'],
-            'activities.*.magang_applicable_levels' => ['nullable', 'array', 'min:1'],
-            'activities.*.magang_applicable_levels.*' => ['in:leader,staff', 'distinct'],
+            'activities.*.allowed_weekdays' => ['nullable', 'array', $uniqueItems],
+            'activities.*.allowed_weekdays.*' => ['integer', 'between:1,7'],
+            'activities.*.magang_allowed_weekdays' => ['nullable', 'array', $uniqueItems],
+            'activities.*.magang_allowed_weekdays.*' => ['integer', 'between:1,7'],
+            'activities.*.applicable_genders' => ['required', 'array', 'min:1', $uniqueItems],
+            'activities.*.applicable_genders.*' => ['in:ikhwan,akhwat'],
+            'activities.*.magang_applicable_genders' => ['nullable', 'array', 'min:1', $uniqueItems],
+            'activities.*.magang_applicable_genders.*' => ['in:ikhwan,akhwat'],
+            'activities.*.applicable_levels' => ['required', 'array', 'min:1', $uniqueItems],
+            'activities.*.applicable_levels.*' => ['in:leader,staff'],
+            'activities.*.magang_applicable_levels' => ['nullable', 'array', 'min:1', $uniqueItems],
+            'activities.*.magang_applicable_levels.*' => ['in:leader,staff'],
             'activities.*.menstruation_exempt' => ['nullable', 'boolean'],
             'activities.*.magang_menstruation_exempt' => ['nullable', 'boolean'],
+            'activities.*.applicable_department_ids' => ['sometimes', 'nullable', 'array', $uniqueItems],
+            'activities.*.applicable_department_ids.*' => ['uuid', 'exists:departments,id'],
         ]);
 
         $periodActivities = $period->periodActivities()->whereIn('id', collect($data['activities'])->pluck('id'))->get()->keyBy('id');
@@ -640,6 +678,7 @@ class PeriodConfigurationController extends Controller
             'magang_applicable_levels' => $activity->magangApplicableLevels(),
             'menstruation_exempt' => $activity->menstruation_exempt,
             'magang_menstruation_exempt' => $activity->magang_menstruation_exempt,
+            'applicable_department_ids' => $activity->applicable_department_ids,
         ])->values()->all();
 
         foreach ($data['activities'] as $activity) {
@@ -667,6 +706,9 @@ class PeriodConfigurationController extends Controller
                 'magang_applicable_genders' => '{'.implode(',', $activity['magang_applicable_genders']).'}',
                 'magang_applicable_levels' => '{'.implode(',', $activity['magang_applicable_levels']).'}',
                 'magang_menstruation_exempt' => $activity['magang_menstruation_exempt'],
+                ...(array_key_exists('applicable_department_ids', $activity)
+                    ? ['applicable_department_ids' => $this->departmentIdsOrNull($activity['applicable_department_ids'])]
+                    : []),
             ]);
         }
 
@@ -880,6 +922,7 @@ class PeriodConfigurationController extends Controller
                 'magang_menstruation_exempt' => $activity->default_magang_menstruation_exempt,
                 'is_active' => $activity->is_active,
                 'magang_is_active' => $activity->default_magang_is_active,
+                'applicable_department_ids' => $activity->default_applicable_department_ids,
                 'weight' => 1,
                 'sort_order' => $activity->sort_order,
             ],
@@ -909,6 +952,26 @@ class PeriodConfigurationController extends Controller
         }
 
         return $data;
+    }
+
+    /** @return array<string, list<mixed>> */
+    private static function departmentIdRules(string $field): array
+    {
+        return [
+            $field => ['sometimes', 'nullable', 'array'],
+            $field.'.*' => ['uuid', 'distinct', 'exists:departments,id'],
+        ];
+    }
+
+    /**
+     * Daftar brand kosong disimpan sebagai null agar berarti "semua brand".
+     *
+     * @param  list<string>|null  $departmentIds
+     * @return list<string>|null
+     */
+    private function departmentIdsOrNull(?array $departmentIds): ?array
+    {
+        return $departmentIds === null || $departmentIds === [] ? null : $departmentIds;
     }
 
     /** @param array<string, mixed> $data */

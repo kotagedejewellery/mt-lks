@@ -1119,6 +1119,10 @@ function renderAdminAnnualStatement() {
   return `<section class="admin-annual-statement" aria-labelledby="admin-annual-title">${heading}<dl class="admin-annual-summary"><div><dt>Periode final</dt><dd>${adminAnnualHistory.length}</dd></div><div><dt>Rata-rata capaian</dt><dd>${percentage(participantCount ? weightedTotal / participantCount : 0)}</dd></div><div><dt>Akumulasi tuntas</dt><dd>${tuntasCount}</dd></div><div><dt>Akumulasi belum tuntas</dt><dd>${Math.max(participantCount - tuntasCount, 0)}</dd></div></dl><p class="admin-annual-note">Akumulasi menghitung hasil peserta pada setiap periode, bukan jumlah orang unik dalam rentang ini.</p>${renderAdminAnnualMatrix()}<div class="admin-annual-period-list">${rows}</div></section>`;
 }
 
+function annualMatrixHasSeveralBrands(rows, tab) {
+  return tab !== 'department' && new Set((rows ?? []).map((row) => row.department ?? '')).size > 1;
+}
+
 function renderAdminAnnualMatrix() {
   const matrix = adminAnnualMatrix;
   if (!matrix?.periods?.length) return '';
@@ -1132,13 +1136,19 @@ function renderAdminAnnualMatrix() {
     : allRows;
   const tabs = Object.entries(labels).map(([key, label]) => `<button class="filter-pill${adminAnnualMatrixTab === key ? ' is-on' : ''}" type="button" aria-pressed="${adminAnnualMatrixTab === key}" data-admin-annual-matrix-tab="${key}">${label}</button>`).join('');
   const search = `<label class="admin-annual-matrix-search">Cari ${isDepartmentMatrix ? 'brand' : 'nama atau brand'}<input type="search" value="${escapeHtml(adminAnnualMatrixSearch)}" placeholder="Ketik untuk mencari" data-admin-annual-matrix-search aria-controls="admin-annual-matrix-table"></label>`;
+  // Peringkat peserta dihitung di dalam brand terakhirnya; beberapa brand ditampilkan per kelompok brand.
+  const brandGrouped = annualMatrixHasSeveralBrands(allRows, adminAnnualMatrixTab);
+  const columnCount = (isDepartmentMatrix ? 2 : 3) + matrix.periods.length + 3;
   const cells = rows.map((row, index) => {
     const departmentCell = isDepartmentMatrix ? '' : `<td>${escapeHtml(row.department ?? '—')}</td>`;
-    return `<tr><td>${index + 1}</td><th scope="row"><strong>${escapeHtml(row.name)}</strong></th>${departmentCell}${matrix.periods.map((period) => `<td>${Object.prototype.hasOwnProperty.call(row.cells ?? {}, period.id) ? percentage(row.cells[period.id]) : '&mdash;'}</td>`).join('')}<td>${percentage(row.average_percentage)}</td><td>${row.period_count}</td><td>${row.rank}</td></tr>`;
+    const brandHeading = brandGrouped && row.department !== rows[index - 1]?.department
+      ? `<tr class="admin-annual-matrix-brand"><th scope="rowgroup" colspan="${columnCount}">${escapeHtml(row.department ?? 'Tanpa brand')}</th></tr>`
+      : '';
+    return `${brandHeading}<tr><td>${index + 1}</td><th scope="row"><strong>${escapeHtml(row.name)}</strong></th>${departmentCell}${matrix.periods.map((period) => `<td>${Object.prototype.hasOwnProperty.call(row.cells ?? {}, period.id) ? percentage(row.cells[period.id]) : '&mdash;'}</td>`).join('')}<td>${percentage(row.average_percentage)}</td><td>${row.period_count}</td><td>${row.rank}</td></tr>`;
   }).join('');
   const columnHeaders = matrix.periods.map((period) => `<th scope="col">${escapeHtml(period.name)}</th>`).join('');
 
-  return `<section class="admin-annual-matrix" aria-labelledby="admin-annual-matrix-title"><div><h3 id="admin-annual-matrix-title">Rincian capaian</h3><p>${isDepartmentMatrix ? 'Nilai periode Final menurut snapshot brand. Tanda &mdash; berarti belum ada peserta pada periode tersebut.' : 'Nilai periode Final menurut snapshot peserta. Kolom Brand menunjukkan penempatan terakhir dalam rentang ini; tanda &mdash; berarti belum menjadi peserta pada periode tersebut. Peringkat memakai rata-rata, jadi bandingkan juga jumlah periode.'}</p></div><nav class="admin-annual-matrix-tabs" aria-label="Jenis rekap tahunan">${tabs}</nav>${search}${rows.length ? `<div class="admin-annual-matrix-scroll" role="region" aria-label="Tabel rincian capaian ${labels[adminAnnualMatrixTab]}" tabindex="0"><table id="admin-annual-matrix-table" class="admin-annual-matrix-table${isDepartmentMatrix ? ' is-department' : ''}"><thead><tr><th scope="col">No.</th><th scope="col">${isDepartmentMatrix ? 'Brand' : 'Nama'}</th>${isDepartmentMatrix ? '' : '<th scope="col">Brand terakhir</th>'}${columnHeaders}<th scope="col">Rata-rata</th><th scope="col">Ikut periode</th><th scope="col">Peringkat rata-rata</th></tr></thead><tbody>${cells}</tbody></table></div>` : `<p class="admin-empty">${allRows.length ? `Tidak ada data yang cocok dengan pencarian.` : `Belum ada data ${labels[adminAnnualMatrixTab]} dalam rentang ini.`}</p>`}</section>`;
+  return `<section class="admin-annual-matrix" aria-labelledby="admin-annual-matrix-title"><div><h3 id="admin-annual-matrix-title">Rincian capaian</h3><p>${isDepartmentMatrix ? 'Nilai periode Final menurut snapshot brand. Tanda &mdash; berarti belum ada peserta pada periode tersebut.' : 'Nilai periode Final menurut snapshot peserta. Kolom Brand menunjukkan penempatan terakhir dalam rentang ini; tanda &mdash; berarti belum menjadi peserta pada periode tersebut. Peringkat memakai rata-rata, jadi bandingkan juga jumlah periode.'}${brandGrouped ? ' Peringkat dihitung di dalam brand terakhir peserta karena tiap brand memiliki aktivitas dan ambang sendiri.' : ''}</p></div><nav class="admin-annual-matrix-tabs" aria-label="Jenis rekap tahunan">${tabs}</nav>${search}${rows.length ? `<div class="admin-annual-matrix-scroll" role="region" aria-label="Tabel rincian capaian ${labels[adminAnnualMatrixTab]}" tabindex="0"><table id="admin-annual-matrix-table" class="admin-annual-matrix-table${isDepartmentMatrix ? ' is-department' : ''}"><thead><tr><th scope="col">No.</th><th scope="col">${isDepartmentMatrix ? 'Brand' : 'Nama'}</th>${isDepartmentMatrix ? '' : '<th scope="col">Brand terakhir</th>'}${columnHeaders}<th scope="col">Rata-rata</th><th scope="col">Ikut periode</th><th scope="col">${brandGrouped ? 'Peringkat dalam brand' : 'Peringkat rata-rata'}</th></tr></thead><tbody>${cells}</tbody></table></div>` : `<p class="admin-empty">${allRows.length ? `Tidak ada data yang cocok dengan pencarian.` : `Belum ada data ${labels[adminAnnualMatrixTab]} dalam rentang ini.`}</p>`}</section>`;
 }
 
 function renderRoleDashboard() {
@@ -1280,7 +1290,7 @@ function downloadAdminAnnualStatement() {
   const matrixRows = matrix?.groups?.[adminAnnualMatrixTab];
   if (matrix?.periods?.length && Array.isArray(matrixRows)) {
     const isDepartmentMatrix = adminAnnualMatrixTab === 'department';
-    const headers = ['No.', isDepartmentMatrix ? 'Brand' : 'Nama', ...(isDepartmentMatrix ? [] : ['Brand terakhir dalam rentang']), ...matrix.periods.map((period) => `${period.name} (%)`), 'Rata-rata (%)', 'Ikut periode', 'Peringkat rata-rata'];
+    const headers = ['No.', isDepartmentMatrix ? 'Brand' : 'Nama', ...(isDepartmentMatrix ? [] : ['Brand terakhir dalam rentang']), ...matrix.periods.map((period) => `${period.name} (%)`), 'Rata-rata (%)', 'Ikut periode', annualMatrixHasSeveralBrands(matrixRows, adminAnnualMatrixTab) ? 'Peringkat dalam brand' : 'Peringkat rata-rata'];
     const rows = matrixRows.map((row, index) => [
       index + 1,
       row.name,
@@ -1638,7 +1648,7 @@ function recapSummaryMarkup(period, participants, personalScope, category = 'all
     ? `${percentage(personalParticipant.passing_threshold)}, ${grade}`
     : category === 'magang'
       ? `${percentage(period.magang_passing_threshold ?? 75)}<small class="recap-threshold-note">Minimal tuntas Tahap Awal</small>`
-      : `Mentor ${percentage(period.leader_passing_threshold)}, Mentee Tahap Lanjutan ${percentage(period.staff_passing_threshold ?? 85)}, Mentee Tahap Awal ${percentage(period.magang_passing_threshold ?? 75)}`;
+      : `Mentor ${percentage(period.leader_passing_threshold)}, Mentee Tahap Lanjutan ${percentage(period.staff_passing_threshold ?? 85)}, Mentee Tahap Awal ${percentage(period.magang_passing_threshold ?? 75)}${period.department_passing_thresholds?.length ? `<small class="recap-threshold-note">${period.department_passing_thresholds.length} brand memakai ambang khusus; status tiap peserta mengikuti ambang brand-nya.</small>` : ''}`;
   const thresholdLabel = personalScope ? 'Ambang dan predikat' : category === 'magang' ? 'Ambang Tahap Awal' : 'Ambang';
 
   return `<dl class="recap-summary" data-recap-summary aria-label="Ringkasan rekap"><div><dt>${personalScope ? 'Status' : 'Peserta'}</dt><dd>${personalScope && personalParticipant ? participantStatus(personalParticipant) === 'tuntas' ? 'Tuntas' : 'Belum tuntas' : summary.participantCount}</dd></div><div><dt>Tuntas</dt><dd>${summary.tuntasCount}</dd></div><div><dt>Berjalan</dt><dd>${sedangBerjalanCount}</dd></div><div><dt>Belum mulai</dt><dd>${belumMulaiCount}</dd></div><div><dt>${personalScope ? 'Nilai akhir' : 'Rata-rata'}</dt><dd>${percentage(summary.averagePercentage)}</dd></div><div><dt>${thresholdLabel}</dt><dd>${threshold}</dd></div></dl>`;
@@ -1728,7 +1738,7 @@ function renderLeaderIndividuals(participants, period, groups = [], sort = 'indi
   }).join('')}</div>`;
 }
 
-function renderParticipantRankings(rankings = {}) {
+function renderParticipantRankings(rankings = {}, brand = null) {
   const genderLabel = { ikhwan: 'Ikhwan', akhwat: 'Akhwat' };
   const list = (items) => `<ol>${items.map((participant) => `<li><button class="report-ranking-action" type="button" data-go="recap" data-recap-member="${escapeHtml(participant.participant_id)}" aria-label="Buka rekap ${escapeHtml(participant.name)}"><span>${escapeHtml(participant.name)}</span><strong>${percentage(participant.final_percentage)}</strong><small>${escapeHtml(genderLabel[participant.gender] ?? 'Tidak dicatat')}, ${escapeHtml(participant.team ?? participant.department ?? 'Tanpa kelompok')}, ${lksCategoryLabel(lksCategory(participant))}, ${participantStatus(participant) === 'tuntas' ? 'Tuntas' : 'Belum tuntas'}</small></button></li>`).join('')}</ol>`;
   const rankingCard = (gender, direction) => {
@@ -1745,9 +1755,19 @@ function renderParticipantRankings(rankings = {}) {
     const empty = ranked.participant_count
       ? 'Belum ada Mentee lain untuk peringkat terendah yang terpisah.'
       : `Belum ada Mentee ${label} pada periode ini.`;
-    return `<div><h3>${title}</h3>${items.length ? list(items) : `<p class="report-ranking-empty">${empty}</p>`}</div>`;
+    const heading = brand === null ? 'h3' : 'h4';
+    return `<div><${heading}>${title}</${heading}>${items.length ? list(items) : `<p class="report-ranking-empty">${empty}</p>`}</div>`;
   };
-  return `<section class="report-rankings" aria-label="Peringkat capaian Mentee menurut gender">${['ikhwan', 'akhwat'].map((gender) => rankingCard(gender, 'top')).join('')}${['ikhwan', 'akhwat'].map((gender) => rankingCard(gender, 'bottom')).join('')}</section>`;
+  return `<section class="report-rankings" aria-label="${brand === null ? 'Peringkat capaian Mentee menurut gender' : `Peringkat capaian Mentee ${escapeHtml(brand)} menurut gender`}">${['ikhwan', 'akhwat'].map((gender) => rankingCard(gender, 'top')).join('')}${['ikhwan', 'akhwat'].map((gender) => rankingCard(gender, 'bottom')).join('')}</section>`;
+}
+
+// Peringkat Mentee dipisah per brand karena tiap brand memiliki aktivitas dan ambang tuntas sendiri.
+function renderBrandParticipantRankings(groups, fallback = {}) {
+  if (!Array.isArray(groups) || groups.length <= 1) return renderParticipantRankings(groups?.[0]?.rankings ?? fallback);
+  return groups.map((group) => {
+    const brand = group.department ?? 'Tanpa brand';
+    return `<section class="report-brand-rankings"><h3>Peringkat Mentee ${escapeHtml(brand)}</h3>${renderParticipantRankings(group.rankings, brand)}</section>`;
+  }).join('');
 }
 
 function departmentReportGroups(periods, participants) {
@@ -2040,7 +2060,7 @@ function renderRecapViews() {
   const reportGroupsForDimension = reportGroups(participants, selectedReportDimension);
   const reportLabel = reportDimensionLabel(selectedReportDimension);
   const tabs = ['department', 'leader', 'gender', 'category'].map((dimension) => `<button class="report-tab${selectedReportDimension === dimension ? ' is-active' : ''}" type="button" role="tab" aria-selected="${selectedReportDimension === dimension}" data-report-dimension="${dimension}">${reportDimensionLabel(dimension)}</button>`).join('');
-  const rankings = selectedReportDimension === 'gender' ? renderParticipantRankings(recapData.rankings) : '';
+  const rankings = selectedReportDimension === 'gender' ? renderBrandParticipantRankings(recapData.rankings_by_department, recapData.rankings) : '';
   const reportHeading = selectedReportDimension === 'leader' ? 'Capaian Mentor' : `Capaian ${reportLabel}`;
   const reportExplanation = selectedReportDimension === 'leader' ? 'Nilai pribadi dan rata-rata kelompok. Kelompok — berarti tidak ada kelompok tercatat. Pilih nama untuk membuka rekap.' : 'Rata-rata nilai akhir per kelompok.';
   const reportPeriodDescription = period.status === 'closed'
@@ -2937,6 +2957,58 @@ function audiencePicker(genders = ['ikhwan', 'akhwat'], levels = ['leader', 'sta
   return `<fieldset class="activity-audience-picker"><legend>Berlaku untuk</legend><span><label><input type="checkbox" name="${genderField}" value="ikhwan"${selectedGenders.includes('ikhwan') ? ' checked' : ''}> Ikhwan</label><label><input type="checkbox" name="${genderField}" value="akhwat"${selectedGenders.includes('akhwat') ? ' checked' : ''}> Akhwat</label></span><span><label><input type="checkbox" name="${levelField}" value="leader"${selectedLevels.includes('leader') ? ' checked' : ''}> Mentor</label><label><input type="checkbox" name="${levelField}" value="staff"${selectedLevels.includes('staff') ? ' checked' : ''}> Mentee</label></span></fieldset>`;
 }
 
+// Brand sasaran aktivitas: tanpa centang berarti berlaku untuk semua brand.
+function lksBrandOptions() {
+  return organizationData?.department_options ?? organizationData?.departments ?? [];
+}
+
+function brandScopeLabel(departmentIds) {
+  const ids = Array.isArray(departmentIds) ? departmentIds : [];
+  if (!ids.length) return 'Semua brand';
+  const names = lksBrandOptions().filter((brand) => ids.includes(brand.id)).map((brand) => brand.name);
+  return names.length ? names.join(', ') : 'Brand tidak tersedia';
+}
+
+function brandPicker(selected = [], fieldName = 'applicable_department_ids') {
+  const brands = lksBrandOptions();
+  if (brands.length <= 1) return '';
+  const ids = Array.isArray(selected) ? selected : [];
+  return `<fieldset class="activity-audience-picker activity-brand-picker" data-brand-picker="${fieldName}"><legend>Brand</legend><span>${brands.map((brand) => `<label><input type="checkbox" name="${fieldName}" value="${escapeHtml(brand.id)}"${ids.includes(brand.id) ? ' checked' : ''}> ${escapeHtml(brand.name)}</label>`).join('')}</span><small>Kosongkan untuk semua brand. Berlaku untuk Tahap Lanjutan dan Tahap Awal.</small></fieldset>`;
+}
+
+function brandPickerValue(container, fieldName) {
+  if (!container.querySelector(`[data-brand-picker="${fieldName}"]`)) return undefined;
+  return [...container.querySelectorAll(`[name="${fieldName}"]:checked`)].map((input) => input.value);
+}
+
+function brandThresholdFields(period) {
+  const brands = lksBrandOptions();
+  if (brands.length <= 1) return '';
+  const overrides = new Map((period.department_passing_thresholds ?? []).map((row) => [row.department_id, row]));
+  const value = (row, key) => (row?.[key] ?? '') === '' ? '' : escapeHtml(row[key]);
+  return `<fieldset class="period-brand-thresholds"><legend>Ambang per brand</legend><p class="admin-form-note">Kosongkan bila brand mengikuti ambang periode di atas.</p>${brands.map((brand) => {
+    const row = overrides.get(brand.id);
+    return `<div class="period-brand-threshold-row" data-brand-threshold="${escapeHtml(brand.id)}"><strong>${escapeHtml(brand.name)}</strong><div class="admin-modal-inline-fields period-threshold-fields"><label>Mentor (%)<input type="number" min="0" max="100" step="0.01" value="${value(row, 'final_passing_threshold')}" data-threshold-key="final_passing_threshold" aria-label="Ambang Mentor ${escapeHtml(brand.name)}"></label><label>Mentee Tahap Lanjutan (%)<input type="number" min="0" max="100" step="0.01" value="${value(row, 'staff_passing_threshold')}" data-threshold-key="staff_passing_threshold" aria-label="Ambang Mentee Tahap Lanjutan ${escapeHtml(brand.name)}"></label><label>Mentee Tahap Awal (%)<input type="number" min="0" max="100" step="0.01" value="${value(row, 'magang_passing_threshold')}" data-threshold-key="magang_passing_threshold" aria-label="Ambang Mentee Tahap Awal ${escapeHtml(brand.name)}"></label></div></div>`;
+  }).join('')}</fieldset>`;
+}
+
+// Kolom brand yang dikosongkan sebagian memakai ambang periode pada formulir yang sama.
+function brandThresholdPayload(form, periodThresholds) {
+  const rows = [...form.querySelectorAll('[data-brand-threshold]')];
+  if (!rows.length) return undefined;
+  return rows.map((row) => {
+    const values = Object.fromEntries([...row.querySelectorAll('[data-threshold-key]')].map((input) => [input.dataset.thresholdKey, input.value.trim()]));
+    if (Object.values(values).every((item) => item === '')) return null;
+    return Object.fromEntries([['department_id', row.dataset.brandThreshold], ...['final_passing_threshold', 'staff_passing_threshold', 'magang_passing_threshold'].map((key) => [key, Number(values[key] === '' ? periodThresholds[key] : values[key])])]);
+  }).filter(Boolean);
+}
+
+function brandThresholdSummary(period) {
+  const rows = period.department_passing_thresholds ?? [];
+  if (!rows.length) return '';
+  return rows.map((row) => `<span>${escapeHtml(brandScopeLabel([row.department_id]))} <strong>${escapeHtml(row.final_passing_threshold)}% / ${escapeHtml(row.staff_passing_threshold)}% / ${escapeHtml(row.magang_passing_threshold ?? period.magang_passing_threshold ?? 75)}%</strong></span>`).join('');
+}
+
 function magangAudiencePicker(genders = ['ikhwan', 'akhwat'], genderField = 'magang_applicable_genders') {
   const selectedGenders = ruleList(genders, ['ikhwan', 'akhwat']);
   return `<fieldset class="activity-audience-picker"><legend>Jenis kelamin peserta</legend><span><label><input type="checkbox" name="${genderField}" value="ikhwan"${selectedGenders.includes('ikhwan') ? ' checked' : ''}> Ikhwan</label><label><input type="checkbox" name="${genderField}" value="akhwat"${selectedGenders.includes('akhwat') ? ' checked' : ''}> Akhwat</label></span><small>Berlaku untuk seluruh peserta Tahap Awal (Mentee).</small></fieldset>`;
@@ -2973,13 +3045,13 @@ function periodActivityConfigurationFields(period) {
   const activities = period.period_activities ?? [];
   if (!activities.length) return '<p class="admin-form-note">Belum ada aktivitas pada periode ini. Tambahkan aktivitas terlebih dahulu.</p>';
 
-  const activityButtons = activities.map((activity, index) => `<button class="period-config-nav-item${index === 0 ? ' is-selected' : ''}" type="button" data-period-config-select="${escapeHtml(activity.id)}" aria-pressed="${index === 0 ? 'true' : 'false'}"><strong>${escapeHtml(activity.activity_name_snapshot)}</strong><small>${periodActivityStatusLabel(activity)}. Pilih untuk atur target dan aturan</small></button>`).join('');
+  const activityButtons = activities.map((activity, index) => `<button class="period-config-nav-item${index === 0 ? ' is-selected' : ''}" type="button" data-period-config-select="${escapeHtml(activity.id)}" aria-pressed="${index === 0 ? 'true' : 'false'}"><strong>${escapeHtml(activity.activity_name_snapshot)}</strong><small>${periodActivityStatusLabel(activity)}${lksBrandOptions().length > 1 ? `, ${escapeHtml(brandScopeLabel(activity.applicable_department_ids))}` : ''}. Pilih untuk atur target dan aturan</small></button>`).join('');
   const activityForms = activities.map((activity, index) => {
     const magangTarget = activity.magang_target_count ?? Math.max(1, Math.round(activity.target_count * 0.75));
     const magangMinimum = activity.magang_minimum_target_count ?? Math.max(1, Math.round((activity.minimum_target_count ?? activity.target_count) * 0.75));
     const regularRules = `<label>Maksimal per pekan<input type="number" min="1" value="${activity.max_per_week ?? ''}" data-max-per-week><small>Kosongkan bila tidak dibatasi.</small></label><label class="admin-modal-checkbox"><input type="checkbox" data-is-active${activity.is_active ? ' checked' : ''}> Aktif untuk Tahap Lanjutan</label><div class="period-weekday-control">${weekdayPicker(activity.allowed_weekdays, 'allowed_weekdays')}</div>${audiencePicker(activity.applicable_genders_list ?? activity.applicable_genders, activity.applicable_levels_list ?? activity.applicable_levels)}<label class="admin-modal-checkbox"><input type="checkbox" data-menstruation-exempt${activity.menstruation_exempt ? ' checked' : ''}> Berlaku dispensasi menstruasi untuk Akhwat</label>`;
     const magangRules = `<label>Maksimal per pekan<input type="number" min="1" value="${activity.magang_max_per_week ?? ''}" data-magang-max-per-week><small>Kosongkan bila tidak dibatasi.</small></label><label class="admin-modal-checkbox"><input type="checkbox" data-magang-is-active${activity.magang_is_active ? ' checked' : ''}> Aktif untuk Tahap Awal</label><div class="period-weekday-control">${weekdayPicker(activity.magang_allowed_weekdays, 'magang_allowed_weekdays')}</div>${magangAudiencePicker(activity.magang_applicable_genders_list ?? activity.magang_applicable_genders, 'magang_applicable_genders')}<label class="admin-modal-checkbox"><input type="checkbox" data-magang-menstruation-exempt${activity.magang_menstruation_exempt ? ' checked' : ''}> Berlaku dispensasi menstruasi untuk Akhwat Tahap Awal</label>`;
-    return `<fieldset class="period-config-row" data-period-activity-id="${escapeHtml(activity.id)}"${index === 0 ? '' : ' disabled hidden'}><legend class="sr-only">Atur ${escapeHtml(activity.activity_name_snapshot)}</legend><div class="period-config-row-title"><strong>${escapeHtml(activity.activity_name_snapshot)}</strong><small>Aturan Tahap Lanjutan dan Tahap Awal disimpan terpisah untuk periode ini.</small></div><div class="activity-rule-columns"><section class="activity-rule-card" aria-labelledby="regular-rule-${escapeHtml(activity.id)}"><div class="activity-rule-card-head"><h4 id="regular-rule-${escapeHtml(activity.id)}">Aturan Tahap Lanjutan</h4><p>Berlaku untuk peserta Tahap Lanjutan pada periode ini.</p></div><div class="admin-modal-inline-fields"><label>Target maksimum<input type="number" min="1" value="${activity.target_count}" data-target-count required></label><label>Target minimal<input type="number" min="1" max="${activity.target_count}" value="${activity.minimum_target_count ?? activity.target_count}" data-minimum-target-count required></label></div>${regularRules}</section><section class="activity-rule-card" aria-labelledby="magang-rule-${escapeHtml(activity.id)}"><div class="activity-rule-card-head"><h4 id="magang-rule-${escapeHtml(activity.id)}">Aturan Tahap Awal</h4><p>Berlaku untuk peserta Tahap Awal pada periode ini.</p></div><div class="admin-modal-inline-fields"><label>Target maksimum<input type="number" min="1" value="${magangTarget}" data-magang-target-count required></label><label>Target minimal<input type="number" min="1" max="${magangTarget}" value="${magangMinimum}" data-magang-minimum-target-count required></label></div>${magangRules}</section></div></fieldset>`;
+    return `<fieldset class="period-config-row" data-period-activity-id="${escapeHtml(activity.id)}"${index === 0 ? '' : ' disabled hidden'}><legend class="sr-only">Atur ${escapeHtml(activity.activity_name_snapshot)}</legend><div class="period-config-row-title"><strong>${escapeHtml(activity.activity_name_snapshot)}</strong><small>Aturan Tahap Lanjutan dan Tahap Awal disimpan terpisah untuk periode ini.</small></div>${brandPicker(activity.applicable_department_ids)}<div class="activity-rule-columns"><section class="activity-rule-card" aria-labelledby="regular-rule-${escapeHtml(activity.id)}"><div class="activity-rule-card-head"><h4 id="regular-rule-${escapeHtml(activity.id)}">Aturan Tahap Lanjutan</h4><p>Berlaku untuk peserta Tahap Lanjutan pada periode ini.</p></div><div class="admin-modal-inline-fields"><label>Target maksimum<input type="number" min="1" value="${activity.target_count}" data-target-count required></label><label>Target minimal<input type="number" min="1" max="${activity.target_count}" value="${activity.minimum_target_count ?? activity.target_count}" data-minimum-target-count required></label></div>${regularRules}</section><section class="activity-rule-card" aria-labelledby="magang-rule-${escapeHtml(activity.id)}"><div class="activity-rule-card-head"><h4 id="magang-rule-${escapeHtml(activity.id)}">Aturan Tahap Awal</h4><p>Berlaku untuk peserta Tahap Awal pada periode ini.</p></div><div class="admin-modal-inline-fields"><label>Target maksimum<input type="number" min="1" value="${magangTarget}" data-magang-target-count required></label><label>Target minimal<input type="number" min="1" max="${magangTarget}" value="${magangMinimum}" data-magang-minimum-target-count required></label></div>${magangRules}</section></div></fieldset>`;
   }).join('');
 
   return `<div class="period-config-manager"><aside class="period-config-navigation" aria-label="Daftar aktivitas periode"><p>${activities.length} aktivitas pada periode ini</p><div>${activityButtons}</div></aside><section class="period-config-editor" aria-label="Pengaturan aktivitas"><button class="text-button period-config-back" type="button" data-period-config-back>Kembali ke daftar aktivitas</button><p class="admin-form-note">Perubahan hanya berlaku untuk periode ini dan akan terkunci setelah periode diaktifkan.</p><div class="period-config-list">${activityForms}</div></section></div>`;
@@ -3199,7 +3271,7 @@ function renderAdminView(name) {
       : period.status === 'draft'
         ? `<div class="organization-row-actions"><button class="text-button organization-row-action" type="button" data-open-admin-modal="period-edit" data-period-id="${escapeHtml(period.id)}">Edit periode</button>${availableActivityCount ? `<button class="text-button organization-row-action" type="button" data-sync-period-activities="${escapeHtml(period.id)}" data-missing-activity-count="${availableActivityCount}">Tambahkan ${availableActivityCount} aktivitas</button>` : ''}<button class="text-button organization-row-action" type="button" data-open-admin-modal="period-config" data-period-id="${escapeHtml(period.id)}">Kelola aktivitas (${activities.length})</button>${availableActivityCount ? `<button class="text-button organization-row-action" type="button" data-open-admin-modal="period-activity" data-period-id="${escapeHtml(period.id)}">Tambah satu aktivitas</button>` : ''}<button class="text-button organization-row-action" type="button" data-activate-period="${escapeHtml(period.id)}">Aktifkan</button></div>`
         : '<span class="status status-closed">Ditutup</span>';
-    const thresholdSummary = `<div class="period-threshold-summary"><dt>Ambang tuntas</dt><dd><span>Mentor <strong>${escapeHtml(period.final_passing_threshold)}%</strong></span><span>Mentee Tahap Lanjutan <strong>${escapeHtml(period.staff_passing_threshold ?? 85)}%</strong></span><span>Mentee Tahap Awal <strong>${escapeHtml(period.magang_passing_threshold ?? 75)}%</strong></span></dd></div>`;
+    const thresholdSummary = `<div class="period-threshold-summary"><dt>Ambang tuntas</dt><dd><span>Mentor <strong>${escapeHtml(period.final_passing_threshold)}%</strong></span><span>Mentee Tahap Lanjutan <strong>${escapeHtml(period.staff_passing_threshold ?? 85)}%</strong></span><span>Mentee Tahap Awal <strong>${escapeHtml(period.magang_passing_threshold ?? 75)}%</strong></span></dd></div>${brandThresholdSummary(period) ? `<div class="period-threshold-summary"><dt>Ambang per brand (Mentor / Tahap Lanjutan / Tahap Awal)</dt><dd>${brandThresholdSummary(period)}</dd></div>` : ''}`;
     const missingActivityNotice = period.status === 'draft' && missingMasterActivities.length
       ? `<p class="admin-context-note"><strong>${missingMasterActivities.length} aktivitas master aktif belum dimasukkan:</strong> ${missingMasterActivities.map((activity) => escapeHtml(activity.name)).join(', ')}. <button class="text-button" type="button" data-sync-period-activities="${escapeHtml(period.id)}" data-missing-activity-count="${missingMasterActivities.length}">Tambahkan semuanya</button></p>`
       : '';
@@ -3272,7 +3344,7 @@ function renderAdminView(name) {
     const usageNote = hasHistoricalUsage ? '<small>Terkunci oleh periode aktif atau riwayat</small>' : draftPeriodCount ? '<small>Hanya dipakai di draft</small>' : '';
     const deleteAction = !hasHistoricalUsage ? `<button class="text-button organization-row-action" type="button" data-delete-resource="activity" data-resource-id="${escapeHtml(activity.id)}" data-resource-name="${escapeHtml(activity.name)}" data-draft-period-count="${draftPeriodCount}">Hapus</button>` : '';
     const isCategoryActive = activityRuleFocus === 'magang' ? activity.default_magang_is_active !== false : activity.is_active;
-    return `<div class="admin-record-row activity-record-row" role="row"><span role="cell"><strong>${escapeHtml(activity.name)}</strong><small>${escapeHtml(activity.code)}</small></span><span class="activity-default-rule" role="cell"><small class="activity-rule-scope">Default ${activityRuleFocusLabel}</small>${defaultRule}</span><span role="cell"><span class="status ${isCategoryActive ? 'status-active' : 'status-closed'}">${isCategoryActive ? 'Aktif' : 'Nonaktif'}</span></span><span role="cell">${usage}${usageNote}</span><span role="cell"><button class="text-button organization-row-action" type="button" data-open-admin-modal="activity-rule-edit" data-activity-id="${escapeHtml(activity.id)}" data-activity-rule-scope="${activityRuleFocus}">Edit default ${activityRuleFocusLabel}</button><button class="text-button organization-row-action" type="button" data-open-admin-modal="activity-edit" data-activity-id="${escapeHtml(activity.id)}">Kelola kode &amp; nama</button>${periodAction}${deleteAction}</span></div>`;
+    return `<div class="admin-record-row activity-record-row" role="row"><span role="cell"><strong>${escapeHtml(activity.name)}</strong><small>${escapeHtml(activity.code)}</small>${lksBrandOptions().length > 1 ? `<small class="activity-brand-scope">${escapeHtml(brandScopeLabel(activity.default_applicable_department_ids))}</small>` : ''}</span><span class="activity-default-rule" role="cell"><small class="activity-rule-scope">Default ${activityRuleFocusLabel}</small>${defaultRule}</span><span role="cell"><span class="status ${isCategoryActive ? 'status-active' : 'status-closed'}">${isCategoryActive ? 'Aktif' : 'Nonaktif'}</span></span><span role="cell">${usage}${usageNote}</span><span role="cell"><button class="text-button organization-row-action" type="button" data-open-admin-modal="activity-rule-edit" data-activity-id="${escapeHtml(activity.id)}" data-activity-rule-scope="${activityRuleFocus}">Edit default ${activityRuleFocusLabel}</button><button class="text-button organization-row-action" type="button" data-open-admin-modal="activity-edit" data-activity-id="${escapeHtml(activity.id)}">Kelola kode &amp; nama</button>${periodAction}${deleteAction}</span></div>`;
   }).join('');
   const activityRuleFocusControl = `<nav class="history-scope-toggle activity-rule-focus-control" aria-label="Tahap Mentoring untuk target default"><button class="filter-pill${activityRuleFocus === 'regular' ? ' is-on' : ''}" type="button" data-activity-list-rule-focus="regular" aria-pressed="${activityRuleFocus === 'regular'}">Tahap Lanjutan</button><button class="filter-pill${activityRuleFocus === 'magang' ? ' is-on' : ''}" type="button" data-activity-list-rule-focus="magang" aria-pressed="${activityRuleFocus === 'magang'}">Tahap Awal</button></nav>`;
   const activityRuleHeading = activityRuleFocus === 'magang' ? 'Default Tahap Awal' : 'Default Tahap Lanjutan';
@@ -3486,12 +3558,19 @@ async function submitAdminForm(form) {
   if (type === 'period-edit') {
     endpoint = `/admin/periods/${form.dataset.periodId}`;
     method = 'PATCH';
+    const departmentThresholds = brandThresholdPayload(form, payload);
+    if (departmentThresholds !== undefined) payload.department_passing_thresholds = departmentThresholds;
   }
   if (type === 'period-holiday') endpoint = `/admin/periods/${form.dataset.periodId}/holidays`;
   if (type === 'period-holiday-import') endpoint = `/admin/periods/${form.dataset.periodId}/holidays/import`;
   if (type === 'activity-edit') {
     endpoint = `/admin/activities/${form.dataset.activityId}/identity`;
     method = 'PATCH';
+  }
+  if (type === 'activity' || type === 'activity-edit') {
+    const departmentIds = brandPickerValue(form, 'default_applicable_department_ids');
+    if (departmentIds === undefined) delete payload.default_applicable_department_ids;
+    else payload.default_applicable_department_ids = departmentIds;
   }
   if (type === 'activity-rule-edit') {
     const scope = form.dataset.activityRuleScope;
@@ -3561,6 +3640,7 @@ async function submitAdminForm(form) {
       applicable_levels: [...row.querySelectorAll('[name="applicable_levels"]:checked')].map((input) => input.value),
       menstruation_exempt: row.querySelector('[data-menstruation-exempt]').checked,
       magang_menstruation_exempt: row.querySelector('[data-magang-menstruation-exempt]').checked,
+      ...(brandPickerValue(row, 'applicable_department_ids') === undefined ? {} : { applicable_department_ids: brandPickerValue(row, 'applicable_department_ids') }),
     })) };
   }
   if (type === 'period-activity') {
@@ -4063,7 +4143,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     },
     'period-edit': configuredPeriod ? {
       title: `Kelola periode, ${escapeHtml(configuredPeriod.name)}`, description: 'Periode draft dapat disesuaikan sebelum diaktifkan. Setelah aktif, rentang dan ambang nilai dikunci untuk menjaga konsistensi perhitungan.', submitLabel: 'Simpan perubahan',
-      fields: `<label>Nama periode<input name="name" maxlength="100" value="${escapeHtml(configuredPeriod.name)}" required></label><div class="admin-modal-inline-fields"><label>Tanggal mulai<input type="date" name="start_date" value="${escapeHtml(dateInputValue(configuredPeriod.start_date))}" required></label><label>Tanggal selesai<input type="date" name="end_date" value="${escapeHtml(dateInputValue(configuredPeriod.end_date))}" required></label></div><div class="admin-modal-inline-fields period-threshold-fields"><label>Ambang Mentor (%)<input type="number" name="final_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.final_passing_threshold)}" required></label><label>Ambang Mentee Tahap Lanjutan (%)<input type="number" name="staff_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.staff_passing_threshold ?? 85)}" required></label><label>Ambang Mentee Tahap Awal (%)<input type="number" name="magang_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.magang_passing_threshold ?? 75)}" required></label></div>`,
+      fields: `<label>Nama periode<input name="name" maxlength="100" value="${escapeHtml(configuredPeriod.name)}" required></label><div class="admin-modal-inline-fields"><label>Tanggal mulai<input type="date" name="start_date" value="${escapeHtml(dateInputValue(configuredPeriod.start_date))}" required></label><label>Tanggal selesai<input type="date" name="end_date" value="${escapeHtml(dateInputValue(configuredPeriod.end_date))}" required></label></div><div class="admin-modal-inline-fields period-threshold-fields"><label>Ambang Mentor (%)<input type="number" name="final_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.final_passing_threshold)}" required></label><label>Ambang Mentee Tahap Lanjutan (%)<input type="number" name="staff_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.staff_passing_threshold ?? 85)}" required></label><label>Ambang Mentee Tahap Awal (%)<input type="number" name="magang_passing_threshold" min="0" max="100" value="${escapeHtml(configuredPeriod.magang_passing_threshold ?? 75)}" required></label></div>${brandThresholdFields(configuredPeriod)}`,
     } : null,
     activity: {
       title: 'Tambah aktivitas LKS', description: 'Aktivitas master dapat dipakai kembali pada periode draft berikutnya.', submitLabel: 'Simpan aktivitas',
@@ -4122,12 +4202,14 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     definitions['santri-edit'].fields = `<label>Nama<input name="name" maxlength="150" autocomplete="name" value="${escapeHtml(selectedProfile.user.name)}" required></label><label>Email<input type="email" name="email" autocomplete="email" value="${escapeHtml(selectedProfile.user.email)}" required></label><div class="admin-modal-inline-fields"><label>Gender<select name="gender" required><option value="ikhwan"${selectedProfile.gender === 'ikhwan' ? ' selected' : ''}>Ikhwan</option><option value="akhwat"${selectedProfile.gender === 'akhwat' ? ' selected' : ''}>Akhwat</option></select></label><label>Tanggal mulai mentoring<input type="date" name="employment_started_on" max="${todayIso()}" value="${escapeHtml(dateInputValue(selectedProfile.employment_started_on))}"><small>${selectedProfile.current_lks_category === 'magang' ? 'Saat ini Tahap Awal.' : 'Saat ini Tahap Lanjutan.'} Kosongkan hanya untuk mempertahankan data lama tanpa tanggal.</small></label></div><label>Kelompok<select name="team_id" required>${adminOptions(teams.filter((team) => team.is_active), selectedProfile.team_id)}</select><small>Mentor Kelompok diatur dari pengaturan Kelompok.</small></label><label>Peran<select name="level" required><option value="staff"${selectedJobLevel === 'staff' ? ' selected' : ''}>Mentee</option><option value="leader"${selectedJobLevel === 'leader' ? ' selected' : ''}>Mentor</option></select></label><label>Status akun<select name="status" required><option value="active"${selectedProfile.status === 'active' ? ' selected' : ''}>Aktif</option><option value="inactive"${selectedProfile.status === 'inactive' ? ' selected' : ''}>Nonaktif</option></select></label>`;
   }
   if (type === 'activity') {
-    definitions.activity.fields = `<label>Kode<input name="code" maxlength="50" autocomplete="off" required></label><label>Nama aktivitas<input name="name" maxlength="150" required></label>${masterActivityRuleFields()}`;
+    definitions.activity.fields = `<label>Kode<input name="code" maxlength="50" autocomplete="off" required></label><label>Nama aktivitas<input name="name" maxlength="150" required></label>${brandPicker([], 'default_applicable_department_ids')}${masterActivityRuleFields()}`;
     definitions.activity.description = 'Atur rumus default untuk periode baru. Periode yang sudah aktif tetap memakai snapshot aturannya.';
   }
   if (type === 'activity-edit' && selectedActivity) {
-    definitions['activity-edit'].fields = `<label>Kode<input name="code" maxlength="50" autocomplete="off" value="${escapeHtml(selectedActivity.code)}"${activityCodeLocked ? ' readonly aria-describedby="activity-code-lock-note"' : ''} required>${activityCodeLocked ? '<small id="activity-code-lock-note">Kode dikunci karena sudah dipakai pada periode. Nama masih dapat diperbarui.</small>' : ''}</label><label>Nama aktivitas<input name="name" maxlength="150" value="${escapeHtml(selectedActivity.name)}" required></label>`;
-    definitions['activity-edit'].description = 'Aturan Tahap Lanjutan dan Tahap Awal diubah dari tombol Edit default pada daftar. Snapshot aktivitas pada periode aktif atau tertutup tetap terjaga.';
+    definitions['activity-edit'].fields = `<label>Kode<input name="code" maxlength="50" autocomplete="off" value="${escapeHtml(selectedActivity.code)}"${activityCodeLocked ? ' readonly aria-describedby="activity-code-lock-note"' : ''} required>${activityCodeLocked ? '<small id="activity-code-lock-note">Kode dikunci karena sudah dipakai pada periode. Nama masih dapat diperbarui.</small>' : ''}</label><label>Nama aktivitas<input name="name" maxlength="150" value="${escapeHtml(selectedActivity.name)}" required></label>${brandPicker(selectedActivity.default_applicable_department_ids, 'default_applicable_department_ids')}`;
+    definitions['activity-edit'].description = lksBrandOptions().length > 1
+      ? 'Brand menjadi default untuk periode draft berikutnya. Periode aktif atau tertutup tetap memakai snapshot aktivitasnya.'
+      : 'Aturan Tahap Lanjutan dan Tahap Awal diubah dari tombol Edit default pada daftar. Snapshot aktivitas pada periode aktif atau tertutup tetap terjaga.';
   }
   if (type === 'activity-rule-edit' && selectedActivity) {
     const scope = activityRuleScope === 'magang' ? 'magang' : 'regular';

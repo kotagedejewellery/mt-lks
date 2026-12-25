@@ -78,10 +78,12 @@ class RecapController extends Controller
                 'leader_passing_threshold' => $period->final_passing_threshold,
                 'staff_passing_threshold' => $period->staff_passing_threshold,
                 'magang_passing_threshold' => $period->magang_passing_threshold,
+                'department_passing_thresholds' => $period->department_passing_thresholds ?? [],
             ],
             'periods' => $periodOptions,
             'participants' => $scores->values(),
             'rankings' => $ranking->forScores($scores),
+            'rankings_by_department' => $ranking->byDepartment($scores),
             'summary' => [
                 'participant_count' => $scores->count(),
                 'average_percentage' => round($scores->avg('final_percentage') ?? 0, 2),

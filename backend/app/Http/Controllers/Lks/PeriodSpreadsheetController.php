@@ -106,9 +106,9 @@ class PeriodSpreadsheetController extends Controller
             if ($leaders->isEmpty()) $rows[] = ['Tidak ada Mentor pada periode ini.'];
         }
         if ($report === 'staff' || $report === 'all') {
-            foreach ($ranking->forScores($scores) as $gender => $groups) {
+            foreach ($ranking->reportGroups($scores) as $rankingGroup) foreach ($rankingGroup['rankings'] as $gender => $groups) {
                 foreach (['highest' => 'Tertinggi', 'lowest' => 'Terendah'] as $key => $label) {
-                    $rows[] = ['Mentee '.ucfirst($gender).' - '.$label];
+                    $rows[] = ['Mentee '.ucfirst($gender).' - '.$label.($rankingGroup['department'] ? ' ('.$rankingGroup['department'].')' : '')];
                     $rows[] = ['Nama', 'Brand', 'Kelompok', 'Tahap Mentoring', 'Nilai (%)', 'Ambang (%)', 'Status'];
                     foreach ($groups[$key] as $score) $rows[] = [$score['name'], $score['department'] ?? '—', $score['team'] ?? '—', $score['category'] === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan', (float) $score['final_percentage'], (float) $score['passing_threshold'], $score['final_status'] === 'tuntas' ? 'Tuntas' : 'Belum tuntas'];
                     if ($groups[$key] === []) $rows[] = ['Tidak ada peserta.'];

@@ -32,8 +32,10 @@
     <p>{{ $organizationName }}, {{ $period->name }}, {{ $period->start_date->format('d-m-Y') }} s.d. {{ $period->end_date->format('d-m-Y') }}</p>
     <p class="muted">{{ $period->status === 'closed' ? 'Hasil akhir' : 'Capaian sementara' }}. Dibuat {{ $generatedAt }}</p>
     @if($report === 'staff')
+        @foreach($rankingGroups as $group)
+        @php($rankings = $group['rankings'])
         @foreach(['ikhwan' => 'Ikhwan', 'akhwat' => 'Akhwat'] as $gender => $label)
-            <h2>Mentee {{ $label }}</h2>
+            <h2>Mentee {{ $label }}{{ $group['department'] ? ', '.$group['department'] : '' }}</h2>
             @foreach(['highest' => 'Tertinggi', 'lowest' => 'Terendah'] as $key => $heading)
                 <p><strong>{{ $heading }}</strong>, {{ count($rankings[$gender][$key]) }} peserta</p>
                 <table><thead><tr><th>Nama</th><th>Brand</th><th>Tahap Mentoring</th><th>Nilai</th></tr></thead><tbody>
@@ -42,6 +44,7 @@
                 @empty<tr><td colspan="4">Tidak ada peserta dalam kelompok ini.</td></tr>@endforelse
                 </tbody></table>
             @endforeach
+        @endforeach
         @endforeach
     @elseif($report === 'department')
         <h2>Rekap nilai peserta</h2>

@@ -78,7 +78,7 @@ class LksScoreCalculator
         })->values();
 
         $finalPercentage = $totalWeight === 0.0 ? 0.0 : $weightedScore / $totalWeight;
-        $passingThreshold = $this->passingThreshold($participant);
+        $passingThreshold = $this->passingThreshold($participant, $period);
         $finalStatus = $finalPercentage >= $passingThreshold ? 'tuntas' : 'belum_tuntas';
         $grade = $activityScores->sum('completed_count') > 0 ? $this->grade($finalPercentage) : null;
         $recommendation = $period->status === 'closed' && $participant->recommendation_snapshot !== null
@@ -220,15 +220,16 @@ class LksScoreCalculator
         })->values();
     }
 
-    private function passingThreshold(PeriodParticipantSnapshot $participant): float
+    private function passingThreshold(PeriodParticipantSnapshot $participant, LksPeriod $period): float
     {
+        $thresholds = $period->passingThresholdsFor($participant->department_id_snapshot);
         if ($participant->level_snapshot === 'leader') {
-            return (float) $participant->period->final_passing_threshold;
+            return $thresholds['final_passing_threshold'];
         }
 
-        return (float) ($this->category($participant) === 'magang'
-            ? $participant->period->magang_passing_threshold ?? 75
-            : $participant->period->staff_passing_threshold ?? 85);
+        return $this->category($participant) === 'magang'
+            ? $thresholds['magang_passing_threshold']
+            : $thresholds['staff_passing_threshold'];
     }
 
     /** @return list<string> */

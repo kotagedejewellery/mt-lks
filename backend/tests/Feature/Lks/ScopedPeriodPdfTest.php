@@ -84,9 +84,16 @@ class ScopedPeriodPdfTest extends TestCase
         $this->actingAs($admin)->get($url.'?report=leaders&sort=team')->assertOk();
         $this->assertSame(['Mentor', 'Alpha'], $captured['rows']->pluck('name')->all());
         $this->actingAs($admin)->get($url.'?report=staff')->assertOk();
-        $this->assertSame(['Mentee'], array_column($captured['rankings']['ikhwan']['highest'], 'name'));
-        $this->assertSame(['Brand lain'], array_column($captured['rankings']['akhwat']['highest'], 'name'));
-        $this->assertSame([], $captured['rankings']['ikhwan']['lowest']);
+        // Peserta berasal dari dua brand, sehingga peringkat Mentee dipisah per brand.
+        $groups = collect($captured['rankingGroups'])->keyBy('department');
+        $this->assertSame(['Operation', 'Selling'], $groups->keys()->all());
+        $this->assertSame(['Mentee'], array_column($groups['Selling']['rankings']['ikhwan']['highest'], 'name'));
+        $this->assertSame([], $groups['Selling']['rankings']['akhwat']['highest']);
+        $this->assertSame(['Brand lain'], array_column($groups['Operation']['rankings']['akhwat']['highest'], 'name'));
+        $this->assertSame([], $groups['Selling']['rankings']['ikhwan']['lowest']);
+        $html = view('pdf.lks-scoped-summary', $captured)->render();
+        $this->assertStringContainsString('Mentee Ikhwan, Selling', $html);
+        $this->assertStringContainsString('Mentee Akhwat, Operation', $html);
         $this->actingAs($admin)->get($url.'?report=department&department_id='.Str::uuid())->assertNotFound();
         $this->actingAs($admin)->getJson($url.'?report=unknown')->assertUnprocessable()->assertJsonValidationErrors('report');
         $this->actingAs($admin)->getJson($url.'?report=leaders&sort=unknown')->assertUnprocessable()->assertJsonValidationErrors('sort');

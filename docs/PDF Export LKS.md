@@ -26,7 +26,9 @@ PDF individu mencantumkan identitas pejabat berikut:
 
 Leader Tim ditampilkan sebagai data identitas, bukan penandatangan dokumen. PDF rekap Admin mencantumkan identitas dua pejabat.
 
-Pada setiap baris peserta, PDF rekap Admin juga mencantumkan kategori LKS (Reguler atau Magang) dan ambang nilai aktual peserta agar status Tuntas dapat ditelusuri.
+Pada setiap baris peserta, PDF rekap Admin juga mencantumkan kategori LKS (Reguler atau Magang) dan ambang nilai aktual peserta (termasuk ambang khusus brand) agar status Tuntas dapat ditelusuri.
+
+Bila peserta periode berasal dari lebih dari satu brand, PDF rekap organisasi dan PDF peringkat Mentee menampilkan peringkat terpisah per brand dengan judul brand. Periode satu brand tetap memakai tata letak dan sidik jari verifikasi lama, sehingga kode verifikasi rekap yang sudah terbit tidak berubah. Rekap periode beberapa brand yang diunduh ulang mendapat kode verifikasi baru karena isi peringkatnya berubah.
 
 Admin mengelola **nama dan jabatan** pejabat dari **Pengaturan → Dokumen & Verifikasi**. Tidak ada unggahan gambar TTD. Saat periode diaktifkan, sistem menyimpan snapshot nama dan jabatan yang berlaku; perubahan setelahnya hanya berlaku pada periode berikutnya.
 

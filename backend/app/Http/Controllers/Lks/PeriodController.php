@@ -310,16 +310,22 @@ class PeriodController extends Controller
                 'ikhwan' => $this->annualMatrixRows($participantGroups['ikhwan']),
                 'akhwat' => $this->annualMatrixRows($participantGroups['akhwat']),
                 'leader' => $this->annualMatrixRows($participantGroups['leader']),
-                'department' => $this->annualMatrixRows($departments),
+                'department' => $this->annualMatrixRows($departments, false),
             ],
         ];
     }
 
-    /** @param array<string, array{name: string, department?: string, cells: array<string, float>}> $rows */
-    private function annualMatrixRows(array $rows): array
+    /**
+     * Peserta diperingkat di dalam brand terakhirnya karena tiap brand memiliki aktivitas dan ambang sendiri;
+     * baris brand tetap diperingkat antar-brand.
+     *
+     * @param  array<string, array{name: string, department?: string, cells: array<string, float>}>  $rows
+     */
+    private function annualMatrixRows(array $rows, bool $rankWithinDepartment = true): array
     {
-        $rank = 0;
-        $previousAverage = null;
+        $ranks = [];
+        $previousAverages = [];
+        $positions = [];
 
         return collect($rows)
             ->map(function (array $row): array {
@@ -328,20 +334,34 @@ class PeriodController extends Controller
 
                 return $row;
             })
-            ->sort(function (array $left, array $right): int {
-                return $right['average_percentage'] <=> $left['average_percentage']
+            ->sort(function (array $left, array $right) use ($rankWithinDepartment): int {
+                $department = $rankWithinDepartment
+                    ? $this->annualDepartmentSortKey($left['department'] ?? null) <=> $this->annualDepartmentSortKey($right['department'] ?? null)
+                    : 0;
+
+                return $department
+                    ?: ($right['average_percentage'] <=> $left['average_percentage'])
                     ?: strcasecmp($left['name'], $right['name']);
             })
             ->values()
-            ->map(function (array $row, int $index) use (&$rank, &$previousAverage): array {
-                if ($previousAverage === null || $row['average_percentage'] !== $previousAverage) {
-                    $rank = $index + 1;
-                    $previousAverage = $row['average_percentage'];
+            ->map(function (array $row) use (&$ranks, &$previousAverages, &$positions, $rankWithinDepartment): array {
+                $group = $rankWithinDepartment ? (string) ($row['department'] ?? '') : '';
+                $positions[$group] = ($positions[$group] ?? 0) + 1;
+                if (! isset($previousAverages[$group]) || $row['average_percentage'] !== $previousAverages[$group]) {
+                    $ranks[$group] = $positions[$group];
+                    $previousAverages[$group] = $row['average_percentage'];
                 }
-                $row['rank'] = $rank;
+                $row['rank'] = $ranks[$group];
 
                 return $row;
             })
             ->all();
+    }
+
+    /** @return array{int, string} */
+    private function annualDepartmentSortKey(?string $department): array
+    {
+        // "Tanpa brand" ditempatkan setelah brand bernama.
+        return [$department === null || $department === 'Tanpa brand' ? 1 : 0, mb_strtolower((string) $department)];
     }
 }

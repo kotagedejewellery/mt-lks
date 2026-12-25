@@ -146,6 +146,7 @@ Profil LKS yang melekat pada akun.
 | `created_by` | uuid | FK → `users.id` |
 | `signatories_snapshot` | jsonb | nullable; pejabat pusat (`role`, `title`, `name`) saat aktivasi |
 | `department_signatories_snapshot` | jsonb | nullable; pejabat efektif tiap brand saat aktivasi, dikunci `department_id`. Kosong pada periode yang diaktifkan sebelum fitur pejabat brand, sehingga dokumennya tetap memakai `signatories_snapshot` |
+| `department_passing_thresholds` | jsonb | nullable; daftar ambang khusus brand `{department_id, final_passing_threshold, staff_passing_threshold, magang_passing_threshold}`. Hanya dapat diubah saat periode draft; brand yang tidak tercantum dan nilai Tahap Awal yang kosong memakai ambang periode |
 | `created_at`, `updated_at` | timestamptz | wajib |
 
 Indeks/constraint penting:
@@ -171,6 +172,7 @@ Master katalog aktivitas yang dapat digunakan kembali.
 | `default_allowed_weekdays` | smallint[] | nullable; 1–7 untuk pembatasan hari |
 | `default_applicable_genders`, `default_applicable_levels` | varchar(10)[] | nullable; sasaran aktivitas |
 | `default_menstruation_exempt` | boolean | default `false`; nilai awal aturan dispensasi pada periode draft baru |
+| `default_applicable_department_ids` | jsonb | nullable; daftar `departments.id` sasaran aktivitas. Null berarti semua brand. Disalin ke periode draft baru |
 | `is_active` | boolean | default `true` |
 | `sort_order` | smallint | default `0` |
 | `created_at`, `updated_at` | timestamptz | wajib |
@@ -194,6 +196,7 @@ Snapshot konfigurasi aktivitas untuk satu periode.
 | `weight` | numeric(8,2) | default `1.00`, > 0 |
 | `allowed_weekdays` | smallint[] | nullable; 1–7 untuk pembatasan hari, misalnya Kamis |
 | `menstruation_exempt` | boolean | default `false`; tanggal dispensasi Akhwat mengurangi hari layak aktivitas ini |
+| `applicable_department_ids` | jsonb | nullable; snapshot brand sasaran. Null berarti semua brand; peserta dengan `department_id_snapshot` di luar daftar tidak memakai aktivitas ini. Hanya dapat diubah saat periode draft |
 | `is_active` | boolean | default `true` |
 | `sort_order` | smallint | default `0` |
 | `created_at`, `updated_at` | timestamptz | wajib |

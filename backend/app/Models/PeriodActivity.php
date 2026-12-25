@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property list<string>|null $applicable_department_ids
+ */
 class PeriodActivity extends Model
 {
     use HasUuids;
@@ -37,7 +40,7 @@ class PeriodActivity extends Model
         'max_per_week', 'weight', 'allowed_weekdays',
         'applicable_genders', 'applicable_levels', 'menstruation_exempt', 'is_active',
         'magang_max_per_week', 'magang_allowed_weekdays', 'magang_applicable_genders',
-        'magang_applicable_levels', 'magang_menstruation_exempt', 'magang_is_active', 'sort_order',
+        'magang_applicable_levels', 'magang_menstruation_exempt', 'magang_is_active', 'sort_order', 'applicable_department_ids',
     ];
 
     protected function casts(): array
@@ -45,6 +48,7 @@ class PeriodActivity extends Model
         return [
             'is_active' => 'boolean', 'menstruation_exempt' => 'boolean', 'weight' => 'decimal:2',
             'magang_is_active' => 'boolean', 'magang_menstruation_exempt' => 'boolean',
+            'applicable_department_ids' => 'array',
         ];
     }
 
@@ -136,7 +140,16 @@ class PeriodActivity extends Model
 
         return $this->isActiveFor($participant)
             && in_array($participant->gender_snapshot, $genders, true)
-            && in_array($participant->level_snapshot, $levels, true);
+            && in_array($participant->level_snapshot, $levels, true)
+            && $this->appliesToDepartment($participant->department_id_snapshot);
+    }
+
+    // Daftar brand kosong berarti aktivitas berlaku untuk semua brand.
+    public function appliesToDepartment(?string $departmentId): bool
+    {
+        $departmentIds = $this->applicable_department_ids ?? [];
+
+        return $departmentIds === [] || in_array($departmentId, $departmentIds, true);
     }
 
     /** @return list<string> */

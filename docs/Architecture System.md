@@ -33,7 +33,7 @@ flowchart LR
 
 ## 2. Prinsip arsitektur
 
-1. **Checklist adalah sumber kebenaran.** Nilai, status, dan rekap selalu dapat dijelaskan dari checklist, target, bobot, serta ambang periode menurut level dan kategori LKS peserta. Dispensasi menstruasi hanya mengeluarkan hari layak pada aktivitas snapshot yang ditandai; ia tidak membuat checklist atau kredit nilai.
+1. **Checklist adalah sumber kebenaran.** Sasaran brand aktivitas diperiksa di `PeriodActivity::appliesTo` bersama gender, level, dan kategori, sehingga checklist, dispensasi, dan nilai memakai aturan yang sama; ambang efektif peserta diambil dari `LksPeriod::passingThresholdsFor` (ambang brand bila ada, selain itu ambang periode), dan peringkat Mentee dikelompokkan per brand oleh `LksParticipantRanking`. Nilai, status, dan rekap selalu dapat dijelaskan dari checklist, target, bobot, serta ambang periode menurut level dan kategori LKS peserta. Dispensasi menstruasi hanya mengeluarkan hari layak pada aktivitas snapshot yang ditandai; ia tidak membuat checklist atau kredit nilai.
 2. **Konfigurasi periode tidak mengubah masa lalu.** Aktivasi periode membuat snapshot peserta dan aktivitas agar riwayat tetap akurat. Snapshot memuat kategori hasil masa kerja serta seluruh aturan Reguler/Magang yang terpisah.
 3. **Akses dibatasi di server.** Menyembunyikan menu bukan otorisasi; route, Policy, query, dan endpoint grafik wajib memeriksa hak akses.
 4. **Satu aturan perhitungan.** `LksScoreCalculator` digunakan oleh dashboard, LKS Saya, rekap, dan grafik.
@@ -113,7 +113,7 @@ Folder merupakan batas pengelompokan, bukan alasan membuat abstraction tambahan.
 
 - Rekap menggunakan snapshot peserta agar department, leader, dan gender periode tidak berubah di laporan historis.
 - Rekap organisasi Admin hanya menghitung periode tertutup; rentang laporan membatasi tanggal akhir periode dan diterapkan identik pada metrik, daftar periode, serta ekspor CSV.
-- Matriks tahunan Admin dibangun dari hasil `LksScoreCalculator` atas snapshot periode tertutup yang sama. Setiap periode memuat aktivitas, hari libur, dispensasi, dan checklist bersama satu kali sebelum skor peserta dihitung, sehingga rumus dan hasil tidak berubah tetapi query tidak berulang per peserta. Nilai kosong hanya berarti subjek tidak menjadi peserta pada periode tersebut; peringkat dan rata-rata dihitung kembali untuk rentang yang dipilih tanpa menulis data baru.
+- Matriks tahunan Admin dibangun dari hasil `LksScoreCalculator` atas snapshot periode tertutup yang sama. Pada tab Ikhwan, Akhwat, dan Mentor, peserta diurutkan per brand terakhirnya dalam rentang dan peringkat rata-rata dihitung di dalam brand tersebut; tab Brand tetap memeringkat antar-brand. Setiap periode memuat aktivitas, hari libur, dispensasi, dan checklist bersama satu kali sebelum skor peserta dihitung, sehingga rumus dan hasil tidak berubah tetapi query tidak berulang per peserta. Nilai kosong hanya berarti subjek tidak menjadi peserta pada periode tersebut; peringkat dan rata-rata dihitung kembali untuk rentang yang dipilih tanpa menulis data baru.
 - Dataset grafik hanya berisi hasil agregat yang dapat diakses pemanggil. Dataset tren departemen Admin mengembalikan satu jendela berisi maksimal enam periode serta anchor aman untuk membuka jendela sebelumnya atau berikutnya; urutan anchor memakai pasangan `start_date` dan `id` agar stabil ketika tanggal mulai sama. Navigasi tren tidak mengubah periode rekap atau data tindak lanjut.
 - Versi pertama menghitung nilai saat diminta; optimasi cache/materialized view baru ditambahkan jika pengukuran performa membuktikan perlu.
 
@@ -168,7 +168,7 @@ lks_checklists (completed)
   + period_activities (target, weight, aktif)
   + participation_start_date (batas checklist dan prorata peserta terlambat)
   + period_menstruation_dispensations (privat, hanya untuk aktivitas yang ditandai)
-  + lks_periods (ambang Leader, Staff Reguler, dan Staff Magang)
+  + lks_periods (ambang Leader, Staff Reguler, dan Staff Magang, serta ambang khusus per brand)
   → LksScoreCalculator
   → hasil individu
   → agregasi snapshot peserta menurut gender / leader / departemen

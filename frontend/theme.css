@@ -641,3 +641,16 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
   .brand-signatory-row > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
   .brand-signatory-row > :last-child { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
 }
+
+/* Aktivitas dan ambang per brand */
+.activity-record-row .activity-brand-scope { display: block; margin-top: 2px; color: var(--ink-soft, #53645a); }
+.activity-brand-picker > span { flex-wrap: wrap; }
+.activity-brand-picker label { white-space: nowrap; }
+.activity-brand-picker input { flex: 0 0 auto; width: 16px !important; min-height: 16px !important; margin: 0; }
+.period-config-row-title + .activity-brand-picker { margin: 0 0 16px; }
+.period-brand-thresholds { display: grid; gap: 14px; margin: 4px 0 0; padding: 0; border: 0; }
+.period-brand-thresholds legend { padding: 0; font-weight: 800; }
+.period-brand-thresholds .admin-form-note { margin: 0; }
+.period-brand-threshold-row { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line, #d9ddd5); }
+.admin-annual-matrix-table tbody tr.admin-annual-matrix-brand > th { padding-top: 20px; text-align: left; font-size: 13px; font-weight: 800; color: var(--ink, #203329); border-bottom: 2px solid var(--ink, #203329); background: var(--paper); }
+.admin-annual-matrix-table tbody tr.admin-annual-matrix-brand:hover > th { background: var(--paper); }

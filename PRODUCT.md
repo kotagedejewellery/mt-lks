@@ -56,7 +56,7 @@ LKS operates in recurring, generally monthly periods. A Santri Karya checks comp
 
 ## MT LKS Terminology
 
-MT LKS is a copy of LKS Santri Karya for spiritual mentoring across three UMKM brands in one system with one central Admin. Mechanisms are unchanged; only user-facing terms differ. A Brand uses the existing department structure, and activities and periods are shared by all brands. Tahap Awal lasts three months from the mentoring start date, then becomes Tahap Lanjutan. Mentors still record LKS and are scored with the Mentor threshold.
+MT LKS is a copy of LKS Santri Karya for spiritual mentoring across three UMKM brands in one system with one central Admin. Mechanisms are unchanged; only user-facing terms differ. A Brand uses the existing department structure. Periods are shared by all brands, but each activity may be limited to chosen brands (empty means every brand), each draft period may give a brand its own Mentor, Tahap Lanjutan and Tahap Awal thresholds (unset brands use the period thresholds), and Mentee rankings, including the Admin annual matrix ranks for Ikhwan, Akhwat and Mentor (by each participant's latest brand in the range), are built within each brand. Brand choices are copied into a period when it is drafted and are locked once the period is active, so they take effect from the next period. Tahap Awal lasts three months from the mentoring start date, then becomes Tahap Lanjutan. Mentors still record LKS and are scored with the Mentor threshold.
 
 | Istilah lama (LKS Santri Karya) | Istilah MT LKS | Kode internal (tidak berubah) |
 |---|---|---|

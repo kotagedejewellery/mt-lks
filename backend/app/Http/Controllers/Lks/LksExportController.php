@@ -93,7 +93,8 @@ class LksExportController extends Controller
                 'leaders' => 'Rekap Mentor',
                 'staff' => 'Peringkat Mentee Ikhwan dan Akhwat',
             };
-            $rankings = $ranking->forScores($scores);
+            $rankingGroups = $ranking->reportGroups($scores);
+            $rankings = $ranking->fingerprint($rankingGroups);
             // Rekap brand ditandatangani pejabat brand; rekap Mentor dan peringkat Mentee lintas brand memakai pejabat pusat.
             $signatories = $this->signatoriesForPeriod($period, $report === 'department' ? $departmentId : null);
             $departmentLogoPath = $report === 'department' ? $this->departmentLogoPath($departmentId) : null;
@@ -106,7 +107,7 @@ class LksExportController extends Controller
             ]);
             return Pdf::loadView('pdf.lks-scoped-summary', [
                 'period' => $period, 'title' => $title, 'report' => $report, 'rows' => $selected, 'activityColumns' => $columns,
-                'rankings' => $rankings, 'teamAverages' => $teamAverages,
+                'rankingGroups' => $rankingGroups, 'teamAverages' => $teamAverages,
                 'organizationName' => config('lks-export.organization_name'), 'logoPath' => $this->logoPath(), 'departmentLogoPath' => $departmentLogoPath, 'generatedAt' => now()->format('d-m-Y H:i'),
                 'signatories' => $signatories, 'signatureDate' => $this->signatureDate($period),
                 'verification' => $verification, 'verificationQrDataUri' => $verification ? $this->verificationQrDataUri(route('lks.verification.summary', $verification)) : null,
@@ -119,7 +120,8 @@ class LksExportController extends Controller
             ->map(fn ($activity): array => ['id' => $activity->getKey(), 'name' => $activity->activity_name_snapshot])
             ->values();
         $rows = $scores->map(fn (array $score): array => $this->reportRow($score, $activityColumns));
-        $rankings = $ranking->forScores($scores);
+        $rankingGroups = $ranking->reportGroups($scores);
+        $rankings = $ranking->fingerprint($rankingGroups);
         $signatories = $this->signatoriesForPeriod($period);
         $verification = $this->summaryVerification($period, 'Rekap seluruh organisasi', ['all', null], [$rows, $activityColumns, $rankings, $signatories]);
 
@@ -136,7 +138,7 @@ class LksExportController extends Controller
             ],
             'activityColumns' => $activityColumns,
             'rows' => $rows,
-            'rankings' => $rankings,
+            'rankingGroups' => $rankingGroups,
             'signatories' => $signatories,
             'verification' => $verification,
             'verificationQrDataUri' => $verification ? $this->verificationQrDataUri(route('lks.verification.summary', $verification)) : null,
