@@ -11,10 +11,10 @@ Aplikasi dapat dibuka dari komputer maupun smartphone.
 | Pengguna | Yang dikerjakan di MT LKS |
 |---|---|
 | **Mentee** | Mencatat amalan harian, melihat capaian, nilai, dan status ketuntasan pribadi, serta membuka riwayat periode sebelumnya. |
-| **Mentor** | Juga mencatat LKS miliknya sendiri, dan memantau capaian anggota kelompok yang dibimbingnya beserta rekap tahunan kelompok. |
+| **Mentor** | Juga mencatat LKS miliknya sendiri, dan memantau capaian anggota kelompok yang dibimbingnya beserta rekap tahunan kelompok. Owner brand dapat diberi akses untuk melihat seluruh kelompok di brand-nya. |
 | **Admin pusat** | Menyiapkan brand, kelompok, peserta, aktivitas, dan periode; memantau laporan seluruh organisasi; menerbitkan dokumen PDF dan Excel. |
 
-Setiap orang hanya melihat data sesuai tanggung jawabnya: Mentee melihat datanya sendiri, Mentor melihat kelompoknya, dan Admin melihat seluruh organisasi.
+Setiap orang hanya melihat data sesuai tanggung jawabnya: Mentee melihat datanya sendiri, Mentor melihat kelompoknya (atau seluruh kelompok di brand-nya bila diberi akses pantau brand), dan Admin melihat seluruh organisasi.
 
 ## Fitur utama
 

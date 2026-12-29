@@ -6,6 +6,7 @@ use App\Models\LksChecklist;
 use App\Models\LksPeriod;
 use App\Models\PeriodMenstruationDispensation;
 use App\Models\PeriodParticipantSnapshot;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Carbon;
 
@@ -163,7 +164,7 @@ class LksScoreCalculator
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    public function calculatePeriod(LksPeriod $period, ?string $leaderUserId = null, ?string $userId = null): Collection
+    public function calculatePeriod(LksPeriod $period, ?User $mentor = null, ?string $userId = null): Collection
     {
         $period->loadMissing([
             'holidaySnapshots',
@@ -173,10 +174,8 @@ class LksScoreCalculator
         if ($userId === null) {
             $participants->where('excluded_from_reports', false);
         }
-        if ($leaderUserId !== null) {
-            $participants
-                ->where('leader_user_id_snapshot', $leaderUserId)
-                ->where('user_id', '!=', $leaderUserId);
+        if ($mentor !== null) {
+            $participants->visibleToMentor($mentor);
         }
         if ($userId !== null) {
             $participants->where('user_id', $userId);

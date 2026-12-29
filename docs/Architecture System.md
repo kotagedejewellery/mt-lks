@@ -181,7 +181,7 @@ lks_checklists (completed)
 |---|---:|---:|---:|
 | Melihat LKS pribadi | Ya | Ya | Ya |
 | Mengubah checklist pribadi pada periode aktif | Ya | Ya | Ya |
-| Melihat LKS anggota | Tidak | Hanya anggota langsung | Ya |
+| Melihat LKS anggota | Tidak | Anggota langsung, atau seluruh tim di departemennya bila memiliki akses pantau brand | Ya |
 | Melihat rekap Ikhwan/Akhwat | Tidak | Hanya dalam cakupan anggota | Ya |
 | Melihat rekap departemen | Tidak | Hanya cakupan yang disetujui | Ya |
 | Melihat matriks tahunan individu/departemen | Tidak | Tidak | Ya |
@@ -189,7 +189,7 @@ lks_checklists (completed)
 | Mengelola periode/aktivitas | Tidak | Tidak | Ya |
 | Menutup periode | Tidak | Tidak | Ya |
 
-Detail cakupan leader untuk rekap departemen perlu dikonfirmasi saat aturan organisasi final ditetapkan. Sampai itu disetujui, leader hanya dapat melihat peserta yang `leader_user_id_snapshot`-nya sama dengan dirinya.
+Cakupan leader ditentukan di satu tempat, `PeriodParticipantSnapshot::visibleToMentor`, yang dipakai rekap, tren, riwayat, dan kalkulator. Leader melihat peserta yang `leader_user_id_snapshot`-nya sama dengan dirinya. Leader dengan `santri_profiles.oversees_department` juga melihat peserta yang `department_id_snapshot`-nya sama dengan departemen profilnya saat ini, termasuk pada periode tertutup. LKS miliknya sendiri tidak ikut dalam cakupan ini, dan akses tersebut tidak memberi hak mengubah data.
 
 ## 7. Rancangan UX untuk mode operate
 

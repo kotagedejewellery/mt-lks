@@ -187,9 +187,7 @@ class PeriodController extends Controller
             )
             ->when(
                 ! $viewer->isAdmin() && ! $personalScope && $viewer->hasRole('leader'),
-                fn ($query) => $query->whereHas('participants', fn ($participants) => $participants
-                    ->where('leader_user_id_snapshot', $viewer->getKey())
-                    ->where('user_id', '!=', $viewer->getKey())),
+                fn ($query) => $query->whereHas('participants', fn ($participants) => $participants->visibleToMentor($viewer)),
             );
         $availableYears = (clone $periodQuery)
             ->selectRaw('EXTRACT(YEAR FROM end_date) AS year')
@@ -212,7 +210,7 @@ class PeriodController extends Controller
                     ? $calculator->calculatePeriod($period)
                     : ($personalScope || ! $viewer->hasRole('leader')
                         ? $calculator->calculatePeriod($period, userId: $viewer->getKey())
-                        : $calculator->calculatePeriod($period, leaderUserId: $viewer->getKey()));
+                        : $calculator->calculatePeriod($period, mentor: $viewer));
 
                 return ['period' => $period, 'scores' => $scores];
             });

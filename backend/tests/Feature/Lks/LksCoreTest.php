@@ -938,66 +938,6 @@ class LksCoreTest extends TestCase
         $this->assertTrue(Hash::check('passwordlama123', $santri->fresh()->password));
     }
 
-    public function test_admin_cannot_create_magang_leader(): void
-    {
-        $admin = $this->userWithRole('admin');
-        $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
-        $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'is_active' => true]);
-
-        $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token')->actingAs($admin)
-            ->postJson(route('api.lks.admin.santri.store'), [
-                'name' => 'Tahap Awal Mentor',
-                'email' => 'magang-leader@example.test',
-                'temporary_password' => 'passwordsementara123',
-                'temporary_password_confirmation' => 'passwordsementara123',
-                'gender' => 'ikhwan',
-                'team_id' => $team->id,
-                'category' => 'magang',
-                'employment_started_on' => now()->subMonth()->toDateString(),
-                'level' => 'leader',
-            ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('category');
-
-        $this->assertDatabaseMissing('users', ['email' => 'magang-leader@example.test']);
-    }
-
-    public function test_admin_cannot_change_magang_to_leader(): void
-    {
-        $admin = $this->userWithRole('admin');
-        $santri = $this->userWithRole('santri', ['name' => 'Peserta Tahap Awal']);
-        $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
-        $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'is_active' => true]);
-        $profile = SantriProfile::query()->create(['user_id' => $santri->id, 'gender' => 'ikhwan', 'department_id' => $department->id, 'team_id' => $team->id, 'category' => 'magang', 'level' => 'staff', 'status' => 'active']);
-
-        $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token')->actingAs($admin)
-            ->patchJson(route('api.lks.admin.santri.update', $profile), [
-                'name' => $santri->name,
-                'email' => $santri->email,
-                'gender' => 'ikhwan',
-                'team_id' => $team->id,
-                'category' => 'magang',
-                'level' => 'leader',
-                'status' => 'active',
-            ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('category');
-    }
-
-    public function test_admin_cannot_assign_magang_as_team_leader(): void
-    {
-        $admin = $this->userWithRole('admin');
-        $magang = $this->userWithRole('leader', ['name' => 'Tahap Awal Lama']);
-        $department = Department::query()->create(['code' => 'OPS', 'name' => 'Operasional', 'is_active' => true]);
-        $team = Team::query()->create(['department_id' => $department->id, 'code' => 'OPS-1', 'name' => 'Operasional Satu', 'is_active' => true]);
-        SantriProfile::query()->create(['user_id' => $magang->id, 'gender' => 'ikhwan', 'department_id' => $department->id, 'team_id' => $team->id, 'category' => 'magang', 'level' => 'leader', 'status' => 'active']);
-
-        $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token')->actingAs($admin)
-            ->patchJson(route('api.lks.admin.teams.update', $team), ['leader_user_id' => $magang->id])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('leader_user_id');
-    }
-
     public function test_activation_requires_both_document_official_names(): void
     {
         $admin = $this->userWithRole('admin');

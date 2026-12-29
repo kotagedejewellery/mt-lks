@@ -121,6 +121,7 @@ Profil LKS yang melekat pada akun.
 | `category` | varchar(100) | `regular` atau `magang`; data lama dibaca sebagai `regular` |
 | `level` | varchar(100) | nullable |
 | `status` | varchar(15) | `active` atau `inactive` |
+| `oversees_department` | boolean | wajib, default `false`; Leader dengan nilai `true` melihat seluruh tim di `department_id` profilnya |
 | `created_at`, `updated_at` | timestamptz | wajib |
 
 > Catatan: konsistensi bahwa leader memiliki peran `leader`, dan bahwa tim selaras dengan departemen bila keduanya terisi, dijaga oleh validasi aplikasi. Kebutuhan organisasi yang lebih ketat dapat ditambahkan setelah aturan sumber datanya disepakati.

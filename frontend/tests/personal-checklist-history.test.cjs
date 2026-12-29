@@ -28,7 +28,7 @@ assert.ok(!beforeStart.includes('Belum dicatat'));
 const unscheduled = context.renderPersonalChecklistResult({ date: '2026-11-30', before_participation: false, activities: [{ name: 'Enam', status: 'not_recorded', scheduled: false }] });
 assert.ok(!unscheduled.includes('Belum dicatat'));
 assert.ok(context.renderPersonalChecklistResult({ date: '2026-11-30', before_participation: true, activities: [] }).includes('sebelum mulai partisipasi'));
-Object.assign(context, { historyScope: 'personal', viewer: { id: 'owner' }, historyParticipantId: '', renderHistoryParticipantDetail: () => 'DETAIL', percentage: () => '0%' });
+Object.assign(context, { mentorScope: () => ({ noun: 'kelompok', members: 'anggota dalam bimbingan Anda' }), historyScope: 'personal', viewer: { id: 'owner' }, historyParticipantId: '', renderHistoryParticipantDetail: () => 'DETAIL', percentage: () => '0%' });
 vm.runInNewContext(source.slice(source.indexOf('function renderHistoryDetail('), source.indexOf('\nasync function loadHistory(')), context);
 const history = context.renderHistoryDetail({ period: { ...period, name: 'Test' }, participants: [{ user_id: 'owner' }], summary: {} });
 assert.ok(!history.includes('Tidak ada anggota dalam cakupan kelompok'));

@@ -137,6 +137,10 @@ class PeriodActivity extends Model
     {
         $genders = $this->isMagang($participant) ? $this->magangApplicableGenders() : $this->applicableGenders();
         $levels = $this->isMagang($participant) ? $this->magangApplicableLevels() : $this->applicableLevels();
+        // Aturan Tahap Awal tidak dibedakan menurut peran: Mentor Tahap Awal mengikuti aturan yang sama dengan Mentee.
+        if ($this->isMagang($participant) && in_array('staff', $levels, true)) {
+            $levels[] = 'leader';
+        }
 
         return $this->isActiveFor($participant)
             && in_array($participant->gender_snapshot, $genders, true)

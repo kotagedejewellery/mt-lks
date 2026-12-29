@@ -17,12 +17,12 @@ class SantriProfile extends Model
 
     protected $fillable = [
         'user_id', 'gender', 'department_id', 'team_id', 'leader_user_id',
-        'category', 'employment_started_on', 'level', 'status',
+        'category', 'employment_started_on', 'level', 'status', 'oversees_department',
     ];
 
     protected function casts(): array
     {
-        return ['employment_started_on' => 'date'];
+        return ['employment_started_on' => 'date', 'oversees_department' => 'boolean'];
     }
 
     public function lksCategoryAt(Carbon|string $date): string

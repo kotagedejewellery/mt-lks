@@ -25,6 +25,8 @@ let documentSignatoriesData = null;
 let documentBrandSignatoriesData = [];
 let documentLogosData = [];
 let recapData = null;
+// Beranda Mentor selalu memakai rekap kelompok periode terkini, terpisah dari pilihan cakupan dan periode di halaman Rekap.
+let leaderDashboardRecap = null;
 let historyData = null;
 let historyRecapData = null;
 let historyScope = 'personal';
@@ -147,7 +149,7 @@ function openView(name, { scroll = true, load = true, syncLocation = true } = {}
   if (!load) return;
   if (['settings', 'organization', 'people', 'periods', 'period-detail', 'activities', 'calendar', 'documents'].includes(name)) loadAdminView(name);
   if (['recap', 'department'].includes(name)) loadRecap();
-  if (['dashboard', 'lks'].includes(name)) loadDashboard({ showProgress: true, reloadRecap: false });
+  if (['dashboard', 'lks'].includes(name)) loadDashboard({ showProgress: true, reloadRecap: name === 'dashboard' && displayRole(viewer?.roles ?? []) === 'leader' && !leaderDashboardRecap });
   if (name === 'history') loadHistory({ showProgress: true });
   if (name === 'account') loadAccount({ showProgress: true });
 }
@@ -295,6 +297,7 @@ document.addEventListener('click', (event) => {
       recapTeamFilter = '';
       recapCategoryFilter = '';
     }
+    if (action.dataset.go === 'recap' && action.closest('[data-role-panel="leader"]')) recapScope = 'team';
     if (action.dataset.go === 'recap' && action.dataset.recapPeriodId) {
       openView('recap', { load: false });
       loadRecap(action.dataset.recapPeriodId);
@@ -1079,11 +1082,18 @@ function renderPersonalRecap() {
   if (personal) renderPersonalSummary(personal);
 }
 
+// Mentor dengan akses pantau brand (misalnya owner) melihat seluruh kelompok di brand-nya, bukan hanya kelompok yang dipimpinnya.
+function mentorScope(user = viewer) {
+  return user?.identity?.oversees_department
+    ? { noun: 'brand', members: 'peserta di brand Anda' }
+    : { noun: 'kelompok', members: 'anggota dalam bimbingan Anda' };
+}
+
 function renderRoleTrend(role) {
   const isLeader = role === 'leader';
-  const title = isLeader ? 'Tren rata-rata kelompok' : 'Tren nilai pribadi';
+  const title = isLeader ? `Tren rata-rata ${mentorScope().noun}` : 'Tren nilai pribadi';
   const description = isLeader
-    ? 'Rata-rata anggota dalam bimbingan Anda pada enam periode terakhir.'
+    ? `Rata-rata ${mentorScope().members} pada enam periode terakhir.`
     : 'Perubahan nilai akhir Anda pada enam periode terakhir.';
   if (roleTrendError) return `<section class="report-trend role-trend"><div class="section-head"><div><h2>${title}</h2><p>${description}</p></div></div><p class="report-trend-empty">${escapeHtml(roleTrendError)} <button class="text-button" type="button" data-retry-role-trend>Coba lagi</button></p></section>`;
   if (roleTrendData.length < 2) return `<section class="report-trend role-trend"><div class="section-head"><div><h2>${title}</h2><p>${description}</p></div></div><p class="report-trend-empty">Tren akan tersedia setelah terdapat minimal dua periode LKS dalam cakupan Anda.</p></section>`;
@@ -1152,10 +1162,12 @@ function renderAdminAnnualMatrix() {
 }
 
 function renderRoleDashboard() {
-  if (!viewer || !recapData) return;
+  if (!viewer) return;
   const role = displayRole(viewer.roles ?? []);
+  const source = role === 'leader' ? leaderDashboardRecap : recapData;
+  if (!source) return;
   const dashboard = document.querySelector(`[data-role-panel="${role}"]`);
-  let { period, participants, summary } = recapData;
+  let { period, participants, summary } = source;
 
   if (role === 'santri') {
     const trendPanel = dashboard.querySelector('[data-personal-trend]');
@@ -1165,7 +1177,8 @@ function renderRoleDashboard() {
 
   if (role === 'leader') {
     const teamNames = [...new Set(participants.map((participant) => participant.team).filter(Boolean))];
-    const teamLabel = teamNames.length ? teamNames.map(teamDisplayName).join(', ') : 'Anggota dalam bimbingan Anda';
+    const scope = mentorScope();
+    const teamLabel = teamNames.length ? teamNames.map(teamDisplayName).join(', ') : `Belum ada ${scope.members}`;
     const categorySummary = ['regular', 'magang'].map((category) => {
       const count = participants.filter((participant) => lksCategory(participant) === category).length;
       return count ? `${count} ${lksCategoryLabel(category)}` : '';
@@ -1184,11 +1197,11 @@ function renderRoleDashboard() {
       return `<button class="leader-priority-row" type="button" data-go="recap" data-recap-member="${escapeHtml(participant.participant_id)}"><span class="person-initials tone-${['one', 'two', 'three', 'four'][index % 4]}">${escapeHtml(initials(participant.name))}</span><span><strong>${escapeHtml(participant.name)}</strong><small>${escapeHtml(priorityNames || participant.team || 'Buka rekap untuk rincian')}, ${lksCategoryLabel(lksCategory(participant))}</small></span><span class="leader-priority-score"><strong>${percentage(participant.final_percentage)}</strong><small>Kurang ${percentage(attentionGap(participant))}</small></span>${statusBadge(participantStatus(participant))}</button>`;
     }).join('');
     const priorityEmpty = !participants.length
-      ? 'Belum ada anggota dalam bimbingan Anda pada periode ini.'
+      ? `Belum ada ${scope.members} pada periode ini.`
       : 'Semua anggota sudah mencapai ambang pada periode ini.';
     const priorityPanel = `<section class="priority-panel"><div class="section-head"><div><h2>Perlu perhatian</h2><p class="supporting-copy">Urut dari selisih menuju ambang terbesar agar tindak lanjut lebih terarah.</p></div></div><div class="leader-priority-list">${priorityRows || `<p class="muted">${priorityEmpty}</p>`}</div></section>`;
-    const teamPanel = `<section class="leader-team-panel" aria-labelledby="leader-team-title"><div class="section-head"><div><h2 id="leader-team-title">Capaian anggota</h2><p class="supporting-copy">Garis penanda menunjukkan ambang pribadi setiap anggota. Komposisi: ${escapeHtml(categorySummary)}.</p></div><button class="text-button" type="button" data-go="recap">Lihat rincian</button></div><div class="leader-team-list" role="list">${memberRows || '<p class="muted">Belum ada anggota dalam bimbingan Anda pada periode ini.</p>'}</div></section>`;
-    dashboard.innerHTML = `${dashboardNotice('Ringkasan kelompok', `${period.name}, ${teamLabel}.`, '<button class="primary-button" type="button" data-go="recap">Buka rekap</button>')}<section class="leader-overview leader-overview-metrics"><article><p>Anggota aktif</p><strong>${summary.participant_count}</strong><small>${escapeHtml(categorySummary)}</small></article><article><p>Rata-rata kelompok</p><strong>${percentage(summary.average_percentage)}</strong><small>Capaian seluruh anggota</small></article><article><p>Sudah tuntas</p><strong>${summary.tuntas_count}</strong><small>${summary.participant_count ? percentage((summary.tuntas_count / summary.participant_count) * 100) : '0%'} anggota</small></article><article><p>Perlu perhatian</p><strong>${needingAttention.length}</strong><small>Belum mencapai ambang</small></article></section>${priorityPanel}${teamPanel}${renderRoleTrend('leader')}`;
+    const teamPanel = `<section class="leader-team-panel" aria-labelledby="leader-team-title"><div class="section-head"><div><h2 id="leader-team-title">Capaian anggota</h2><p class="supporting-copy">Garis penanda menunjukkan ambang pribadi setiap anggota. Komposisi: ${escapeHtml(categorySummary)}.</p></div><button class="text-button" type="button" data-go="recap">Lihat rincian</button></div><div class="leader-team-list" role="list">${memberRows || `<p class="muted">Belum ada ${scope.members} pada periode ini.</p>`}</div></section>`;
+    dashboard.innerHTML = `${dashboardNotice(`Ringkasan ${scope.noun}`, `${period.name}, ${teamLabel}.`, '<button class="primary-button" type="button" data-go="recap">Buka rekap</button>')}<section class="leader-overview leader-overview-metrics"><article><p>Anggota aktif</p><strong>${summary.participant_count}</strong><small>${escapeHtml(categorySummary)}</small></article><article><p>Rata-rata ${scope.noun}</p><strong>${percentage(summary.average_percentage)}</strong><small>Capaian seluruh anggota</small></article><article><p>Sudah tuntas</p><strong>${summary.tuntas_count}</strong><small>${summary.participant_count ? percentage((summary.tuntas_count / summary.participant_count) * 100) : '0%'} anggota</small></article><article><p>Perlu perhatian</p><strong>${needingAttention.length}</strong><small>Belum mencapai ambang</small></article></section>${priorityPanel}${teamPanel}${renderRoleTrend('leader')}`;
     const memberOrder = [...participants].sort((left, right) => attentionGap(right) - attentionGap(left));
     dashboard.querySelectorAll('.leader-team-row').forEach((row, index) => {
       const note = participationStartNote(memberOrder[index], period);
@@ -1280,7 +1293,7 @@ function downloadHistoryStatement() {
     ['Periode', 'Mulai', 'Berakhir', 'Jumlah anggota', 'Rata-rata capaian (%)'],
     ...periods.map((period) => [period.name, period.start_date, period.end_date, period.statement?.participant_count ?? 0, csvPercentageNumber(period.statement?.average_percentage)]),
   ];
-  downloadCsv(rows, `rekap-lks-kelompok-${historyYear}.csv`, { rawNumbers: true });
+  downloadCsv(rows, `rekap-lks-${mentorScope().noun}-${historyYear}.csv`, { rawNumbers: true });
   showToast('Rekap tahunan kelompok berhasil diunduh');
 }
 
@@ -1316,11 +1329,11 @@ function renderHistory() {
   const panel = document.querySelector('[data-view-panel="history"]');
   const isLeader = viewer?.roles?.includes('leader');
   const viewingTeam = isLeader && historyScope === 'team';
-  const title = viewingTeam ? 'Riwayat kelompok' : 'Riwayat LKS saya';
+  const title = viewingTeam ? `Riwayat ${mentorScope().noun}` : 'Riwayat LKS saya';
   const description = viewingTeam
-    ? 'Rekap periode tertutup untuk anggota dalam bimbingan Anda. Data dan aturan periode tetap tersimpan.'
+    ? `Rekap periode tertutup untuk ${mentorScope().members}. Data dan aturan periode tetap tersimpan.`
     : 'Riwayat hanya memuat periode yang sudah ditutup. Data dan aturan periode tersebut tetap tersimpan.';
-  const scopeToggle = isLeader ? `<nav class="history-scope-toggle" aria-label="Cakupan riwayat"><button class="filter-pill${viewingTeam ? ' is-on' : ''}" type="button" data-history-scope="team" aria-pressed="${viewingTeam}">Riwayat kelompok</button><button class="filter-pill${viewingTeam ? '' : ' is-on'}" type="button" data-history-scope="personal" aria-pressed="${!viewingTeam}">LKS saya</button></nav>` : '';
+  const scopeToggle = isLeader ? `<nav class="history-scope-toggle" aria-label="Cakupan riwayat"><button class="filter-pill${viewingTeam ? ' is-on' : ''}" type="button" data-history-scope="team" aria-pressed="${viewingTeam}">Riwayat ${mentorScope().noun}</button><button class="filter-pill${viewingTeam ? '' : ' is-on'}" type="button" data-history-scope="personal" aria-pressed="${!viewingTeam}">LKS saya</button></nav>` : '';
   const activePeriodNotice = !viewingTeam && activePeriod?.status === 'active'
     ? `<p class="history-active-period">Periode aktif: <strong>${escapeHtml(activePeriod.name)}</strong> masih berjalan. <button class="text-button" type="button" data-go="recap">Buka Rekap saya</button></p>`
     : '';
@@ -1331,10 +1344,10 @@ function renderHistory() {
 
   if (!historyData.length) {
     const emptyMessage = viewingTeam
-      ? 'Belum ada periode tertutup yang memiliki anggota dalam bimbingan Anda.'
+      ? `Belum ada periode tertutup yang memiliki ${mentorScope().members}.`
       : 'Periode LKS Anda yang sudah ditutup akan tersimpan di sini.';
     const emptyAction = viewingTeam
-      ? '<button class="primary-button" type="button" data-go="recap">Buka rekap kelompok</button>'
+      ? `<button class="primary-button" type="button" data-go="recap">Buka rekap ${mentorScope().noun}</button>`
       : activePeriodNotice
         ? ''
         : '<button class="primary-button" type="button" data-go="lks">Buka Aktivitas Ibadah Saya</button>';
@@ -1346,7 +1359,7 @@ function renderHistory() {
   const selected = historyRecapData?.period?.id ?? historyDetailPeriodId;
   const years = historyYears.length ? historyYears : [...new Set(historyData.map((period) => String(period.start_date).slice(0, 4)))];
   const yearControl = years.length > 1 ? `<label class="history-year-select">Tahun riwayat<select data-history-year>${years.map((year) => `<option value="${year}"${year === historyYear ? ' selected' : ''}>${year}</option>`).join('')}</select></label>` : '';
-  const annualStatement = viewingTeam ? `<section class="annual-lks-statement"><div><h3>Rekap capaian kelompok ${escapeHtml(historyYear)}</h3><p>Rata-rata capaian anggota dalam bimbingan Anda pada setiap periode tertutup.</p></div><button class="text-button" type="button" data-download-history-statement>Unduh CSV kelompok</button><div class="annual-lks-statement-list">${periods.map((period) => {
+  const annualStatement = viewingTeam ? `<section class="annual-lks-statement"><div><h3>Rekap capaian ${mentorScope().noun} ${escapeHtml(historyYear)}</h3><p>Rata-rata capaian ${mentorScope().members} pada setiap periode tertutup.</p></div><button class="text-button" type="button" data-download-history-statement>Unduh CSV ${mentorScope().noun}</button><div class="annual-lks-statement-list">${periods.map((period) => {
     const detail = `${period.statement?.participant_count ?? 0} anggota`;
     return `<button type="button" data-history-period="${escapeHtml(period.id)}"><span><strong>${escapeHtml(period.name)}</strong><small>${formatDate(period.start_date, true)} - ${formatDate(period.end_date, true)}</small></span><span><strong>${percentage(period.statement?.average_percentage)}</strong><small>${detail}</small></span></button>`;
   }).join('')}</div></section>` : '';
@@ -1455,7 +1468,7 @@ function renderHistoryDetail(data) {
   }
   const teamMembers = !personal ? [...participants].sort((left, right) => Number(left.final_percentage) - Number(right.final_percentage) || left.name.localeCompare(right.name, 'id')) : [];
   const selectedMember = teamMembers.find((participant) => participant.participant_id === historyParticipantId) ?? teamMembers[0] ?? null;
-  const teamScore = `<div class="history-score"><span>Ringkasan kelompok</span><strong>${summary.participant_count}</strong><small>${summary.tuntas_count} tuntas, ${summary.belum_tuntas_count} belum tuntas, rata-rata ${percentage(summary.average_percentage)}</small></div>`;
+  const teamScore = `<div class="history-score"><span>Ringkasan ${mentorScope().noun}</span><strong>${summary.participant_count}</strong><small>${summary.tuntas_count} tuntas, ${summary.belum_tuntas_count} belum tuntas, rata-rata ${percentage(summary.average_percentage)}</small></div>`;
   const memberPicker = teamMembers.length ? `<section class="history-team-members"><div class="section-head"><div><h3>Capaian anggota</h3><p class="supporting-copy">Pilih anggota untuk meninjau capaian dan arahan akhirnya.</p></div></div><label class="history-member-select">Anggota<select data-history-participant-select>${teamMembers.map((participant) => `<option value="${escapeHtml(participant.participant_id)}"${participant.participant_id === selectedMember?.participant_id ? ' selected' : ''}>${escapeHtml(participant.name)}, ${percentage(participant.final_percentage)}</option>`).join('')}</select></label><div class="history-member-list" role="list">${teamMembers.map((participant) => `<button class="history-member-row${participant.participant_id === selectedMember?.participant_id ? ' is-selected' : ''}" type="button" role="listitem" data-history-participant="${escapeHtml(participant.participant_id)}" aria-pressed="${participant.participant_id === selectedMember?.participant_id}"><span><strong>${escapeHtml(participant.name)}</strong><small>${escapeHtml(participant.team ?? 'Tanpa kelompok')}, ambang ${percentage(participant.passing_threshold)}</small></span><span><strong>${percentage(participant.final_percentage)}</strong>${statusBadge(participantStatus(participant))}</span></button>`).join('')}</div></section>` : '<p class="history-empty-detail">Tidak ada anggota dalam cakupan kelompok pada periode ini.</p>';
   const participantDetail = personal
     ? renderHistoryParticipantDetail(personal, { includeExport: true })
@@ -1559,12 +1572,12 @@ function renderRecapUnavailable(message) {
   const isAdmin = viewer?.roles?.includes('admin');
   const isLeader = viewer?.roles?.includes('leader');
   const personalScope = !isAdmin && (!isLeader || recapScope === 'personal');
-  const title = isAdmin ? 'Rekap belum tersedia' : personalScope ? 'Rekap saya belum tersedia' : 'Rekap kelompok belum tersedia';
+  const title = isAdmin ? 'Rekap belum tersedia' : personalScope ? 'Rekap saya belum tersedia' : `Rekap ${mentorScope().noun} belum tersedia`;
   const detail = isAdmin
     ? 'Belum ada periode aktif atau tertutup yang dapat direkap.'
     : personalScope
     ? 'Belum ada periode aktif atau tertutup yang terkait dengan LKS Anda.'
-    : 'Belum ada anggota dalam bimbingan Anda pada periode aktif atau tertutup.';
+    : `Belum ada ${mentorScope().members} pada periode aktif atau tertutup.`;
   document.querySelector('[data-view-panel="recap"]').innerHTML = `<div class="page-intro"><div><h2>${title}</h2><p>${safeMessage}</p></div><button class="text-button" type="button" data-retry-recap>Coba lagi</button></div><p class="empty-search">${detail}</p>`;
   document.querySelector('[data-view-panel="department"]').innerHTML = `<div class="page-intro"><div><h2>Capaian brand</h2><p>${safeMessage}</p></div></div><p class="empty-search">Coba lagi setelah periode dan peserta tersedia.</p>`;
 }
@@ -2030,11 +2043,11 @@ function renderRecapViews() {
   if (recapMemberFocus && !focusedParticipant) recapMemberFocus = '';
   const focusNotice = focusedParticipant ? `<p class="recap-focus-note">Menampilkan ${escapeHtml(focusedParticipant.name)}. <button class="text-button" type="button" data-clear-recap-member>Tampilkan semua</button></p>` : '';
   const recapSummary = recapSummaryMarkup(period, participants, personalScope, recapCategoryFilter);
-  const title = isAdmin ? 'Perkembangan anggota' : personalScope ? 'Rekap saya' : 'Perkembangan kelompok';
+  const title = isAdmin ? 'Perkembangan anggota' : personalScope ? 'Rekap saya' : `Perkembangan ${mentorScope().noun}`;
   const description = personalScope
     ? `${period.name}. Nilai, aktivitas, dan arahan LKS Anda.`
-    : isAdmin ? `${period.name}. Rekap seluruh peserta lintas brand.` : `${period.name}. Rekap anggota dalam bimbingan Anda.`;
-  const scopeToggle = isLeader ? `<nav class="history-scope-toggle recap-scope-toggle" aria-label="Cakupan rekap"><button class="filter-pill${personalScope ? '' : ' is-on'}" type="button" data-recap-scope="team" aria-pressed="${!personalScope}">Kelompok saya</button><button class="filter-pill${personalScope ? ' is-on' : ''}" type="button" data-recap-scope="personal" aria-pressed="${personalScope}">LKS saya</button></nav>` : '';
+    : isAdmin ? `${period.name}. Rekap seluruh peserta lintas brand.` : `${period.name}. Rekap ${mentorScope().members}.`;
+  const scopeToggle = isLeader ? `<nav class="history-scope-toggle recap-scope-toggle" aria-label="Cakupan rekap"><button class="filter-pill${personalScope ? '' : ' is-on'}" type="button" data-recap-scope="team" aria-pressed="${!personalScope}">${mentorScope().noun === 'brand' ? 'Brand saya' : 'Kelompok saya'}</button><button class="filter-pill${personalScope ? ' is-on' : ''}" type="button" data-recap-scope="personal" aria-pressed="${personalScope}">LKS saya</button></nav>` : '';
   const periodState = period.status === 'closed' ? '<p class="recap-period-state"><span class="status status-closed">Periode ditutup</span> Data final dan capaian tidak dapat diubah.</p>' : '';
   const pageActions = scopeToggle ? `<div class="recap-page-actions">${scopeToggle}</div>` : '';
   const filters = personalScope ? '' : `<div class="recap-filter-toolbar" role="search" aria-label="Cari dan filter anggota"><label class="search-field"><svg aria-hidden="true"><use href="#icon-search"/></svg><span class="sr-only">Cari anggota</span><input id="member-search" type="search" aria-label="Cari anggota" placeholder="Cari nama anggota" /></label><label class="recap-filter-control">Periode<select data-recap-period>${periodOptions}</select></label>${departmentFilter}${teamFilter}<label class="recap-filter-control">Status<select data-recap-status-select><option value="all">Semua status</option><option value="perlu_perhatian">Perlu perhatian</option><option value="belum_mulai">Belum mulai</option><option value="tuntas">Tuntas</option></select></label><label class="recap-filter-control">Gender<select data-recap-gender-select><option value="all">Semua gender</option><option value="ikhwan">Ikhwan</option><option value="akhwat">Akhwat</option></select></label><button class="text-button recap-filter-reset" type="button" data-reset-recap-filters disabled>Reset filter</button></div>`;
@@ -2098,6 +2111,7 @@ async function loadRecap(periodId = '', { showProgress = true, scope = viewer?.r
     if (requestId !== recapRequest) return;
     recapData = (await response.json()).data;
     recapPeriods = recapData.periods ?? [recapData.period];
+    if (scope === 'team' && recapData.period.id === recapPeriods[0]?.id) leaderDashboardRecap = recapData;
     if (trendResponse?.ok) {
       const trendPayload = await trendResponse.json();
       departmentTrendData = trendPayload.data ?? [];
@@ -2121,8 +2135,9 @@ async function loadRecap(periodId = '', { showProgress = true, scope = viewer?.r
   } catch (error) {
     if (requestId !== recapRequest || error.name === 'AbortError') return;
     recapData = null;
+    if (scope === 'team' && !periodId) leaderDashboardRecap = null;
     renderRecapUnavailable(error.message || 'Data rekap belum dapat dimuat.');
-    renderUnavailableDashboard(error.message || 'Data rekap belum dapat dimuat.');
+    if (!leaderDashboardRecap) renderUnavailableDashboard(error.message || 'Data rekap belum dapat dimuat.');
   } finally {
     if (requestId === recapRequest && showProgress) hidePageProgress();
   }
@@ -2365,6 +2380,7 @@ function syncNavGroups(role) {
 function applyViewerIdentity(currentViewer) {
   const roles = currentViewer.roles ?? [];
   recapScope = roles.includes('leader') ? 'team' : 'personal';
+  leaderDashboardRecap = null;
   if (!hasConfiguredRole(roles)) {
     setAccountIdentity(currentViewer.name, 'Akses belum dikonfigurasi');
     navButtons.forEach((button) => { button.hidden = !['dashboard', 'account'].includes(button.dataset.view); });
@@ -2386,6 +2402,9 @@ function applyViewerIdentity(currentViewer) {
   navButtons.forEach((button) => {
     button.hidden = !canView(button.dataset.view, roles);
   });
+  const mentorNoun = mentorScope(currentViewer).noun;
+  document.querySelector('#nav-group-kelompok').textContent = mentorNoun === 'brand' ? 'Brand' : 'Kelompok';
+  document.querySelector('[aria-labelledby="nav-group-kelompok"] [data-view="recap"] span').textContent = `Rekap ${mentorNoun}`;
   syncNavGroups(role);
   document.querySelectorAll('[data-view="recap"] span').forEach((label) => {
     // Menu samping memberi label rekap sendiri per peran (Rekap peserta, Rekap kelompok, Rekap saya).
@@ -3011,7 +3030,7 @@ function brandThresholdSummary(period) {
 
 function magangAudiencePicker(genders = ['ikhwan', 'akhwat'], genderField = 'magang_applicable_genders') {
   const selectedGenders = ruleList(genders, ['ikhwan', 'akhwat']);
-  return `<fieldset class="activity-audience-picker"><legend>Jenis kelamin peserta</legend><span><label><input type="checkbox" name="${genderField}" value="ikhwan"${selectedGenders.includes('ikhwan') ? ' checked' : ''}> Ikhwan</label><label><input type="checkbox" name="${genderField}" value="akhwat"${selectedGenders.includes('akhwat') ? ' checked' : ''}> Akhwat</label></span><small>Berlaku untuk seluruh peserta Tahap Awal (Mentee).</small></fieldset>`;
+  return `<fieldset class="activity-audience-picker"><legend>Jenis kelamin peserta</legend><span><label><input type="checkbox" name="${genderField}" value="ikhwan"${selectedGenders.includes('ikhwan') ? ' checked' : ''}> Ikhwan</label><label><input type="checkbox" name="${genderField}" value="akhwat"${selectedGenders.includes('akhwat') ? ' checked' : ''}> Akhwat</label></span><small>Berlaku untuk seluruh peserta Tahap Awal, baik Mentee maupun Mentor.</small></fieldset>`;
 }
 
 function parseHolidayImportEntries(value) {
@@ -3215,7 +3234,7 @@ function renderAdminView(name) {
       const categoryDetail = profile.employment_started_on
         ? `${profile.category === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan'}, mulai ${formatDate(profile.employment_started_on, true)}`
         : `${profile.category === 'magang' ? 'Tahap Awal' : 'Tahap Lanjutan'}, perlu tanggal mulai mentoring`;
-      return `<div class="admin-record-row people-record-row" role="row"><span role="cell"><strong>${escapeHtml(profile.user.name)}</strong><small>${escapeHtml(profile.user.email)}</small></span><span role="cell"><strong>${escapeHtml(profile.department?.name ?? 'Tanpa brand')}</strong><small>Kelompok: ${escapeHtml(profile.team?.name ?? 'Belum ditetapkan')}, Mentor: ${escapeHtml(profile.team?.leader?.name ?? 'Belum ditetapkan')}</small></span><span role="cell">${accountIsActive ? 'Aktif' : 'Nonaktif'}, ${profile.level === 'leader' ? 'Mentor' : 'Mentee'}<small class="${profile.employment_started_on ? '' : 'employment-date-missing'}">${categoryDetail}</small></span><span role="cell"><button class="text-button organization-row-action" type="button" data-open-admin-modal="santri-edit" data-santri-id="${escapeHtml(profile.user_id)}">Edit</button>${passwordResetAction}<button class="text-button organization-row-action" type="button" data-delete-resource="santri" data-resource-id="${escapeHtml(profile.user_id)}" data-resource-name="${escapeHtml(profile.user.name)}">Hapus</button></span></div>`;
+      return `<div class="admin-record-row people-record-row" role="row"><span role="cell"><strong>${escapeHtml(profile.user.name)}</strong><small>${escapeHtml(profile.user.email)}</small></span><span role="cell"><strong>${escapeHtml(profile.department?.name ?? 'Tanpa brand')}</strong><small>Kelompok: ${escapeHtml(profile.team?.name ?? 'Belum ditetapkan')}, Mentor: ${escapeHtml(profile.team?.leader?.name ?? 'Belum ditetapkan')}</small></span><span role="cell">${accountIsActive ? 'Aktif' : 'Nonaktif'}, ${profile.level === 'leader' ? 'Mentor' : 'Mentee'}${profile.oversees_department ? ', pantau brand' : ''}<small class="${profile.employment_started_on ? '' : 'employment-date-missing'}">${categoryDetail}</small></span><span role="cell"><button class="text-button organization-row-action" type="button" data-open-admin-modal="santri-edit" data-santri-id="${escapeHtml(profile.user_id)}">Edit</button>${passwordResetAction}<button class="text-button organization-row-action" type="button" data-delete-resource="santri" data-resource-id="${escapeHtml(profile.user_id)}" data-resource-name="${escapeHtml(profile.user.name)}">Hapus</button></span></div>`;
     }).join('');
     const missingEmploymentStartDateFilter = missingEmploymentStartDateCount || peopleFilters.needsEmploymentStartedOn
       ? `<button class="people-data-quality-filter${peopleFilters.needsEmploymentStartedOn ? ' is-on' : ''}" type="button" data-toggle-people-missing-employment aria-pressed="${peopleFilters.needsEmploymentStartedOn}">Tanggal mulai mentoring belum diisi <span>${missingEmploymentStartDateCount} data</span></button>`
@@ -3545,6 +3564,7 @@ async function submitAdminForm(form) {
       }
     }
   }
+  if (type === 'santri' || type === 'santri-edit') payload.oversees_department = payload.level === 'leader' && form.elements.oversees_department.checked;
   if (type === 'santri-edit') {
     endpoint = `/admin/santri/${form.dataset.santriId}`;
     method = 'PATCH';
@@ -4022,21 +4042,23 @@ function syncMagangJobLevel(form) {
   const level = form?.querySelector('[name="level"]');
   if (!employmentStartedOn || !level) return;
 
-  const leaderOption = level.querySelector('option[value="leader"]');
   const startedOn = employmentStartedOn.value;
-  const category = employmentCategoryForDate(startedOn);
-  const isMagang = category === 'magang';
-  if (leaderOption) leaderOption.disabled = isMagang;
-  if (isMagang && level.value === 'leader') level.value = 'staff';
+  const isMagang = employmentCategoryForDate(startedOn) === 'magang';
+  const oversight = form.querySelector('[data-brand-oversight]');
+  if (oversight) oversight.hidden = level.value !== 'leader';
 
   const existingNote = form.querySelector('[data-magang-leader-note]');
   const note = !startedOn
     ? 'Tanggal belum diisi; kategori lama dipertahankan sampai tanggal mulai mentoring dilengkapi.'
     : isMagang
-      ? 'Saat ini Tahap Awal; Tahap Awal hanya dapat menjadi Mentee.'
+      ? 'Saat ini Tahap Awal. Mentor Tahap Awal memakai aktivitas dan target Tahap Awal dengan ambang Mentor.'
       : 'Saat ini Tahap Lanjutan; Mentor dapat dipilih bila sesuai struktur Kelompok.';
   if (existingNote) existingNote.textContent = note;
   else level.insertAdjacentHTML('afterend', `<small data-magang-leader-note>${note}</small>`);
+}
+
+function brandOversightField(checked = false) {
+  return `<div data-brand-oversight hidden><label class="admin-modal-checkbox"><input type="checkbox" name="oversees_department"${checked ? ' checked' : ''}> Lihat semua kelompok di brand ini</label><small>Untuk owner. Akses hanya melihat dashboard, rekap, dan riwayat; brand lain tetap tertutup.</small></div>`;
 }
 
 function employmentCategoryForDate(startedOn) {
@@ -4051,7 +4073,7 @@ function employmentCategoryForDate(startedOn) {
 }
 
 document.addEventListener('change', (event) => {
-  if (!event.target.matches('[data-admin-form="santri"] [name="employment_started_on"], [data-admin-form="santri-edit"] [name="employment_started_on"]')) return;
+  if (!event.target.matches('[data-admin-form="santri"] [name="employment_started_on"], [data-admin-form="santri-edit"] [name="employment_started_on"], [data-admin-form="santri"] [name="level"], [data-admin-form="santri-edit"] [name="level"]')) return;
   syncMagangJobLevel(event.target.form);
 });
 
@@ -4059,7 +4081,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   const organization = organizationData ?? { departments: [], department_options: [], santri: [], santri_options: [], team_leader_options: [] };
   const configuration = configurationData ?? { periods: [], period_options: [], activities: [], activity_options: [] };
   const departmentOptions = organization.department_options ?? organization.departments;
-  const teams = departmentOptions.flatMap((department) => department.teams.map((team) => ({ ...team, name: `${department.name} — ${team.name}` })));
+  const teams = departmentOptions.flatMap((department) => department.teams.map((team) => ({ ...team, team_name: team.name, name: `${department.name} — ${team.name}` })));
   const selectedDepartment = departmentOptions.find((department) => department.id === departmentId);
   const selectedTeam = teams.find((team) => team.id === departmentId);
   const periodOptions = configuration.period_options ?? configuration.periods;
@@ -4111,7 +4133,7 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
     } : null,
     'team-edit': selectedTeam ? {
       title: `Kelola kelompok, ${escapeHtml(selectedTeam.name)}`, description: 'Pilih satu Mentor Kelompok agar seluruh anggota mengikuti akses dan catatan LKS yang sama. Anggota tidak perlu ditempatkan ulang di sini.', submitLabel: 'Simpan perubahan',
-      fields: `<label>Kode<input name="code" maxlength="30" value="${escapeHtml(selectedTeam.code)}" required></label><label>Nama kelompok<input name="name" maxlength="100" value="${escapeHtml(selectedTeam.name)}" required></label><label>Mentor Kelompok<select name="leader_user_id">${adminOptions(teamLeaderOptions, selectedTeam.leader_user_id ?? '')}</select><small>Pilih Peserta aktif dengan peran Mentor dari kelompok ini.</small></label><label class="admin-modal-checkbox"><input type="checkbox" name="is_active"${selectedTeam.is_active ? ' checked' : ''}> Kelompok aktif</label>`,
+      fields: `<label>Kode<input name="code" maxlength="30" value="${escapeHtml(selectedTeam.code)}" required></label><label>Nama kelompok<input name="name" maxlength="100" value="${escapeHtml(selectedTeam.team_name)}" required></label><label>Mentor Kelompok<select name="leader_user_id">${adminOptions(teamLeaderOptions, selectedTeam.leader_user_id ?? '')}</select><small>Pilih Peserta aktif dengan peran Mentor dari kelompok ini.</small></label><label class="admin-modal-checkbox"><input type="checkbox" name="is_active"${selectedTeam.is_active ? ' checked' : ''}> Kelompok aktif</label>`,
     } : null,
     santri: {
       title: selectedTeam ? `Tambah Peserta Baru ke ${escapeHtml(teamDisplayName(selectedTeam.name))}` : 'Tambah Peserta', description: selectedTeam ? 'Form ini membuat akun Peserta yang sama dengan menu Data Peserta. Penempatannya mengikuti Kelompok yang dipilih dari Struktur Organisasi.' : 'Pilih Kelompok untuk akun baru. Brand dan Mentor Kelompok akan mengikuti pilihan tersebut secara otomatis.', submitLabel: 'Buat akun Peserta',
@@ -4195,11 +4217,11 @@ function openAdminFormModal(type, departmentId = '', returnView = '', activityRu
   }
   if (type === 'santri') {
     definitions.santri.description = 'Tanggal mulai mentoring menentukan Tahap Mentoring otomatis: tiga bulan pertama Tahap Awal, lalu Tahap Lanjutan. Brand dan Mentor Kelompok mengikuti pilihan Kelompok.';
-    definitions.santri.fields = `<label>Nama<input name="name" maxlength="150" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password sementara<input type="password" name="temporary_password" minlength="8" maxlength="255" autocomplete="new-password" required><small>Minimal 8 karakter dengan huruf besar-kecil, angka, dan simbol.</small></label><label>Konfirmasi password sementara<input type="password" name="temporary_password_confirmation" minlength="8" maxlength="255" autocomplete="new-password" required></label><div class="admin-modal-inline-fields"><label>Gender<select name="gender" required><option value="ikhwan">Ikhwan</option><option value="akhwat">Akhwat</option></select></label><label>Tanggal mulai mentoring<input type="date" name="employment_started_on" max="${todayIso()}" required><small>Tiga bulan pertama memakai aturan Tahap Awal.</small></label></div>${santriTeamField}<label>Peran<select name="level" required><option value="staff" selected>Mentee</option><option value="leader">Mentor</option></select><small>Tahap Awal hanya dapat menjadi Mentee. Untuk menetapkan Mentor Kelompok, gunakan menu Kelola kelompok.</small></label>`;
+    definitions.santri.fields = `<label>Nama<input name="name" maxlength="150" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password sementara<input type="password" name="temporary_password" minlength="8" maxlength="255" autocomplete="new-password" required><small>Minimal 8 karakter dengan huruf besar-kecil, angka, dan simbol.</small></label><label>Konfirmasi password sementara<input type="password" name="temporary_password_confirmation" minlength="8" maxlength="255" autocomplete="new-password" required></label><div class="admin-modal-inline-fields"><label>Gender<select name="gender" required><option value="ikhwan">Ikhwan</option><option value="akhwat">Akhwat</option></select></label><label>Tanggal mulai mentoring<input type="date" name="employment_started_on" max="${todayIso()}" required><small>Tiga bulan pertama memakai aturan Tahap Awal.</small></label></div>${santriTeamField}<label>Peran<select name="level" required><option value="staff" selected>Mentee</option><option value="leader">Mentor</option></select><small>Untuk menetapkan Mentor Kelompok, gunakan menu Kelola kelompok.</small></label>${brandOversightField()}`;
   }
   if (type === 'santri-edit' && selectedProfile) {
     definitions['santri-edit'].description = `Tanggal mulai mentoring menentukan Tahap Mentoring otomatis untuk snapshot periode berikutnya. Riwayat periode berjalan dan tertutup tetap utuh.${passwordResetHistory}${passwordResetLinkRequestHistory}`;
-    definitions['santri-edit'].fields = `<label>Nama<input name="name" maxlength="150" autocomplete="name" value="${escapeHtml(selectedProfile.user.name)}" required></label><label>Email<input type="email" name="email" autocomplete="email" value="${escapeHtml(selectedProfile.user.email)}" required></label><div class="admin-modal-inline-fields"><label>Gender<select name="gender" required><option value="ikhwan"${selectedProfile.gender === 'ikhwan' ? ' selected' : ''}>Ikhwan</option><option value="akhwat"${selectedProfile.gender === 'akhwat' ? ' selected' : ''}>Akhwat</option></select></label><label>Tanggal mulai mentoring<input type="date" name="employment_started_on" max="${todayIso()}" value="${escapeHtml(dateInputValue(selectedProfile.employment_started_on))}"><small>${selectedProfile.current_lks_category === 'magang' ? 'Saat ini Tahap Awal.' : 'Saat ini Tahap Lanjutan.'} Kosongkan hanya untuk mempertahankan data lama tanpa tanggal.</small></label></div><label>Kelompok<select name="team_id" required>${adminOptions(teams.filter((team) => team.is_active), selectedProfile.team_id)}</select><small>Mentor Kelompok diatur dari pengaturan Kelompok.</small></label><label>Peran<select name="level" required><option value="staff"${selectedJobLevel === 'staff' ? ' selected' : ''}>Mentee</option><option value="leader"${selectedJobLevel === 'leader' ? ' selected' : ''}>Mentor</option></select></label><label>Status akun<select name="status" required><option value="active"${selectedProfile.status === 'active' ? ' selected' : ''}>Aktif</option><option value="inactive"${selectedProfile.status === 'inactive' ? ' selected' : ''}>Nonaktif</option></select></label>`;
+    definitions['santri-edit'].fields = `<label>Nama<input name="name" maxlength="150" autocomplete="name" value="${escapeHtml(selectedProfile.user.name)}" required></label><label>Email<input type="email" name="email" autocomplete="email" value="${escapeHtml(selectedProfile.user.email)}" required></label><div class="admin-modal-inline-fields"><label>Gender<select name="gender" required><option value="ikhwan"${selectedProfile.gender === 'ikhwan' ? ' selected' : ''}>Ikhwan</option><option value="akhwat"${selectedProfile.gender === 'akhwat' ? ' selected' : ''}>Akhwat</option></select></label><label>Tanggal mulai mentoring<input type="date" name="employment_started_on" max="${todayIso()}" value="${escapeHtml(dateInputValue(selectedProfile.employment_started_on))}"><small>${selectedProfile.current_lks_category === 'magang' ? 'Saat ini Tahap Awal.' : 'Saat ini Tahap Lanjutan.'} Kosongkan hanya untuk mempertahankan data lama tanpa tanggal.</small></label></div><label>Kelompok<select name="team_id" required>${adminOptions(teams.filter((team) => team.is_active), selectedProfile.team_id)}</select><small>Mentor Kelompok diatur dari pengaturan Kelompok.</small></label><label>Peran<select name="level" required><option value="staff"${selectedJobLevel === 'staff' ? ' selected' : ''}>Mentee</option><option value="leader"${selectedJobLevel === 'leader' ? ' selected' : ''}>Mentor</option></select></label>${brandOversightField(selectedProfile.oversees_department)}<label>Status akun<select name="status" required><option value="active"${selectedProfile.status === 'active' ? ' selected' : ''}>Aktif</option><option value="inactive"${selectedProfile.status === 'inactive' ? ' selected' : ''}>Nonaktif</option></select></label>`;
   }
   if (type === 'activity') {
     definitions.activity.fields = `<label>Kode<input name="code" maxlength="50" autocomplete="off" required></label><label>Nama aktivitas<input name="name" maxlength="150" required></label>${brandPicker([], 'default_applicable_department_ids')}${masterActivityRuleFields()}`;

@@ -22,9 +22,7 @@ class RecapController extends Controller
         if ($personalScope || (! $viewer->isAdmin() && ! $viewer->hasRole('leader'))) {
             $periods->whereHas('participants', fn ($participants) => $participants->where('user_id', $viewer->getKey()));
         } elseif (! $viewer->isAdmin() && $viewer->hasRole('leader')) {
-            $periods->whereHas('participants', fn ($participants) => $participants
-                ->where('leader_user_id_snapshot', $viewer->getKey())
-                ->where('user_id', '!=', $viewer->getKey()));
+            $periods->whereHas('participants', fn ($participants) => $participants->visibleToMentor($viewer));
         }
 
         $periodOptions = (clone $periods)
@@ -50,7 +48,7 @@ class RecapController extends Controller
         } elseif ($personalScope || ! $viewer->hasRole('leader')) {
             $scores = $calculator->calculatePeriod($period, userId: $viewer->getKey());
         } elseif ($viewer->hasRole('leader')) {
-            $scores = $calculator->calculatePeriod($period, leaderUserId: $viewer->getKey());
+            $scores = $calculator->calculatePeriod($period, mentor: $viewer);
         }
 
         $activitiesById = $period->periodActivities->keyBy('id');
@@ -207,9 +205,7 @@ class RecapController extends Controller
         $periods = LksPeriod::query()->whereIn('status', ['active', 'closed']);
 
         if ($leaderScope) {
-            $periods->whereHas('participants', fn ($participants) => $participants
-                ->where('leader_user_id_snapshot', $viewer->getKey())
-                ->where('user_id', '!=', $viewer->getKey()));
+            $periods->whereHas('participants', fn ($participants) => $participants->visibleToMentor($viewer));
         } else {
             $periods->whereHas('participants', fn ($participants) => $participants->where('user_id', $viewer->getKey()));
         }
@@ -220,7 +216,7 @@ class RecapController extends Controller
             ->sortBy('start_date')
             ->map(function (LksPeriod $period) use ($calculator, $leaderScope, $viewer): array {
                 $scores = $leaderScope
-                    ? $calculator->calculatePeriod($period, leaderUserId: $viewer->getKey())
+                    ? $calculator->calculatePeriod($period, mentor: $viewer)
                     : $calculator->calculatePeriod($period, userId: $viewer->getKey());
 
                 return [

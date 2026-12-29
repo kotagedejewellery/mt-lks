@@ -11,7 +11,8 @@ class PeriodParticipantSnapshotPolicy
     {
         return $user->isAdmin()
             || $user->is($participant->user)
-            || $participant->leader_user_id_snapshot === $user->getKey();
+            || $participant->leader_user_id_snapshot === $user->getKey()
+            || ($participant->department_id_snapshot !== null && $participant->department_id_snapshot === $user->overseenDepartmentId());
     }
 
     public function record(User $user, PeriodParticipantSnapshot $participant): bool

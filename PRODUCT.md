@@ -13,7 +13,7 @@ Laravel 13 on PHP 8.4+, Blade with JavaScript vanilla and CSS kustom, PostgreSQL
 ## Users
 
 - Santri Karya records daily spiritual activities and needs a fast way to understand personal progress, score, and completion status.
-- Leaders monitor the members assigned to them and need a clear, limited recap of each member's result.
+- Leaders monitor the members assigned to them and need a clear, limited recap of each member's result. A Leader granted brand oversight (such as a brand owner) monitors every team in their own department.
 - Administrators configure people, organizational structure, LKS periods, activities, and targets, then review organization-wide results.
 
 ## Product Purpose
@@ -48,7 +48,7 @@ LKS operates in recurring, generally monthly periods. A Santri Karya checks comp
 - A participant added after a period starts records only from their snapshot participation date. Their target and minimum target are prorated to their remaining eligible dates; the addition is rejected when no eligible activity date remains. Previously closed periods retain their original non-prorated calculation.
 - For all participants in the active period and later periods, effective targets cannot exceed the number of eligible entries allowed by the weekly limit. The adjusted minimum retains its proportion, rounded up. Previously closed periods retain their prior calculation; the chosen rule stays with the period after closure.
 - A Santri Karya with an employment start date uses Magang rules until the three-month anniversary and Reguler rules from that anniversary onward; when the calendar date is absent, the anniversary is the last day of that month. Existing profiles without that date retain their stored category until an administrator supplies the date.
-- Each activity has independent Reguler and Magang rules for target, weekly limit, schedule, gender audience, active status, and menstruation dispensation. Magang always applies at Staff level; Admin edits one category default at a time, while the other category and active or closed period snapshots never change. An activity code becomes permanent after it is used in any period; its name may still be corrected and the change is audited.
+- Each activity has independent Reguler and Magang rules for target, weekly limit, schedule, gender audience, active status, and menstruation dispensation. Magang rules are not split by level: a Magang Leader follows the same Magang activities and targets as Magang Staff, but is measured against the Leader threshold. Admin edits one category default at a time, while the other category and active or closed period snapshots never change. An activity code becomes permanent after it is used in any period; its name may still be corrected and the change is audited.
 - Santri see an amber, textual dashboard reminder only when no applicable activity has been recorded today. Santri retain personal closed-period history without an annual statement or annual CSV, including a read-only view of their own dated checklist records. Leaders receive a yearly team statement and team CSV only from Riwayat Tim; its percentage column is exported as a spreadsheet number. The Admin dashboard adds an organization-wide final-period statement for a selected end-date range, downloadable as CSV, and routes a selected period to the existing authorized recap.
 - For an Akhwat participant, a recorded menstrual dispensation reduces the effective target only for activities explicitly configured for that purpose. It never creates checklist credit or an automatic score, is private to the participant and Admin, and cannot change an active or closed period's existing activity snapshot. Overlapping ranges are rejected; Admin corrections require an audit reason.
 - Recommendations are deterministic, warm, and data-specific: they state the current score or threshold gap and name at most two activities needing attention. When every activity meets its minimum but the final threshold is still missed, the two lowest activities are named instead. Closed-period recommendations remain immutable snapshots.
@@ -87,7 +87,7 @@ The web product name is MT LKS. The individual PDF title reads **Program Mentori
 
 1. Daily recording should be quicker than maintaining a spreadsheet row.
 2. Calculations and completion status must be explainable from the underlying checklist and target.
-3. Access follows responsibility: personal data for Santri, assigned members for leaders, full configuration and reporting for administrators.
+3. Access follows responsibility: personal data for Santri, assigned members for leaders (or every team in their own department when an administrator grants brand oversight), full configuration and reporting for administrators.
 4. A completed period remains historically truthful even when master data changes later.
 5. The first release solves the established LKS workflow without adding motivational or social mechanics.
 

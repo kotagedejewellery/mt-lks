@@ -33,6 +33,7 @@ class DashboardController extends Controller
                 'department' => $profile->department?->name,
                 'department_logo_url' => $profile->department?->logo_url,
                 'level' => $profile->level,
+                'oversees_department' => $viewer->overseenDepartmentId() !== null,
             ],
         ];
         $period = LksPeriod::query()->where('status', 'active')->first();

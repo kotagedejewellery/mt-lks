@@ -90,6 +90,7 @@ Leader melihat hasil anggota yang berada di bawah tanggung jawabnya.
 
 - Melihat rekap anggota.
 - Melihat nilai, persentase capaian, dan status ketuntasan anggota.
+- Bila Admin memberi akses pantau brand (misalnya kepada owner), melihat dashboard, rekap, tren, dan riwayat seluruh kelompok di brand-nya sendiri. Akses ini hanya melihat; brand lain dan catatan dispensasi haid tetap tertutup.
 
 ### 4.3 Admin
 
@@ -143,7 +144,7 @@ Aktivitas awal yang dicatat:
 9. Subuhan di Masjid
 10. Puasa Kamis
 
-Admin dapat mengatur aktivitas aktif, target, batas mingguan, jadwal, sasaran, dan dispensasi pada tiap periode sesuai kebijakan LKS. Seluruh aturan tersebut tersedia terpisah untuk Reguler dan Magang. Magang selalu berlaku sebagai Staff sehingga Admin hanya memilih jenis kelamin peserta Magang, bukan Leader atau Staff. Saat mengedit default aktivitas, Admin memilih satu kategori dan hanya aturan kategori tersebut yang dapat disimpan; periode aktif atau tertutup mempertahankan snapshot aturannya. Kode aktivitas tidak dapat diubah setelah dipakai oleh periode mana pun karena menjadi kunci snapshot, sedangkan nama aktivitas masih dapat diperbarui dan dicatat pada audit.
+Admin dapat mengatur aktivitas aktif, target, batas mingguan, jadwal, sasaran, dan dispensasi pada tiap periode sesuai kebijakan LKS. Seluruh aturan tersebut tersedia terpisah untuk Reguler dan Magang. Aturan Magang tidak dibedakan menurut peran, sehingga Admin hanya memilih jenis kelamin peserta Magang; Leader Magang mengikuti aktivitas dan target Magang yang sama dengan Staff Magang. Saat mengedit default aktivitas, Admin memilih satu kategori dan hanya aturan kategori tersebut yang dapat disimpan; periode aktif atau tertutup mempertahankan snapshot aturannya. Kode aktivitas tidak dapat diubah setelah dipakai oleh periode mana pun karena menjadi kunci snapshot, sedangkan nama aktivitas masih dapat diperbarui dan dicatat pada audit.
 
 Setiap aktivitas dapat ditandai sebagai berlaku untuk dispensasi menstruasi. Tanda tersebut merupakan aturan snapshot periode: Admin menentukannya pada default aktivitas untuk periode baru, lalu periode draft dapat menyimpan aturannya sebelum aktivasi.
 
@@ -280,6 +281,8 @@ Admin dapat menghapus permanen akun Santri Karya beserta catatan LKS-nya setelah
 | BR-01 | Satu pengguna memiliki satu data LKS dalam satu periode. |
 | BR-02 | Checklist Santri hanya dapat dilakukan pada periode aktif dengan pencatatan dibuka dan pada tanggal saat ini di dalam rentang periode; periode ditutup bersifat hanya-baca. |
 | BR-02a | Ambang nilai akhir periode mengikuti peserta: Leader memakai ambang Leader, Staff Reguler memakai ambang Staff Reguler, dan Staff Magang memakai ambang Staff Magang; default masing-masing 90%, 85%, dan 75%. Ambang yang sudah tersimpan pada periode tertutup tidak diubah oleh aturan kategori baru. Periode draft dapat menyimpan ambang khusus per brand untuk ketiga ambang tersebut; brand tanpa ambang khusus memakai ambang periode. |
+| BR-02e | Peserta Magang dapat menjadi Leader dan ditetapkan sebagai Leader tim. Nilainya memakai aktivitas dan target Magang dengan ambang Leader. Perubahan peran tidak mengubah snapshot peserta pada periode yang sudah berjalan; penilaian sebagai Leader berlaku mulai periode berikutnya. |
+| BR-02f | Akses pantau brand hanya dapat diberikan Admin kepada Leader, berakhir saat perannya menjadi Staff, mengikuti departemen profilnya saat ini, dan setiap perubahannya diaudit. |
 | BR-02d | Aktivitas master dapat dibatasi untuk brand tertentu; daftar kosong berarti berlaku untuk semua brand. Pilihan brand disalin ke aktivitas periode saat periode draft disusun, dapat diubah selama periode masih draft, dan dikunci setelah periode aktif. Aktivitas yang tidak berlaku untuk brand peserta tidak tampil di checklist dan tidak dihitung dalam nilai akhirnya. |
 | BR-02b | Peserta yang masuk setelah periode dimulai tidak dapat mencatat sebelum `participation_start_date`; target dan minimum target aktivitasnya diprorata terhadap hari layak tersisa. Penambahan ditolak bila tidak ada hari aktivitas yang layak tersisa. Periode tertutup yang sudah ada mempertahankan perhitungan historisnya. |
 | BR-02c | Dispensasi menstruasi hanya dapat dicatat untuk Akhwat pada periode Aktif dan tanggal yang telah berlangsung. Rentang tidak boleh bertumpang tindih. Hanya aktivitas snapshot yang ditandai dapat memakai dispensasi; dispensasi tidak memberi nilai otomatis dan periode Ditutup tidak dapat diubah. Koreksi Admin wajib menyimpan alasan audit. |

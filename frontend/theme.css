@@ -622,6 +622,7 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .document-logo-section { margin-bottom: 36px; }
 .document-logo-section .signature-settings-preview img { max-width: calc(100% - 16px); }
 .admin-modal-checkbox[data-document-logo-restore][hidden] { display: none !important; }
+[data-brand-oversight] small { display: block; margin-top: 4px; color: var(--ink-soft, #53645a); font-size: 12px; line-height: 1.5; }
 .document-partner-brands { margin-top: 24px; }
 .document-partner-brands h4 { margin: 0; color: var(--ink); font-size: 15px; }
 .document-partner-brands > p { margin: 4px 0 8px; color: var(--ink-soft); font-size: 13px; }

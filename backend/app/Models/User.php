@@ -96,6 +96,14 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasRole('admin');
     }
 
+    /** Brand yang seluruh kelompoknya boleh dilihat Mentor ini; null berarti hanya kelompok yang dipimpinnya. */
+    public function overseenDepartmentId(): ?string
+    {
+        $profile = $this->santriProfile;
+
+        return $profile !== null && $profile->oversees_department && $profile->level === 'leader' ? $profile->department_id : null;
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $delivery = ['delivery' => 'accepted_by_mailer'];

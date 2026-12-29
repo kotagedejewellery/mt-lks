@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,24 @@ class PeriodParticipantSnapshot extends Model
     protected function casts(): array
     {
         return ['participation_start_date' => 'date', 'excluded_from_reports' => 'boolean'];
+    }
+
+    /**
+     * Peserta yang boleh dilihat seorang Mentor: kelompok yang dipimpinnya, atau seluruh kelompok
+     * di brand-nya bila ia memiliki akses pantau brand. LKS miliknya sendiri tidak ikut.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisibleToMentor(Builder $query, User $mentor): Builder
+    {
+        $departmentId = $mentor->overseenDepartmentId();
+
+        return $query
+            ->where('user_id', '!=', $mentor->getKey())
+            ->where(fn (Builder $scope) => $scope
+                ->where('leader_user_id_snapshot', $mentor->getKey())
+                ->when($departmentId !== null, fn (Builder $brand) => $brand->orWhere('department_id_snapshot', $departmentId)));
     }
 
     /** @return BelongsTo<LksPeriod, $this> */

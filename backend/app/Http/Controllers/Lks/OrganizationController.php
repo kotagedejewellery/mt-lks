@@ -17,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -113,9 +112,7 @@ class OrganizationController extends Controller
                 ->with('leader:id,name')
                 ->withCount(['santriProfiles as active_santri_profiles_count' => fn ($profiles) => $profiles->where('status', 'active')])
                 ->select('id', 'department_id', 'leader_user_id', 'code', 'name', 'is_active')])->orderBy('name')->get(),
-            'team_leader_options' => SantriProfile::query()->where('status', 'active')->where('level', 'leader')->where(fn ($query) => $query
-                ->whereDate('employment_started_on', '<=', $regularBoundary)
-                ->orWhere(fn ($legacy) => $legacy->whereNull('employment_started_on')->where(fn ($category) => $category->where('category', 'regular')->orWhereNull('category'))))
+            'team_leader_options' => SantriProfile::query()->where('status', 'active')->where('level', 'leader')
                 ->with('user:id,name')->orderBy('created_at')->get(['user_id', 'team_id']),
             'santri' => $santri->items(),
             'santri_pagination' => $this->pagination($santri),
@@ -268,9 +265,9 @@ class OrganizationController extends Controller
             'category' => ['nullable', Rule::in(['regular', 'magang'])],
             'employment_started_on' => ['required', 'date', 'before_or_equal:today'],
             'level' => ['required', Rule::in(['staff', 'leader'])],
+            'oversees_department' => ['sometimes', 'boolean'],
         ]);
         $data['category'] ??= 'regular';
-        $this->ensureMagangIsStaff($this->categoryForEmploymentDate($data), $data['level']);
 
         $team = Team::query()->findOrFail($data['team_id']);
         $roleIds = $this->requiredRoleIds(['santri', 'leader']);
@@ -299,8 +296,12 @@ class OrganizationController extends Controller
                 'employment_started_on' => $data['employment_started_on'],
                 'level' => $data['level'],
                 'status' => 'active',
+                'oversees_department' => $data['level'] === 'leader' && ($data['oversees_department'] ?? false),
             ]);
         });
+        if ($profile->oversees_department) {
+            $this->auditDepartmentOversight($request, $profile, false);
+        }
 
         return response()->json(['data' => $profile->load(['user:id,name,email', 'department:id,name', 'team:id,name', 'leader:id,name'])], 201);
     }
@@ -310,6 +311,8 @@ class OrganizationController extends Controller
         $this->ensureAdmin($request);
         $request->merge(['email' => User::normalizeEmail((string) $request->input('email'))]);
         $previousStatus = $profile->status;
+        $previousOversight = $profile->oversees_department;
+        $previousDepartmentId = $profile->department_id;
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:255', new UniqueEmailAddress($profile->user_id)],
@@ -318,10 +321,10 @@ class OrganizationController extends Controller
             'category' => ['nullable', Rule::in(['regular', 'magang'])],
             'employment_started_on' => ['nullable', 'date', 'before_or_equal:today'],
             'level' => ['required', Rule::in(['staff', 'leader'])],
+            'oversees_department' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:active,inactive'],
         ]);
         $data['category'] ??= $profile->category ?? 'regular';
-        $this->ensureMagangIsStaff($this->categoryForEmploymentDate($data, $profile), $data['level']);
 
         $team = Team::query()->where('is_active', true)->find($data['team_id']);
         if ($team === null) {
@@ -358,6 +361,7 @@ class OrganizationController extends Controller
                 'employment_started_on' => $data['employment_started_on'] ?? $profile->employment_started_on,
                 'level' => $data['level'],
                 'status' => $data['status'],
+                'oversees_department' => $data['level'] === 'leader' && ($data['oversees_department'] ?? $profile->oversees_department),
             ]);
 
             $profile->user->roles()->syncWithoutDetaching([$roleIds['santri']]);
@@ -370,6 +374,9 @@ class OrganizationController extends Controller
 
             return $profile->refresh();
         });
+        if ($previousOversight !== $profile->oversees_department || ($profile->oversees_department && $previousDepartmentId !== $profile->department_id)) {
+            $this->auditDepartmentOversight($request, $profile, $previousOversight, $previousDepartmentId);
+        }
         if ($previousStatus !== $profile->status) {
             AuditLog::create(['actor_user_id' => $request->user()->getKey(), 'event' => $profile->status === 'active' ? 'santri.reactivated' : 'santri.deactivated', 'auditable_type' => $profile->getMorphClass(), 'auditable_id' => $profile->getKey(), 'before_data' => ['status' => $previousStatus], 'after_data' => ['status' => $profile->status]]);
         }
@@ -535,34 +542,23 @@ class OrganizationController extends Controller
             ->where('user_id', $leaderUserId)
             ->where('status', 'active')
             ->where('level', 'leader')
-            ->where(fn ($query) => $query
-                ->whereDate('employment_started_on', '<=', today()->subMonthsNoOverflow(3))
-                ->orWhere(fn ($legacy) => $legacy->whereNull('employment_started_on')->where(fn ($category) => $category->where('category', 'regular')->orWhereNull('category'))))
             ->exists();
 
         if (! $isEligible) {
-            throw ValidationException::withMessages(['leader_user_id' => 'Pilih Peserta Tahap Lanjutan aktif dengan peran Mentor dari kelompok ini.']);
+            throw ValidationException::withMessages(['leader_user_id' => 'Pilih Peserta aktif dengan peran Mentor dari kelompok ini.']);
         }
     }
 
-    private function ensureMagangIsStaff(string $category, string $level): void
+    private function auditDepartmentOversight(Request $request, SantriProfile $profile, bool $previousOversight, ?string $previousDepartmentId = null): void
     {
-        if ($category === 'magang' && $level === 'leader') {
-            throw ValidationException::withMessages([
-                'category' => 'Peserta Tahap Awal tidak dapat menjadi Mentor. Pilih Mentee atau ubah tahap mentoring menjadi Tahap Lanjutan.',
-            ]);
-        }
-    }
-
-    /** @param array<string, mixed> $data */
-    private function categoryForEmploymentDate(array $data, ?SantriProfile $profile = null): string
-    {
-        $startedOn = $data['employment_started_on'] ?? $profile?->employment_started_on;
-        if ($startedOn === null) {
-            return $data['category'] === 'magang' ? 'magang' : 'regular';
-        }
-
-        return Carbon::parse($startedOn)->startOfDay()->addMonthsNoOverflow(3)->isFuture() ? 'magang' : 'regular';
+        AuditLog::create([
+            'actor_user_id' => $request->user()->getKey(),
+            'event' => 'santri.department_oversight_changed',
+            'auditable_type' => $profile->getMorphClass(),
+            'auditable_id' => $profile->getKey(),
+            'before_data' => ['oversees_department' => $previousOversight, 'department_id' => $previousDepartmentId],
+            'after_data' => ['oversees_department' => $profile->oversees_department, 'department_id' => $profile->department_id],
+        ]);
     }
 
     private function syncProfilesToTeamLeader(Team $team): void
