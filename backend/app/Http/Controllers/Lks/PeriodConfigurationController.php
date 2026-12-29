@@ -10,6 +10,7 @@ use App\Models\LksPeriod;
 use App\Models\PeriodActivity;
 use App\Models\PeriodHolidaySnapshot;
 use App\Models\PeriodMenstruationDispensation;
+use App\Support\LksClock;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,8 +28,8 @@ class PeriodConfigurationController extends Controller
         $this->ensureAdmin($request);
         $periodSearch = trim((string) $request->query('period_search', ''));
         $activitySearch = trim((string) $request->query('activity_search', ''));
-        $calendarYear = (int) $request->query('calendar_year', now()->year);
-        $calendarYear = $calendarYear >= 2000 && $calendarYear <= 2100 ? $calendarYear : now()->year;
+        $calendarYear = (int) $request->query('calendar_year', LksClock::today()->year);
+        $calendarYear = $calendarYear >= 2000 && $calendarYear <= 2100 ? $calendarYear : LksClock::today()->year;
         $periods = LksPeriod::query()
             ->with(['periodActivities', 'holidaySnapshots'])
             ->when($periodSearch !== '', fn ($query) => $query->where(function ($query) use ($periodSearch) {

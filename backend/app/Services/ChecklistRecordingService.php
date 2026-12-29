@@ -8,6 +8,7 @@ use App\Models\PeriodActivity;
 use App\Models\PeriodMenstruationDispensation;
 use App\Models\PeriodParticipantSnapshot;
 use App\Models\User;
+use App\Support\LksClock;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -202,7 +203,7 @@ class ChecklistRecordingService
             throw ValidationException::withMessages(['checklist' => 'Pencatatan LKS sedang dijeda oleh Admin.']);
         }
 
-        $today = now()->startOfDay();
+        $today = LksClock::today();
         if (! $actor->isAdmin() && ($today->lt($period->start_date) || $today->gt($period->end_date))) {
             throw ValidationException::withMessages(['checklist' => 'Pencatatan LKS hanya dibuka selama rentang periode.']);
         }

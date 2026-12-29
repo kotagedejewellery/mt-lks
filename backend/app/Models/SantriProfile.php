@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LksClock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -38,7 +39,7 @@ class SantriProfile extends Model
 
     public function getCurrentLksCategoryAttribute(): string
     {
-        return $this->lksCategoryAt(today());
+        return $this->lksCategoryAt(LksClock::today());
     }
 
     /** @return BelongsTo<User, $this> */

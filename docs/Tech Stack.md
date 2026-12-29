@@ -61,7 +61,7 @@ Laravel menyediakan starter kit resmi untuk autentikasi. Aplikasi ini memakai UI
 | Tabel dan filter | JavaScript vanilla + pagination Laravel | Filter periode, gender, leader, dan departemen sesuai peran; rekap organisasi Admin memakai rentang tanggal akhir periode yang divalidasi server, pencarian lokal nama/departemen, dan matriks snapshot tahunan yang dapat digeser horizontal. |
 | Grafik | CSS/HTML | Data grafik berasal dari endpoint/controller internal yang sudah terotorisasi. |
 | Audit | Model `AuditLog` | Simpan event penting, bukan semua page view. |
-| Date/time | Carbon + timezone aplikasi `Asia/Jakarta` | Tanggal checklist disimpan sebagai `date`; waktu audit dalam UTC. |
+| Date/time | Carbon; tanggal kalender LKS dari `App\Support\LksClock` (`Asia/Jakarta`), `app.timezone` tetap `UTC` | Tanggal checklist disimpan sebagai `date`; waktu audit dalam UTC. "Hari ini" berganti pukul 00:00 WIB di server (`LksClock::today()`) dan browser (`todayIso()`). Jangan memakai `today()`/`now()` untuk aturan tanggal, dan jangan mengubah `app.timezone`: cast tanggal akan terkirim ke browser mundur satu hari. |
 | Asset build | Tidak digunakan | Aset CSS/JS prototype disajikan langsung oleh controller aset. |
 
 Tidak dipakai pada versi pertama: microservices, GraphQL, message broker, Redis wajib, event sourcing, aplikasi mobile native, Elasticsearch, atau workflow engine.

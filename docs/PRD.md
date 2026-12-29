@@ -279,7 +279,7 @@ Admin dapat menghapus permanen akun Santri Karya beserta catatan LKS-nya setelah
 | ID | Aturan |
 |---|---|
 | BR-01 | Satu pengguna memiliki satu data LKS dalam satu periode. |
-| BR-02 | Checklist Santri hanya dapat dilakukan pada periode aktif dengan pencatatan dibuka dan pada tanggal saat ini di dalam rentang periode; periode ditutup bersifat hanya-baca. |
+| BR-02 | Checklist Santri hanya dapat dilakukan pada periode aktif dengan pencatatan dibuka dan pada tanggal saat ini di dalam rentang periode (tanggal berganti pukul 00:00 WIB); periode ditutup bersifat hanya-baca. |
 | BR-02a | Ambang nilai akhir periode mengikuti peserta: Leader memakai ambang Leader, Staff Reguler memakai ambang Staff Reguler, dan Staff Magang memakai ambang Staff Magang; default masing-masing 90%, 85%, dan 75%. Ambang yang sudah tersimpan pada periode tertutup tidak diubah oleh aturan kategori baru. Periode draft dapat menyimpan ambang khusus per brand untuk ketiga ambang tersebut; brand tanpa ambang khusus memakai ambang periode. |
 | BR-02e | Peserta Magang dapat menjadi Leader dan ditetapkan sebagai Leader tim. Nilainya memakai aktivitas dan target Magang dengan ambang Leader. Perubahan peran tidak mengubah snapshot peserta pada periode yang sudah berjalan; penilaian sebagai Leader berlaku mulai periode berikutnya. |
 | BR-02f | Akses pantau brand hanya dapat diberikan Admin kepada Leader, berakhir saat perannya menjadi Staff, mengikuti departemen profilnya saat ini, dan setiap perubahannya diaudit. |

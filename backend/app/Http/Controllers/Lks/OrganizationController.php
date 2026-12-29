@@ -12,6 +12,7 @@ use App\Models\SantriProfile;
 use App\Models\Team;
 use App\Models\User;
 use App\Rules\UniqueEmailAddress;
+use App\Support\LksClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -35,7 +36,7 @@ class OrganizationController extends Controller
         $level = (string) $request->query('people_level', '');
         $category = (string) $request->query('people_category', '');
         $needsEmploymentStartDate = $request->boolean('people_needs_employment_started_on');
-        $regularBoundary = today()->subMonthsNoOverflow(3);
+        $regularBoundary = LksClock::today()->subMonthsNoOverflow(3);
         $santriQuery = SantriProfile::query()
             ->with(['user:id,name,email,is_active', 'user.roles:id,code', 'department:id,name', 'team:id,name,leader_user_id', 'team.leader:id,name'])
             ->when($departmentId !== '', fn ($query) => $query->where('department_id', $departmentId))
@@ -263,7 +264,7 @@ class OrganizationController extends Controller
             'gender' => ['required', 'in:ikhwan,akhwat'],
             'team_id' => ['required', 'uuid', 'exists:teams,id'],
             'category' => ['nullable', Rule::in(['regular', 'magang'])],
-            'employment_started_on' => ['required', 'date', 'before_or_equal:today'],
+            'employment_started_on' => ['required', 'date', 'before_or_equal:'.LksClock::today()->toDateString()],
             'level' => ['required', Rule::in(['staff', 'leader'])],
             'oversees_department' => ['sometimes', 'boolean'],
         ]);
@@ -319,7 +320,7 @@ class OrganizationController extends Controller
             'gender' => ['required', 'in:ikhwan,akhwat'],
             'team_id' => ['required', 'uuid', 'exists:teams,id'],
             'category' => ['nullable', Rule::in(['regular', 'magang'])],
-            'employment_started_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'employment_started_on' => ['nullable', 'date', 'before_or_equal:'.LksClock::today()->toDateString()],
             'level' => ['required', Rule::in(['staff', 'leader'])],
             'oversees_department' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:active,inactive'],

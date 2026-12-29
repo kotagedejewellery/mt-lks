@@ -73,7 +73,7 @@ Pada login pertama, pengguna wajib mengganti password sementara. Setelah akun Le
 
 Gunakan **Edit** untuk memindahkan tim, mengubah level, atau menonaktifkan akun. Akun yang sudah masuk riwayat periode sebaiknya dinonaktifkan, bukan dihapus.
 
-Penonaktifan tidak otomatis mengubah laporan periode aktif. Untuk mengecualikan peserta nonaktif, buka detail periode aktif → **Peserta periode** → **Kecualikan dari perhitungan**, lalu isi alasan. Catatan tetap tersimpan. Bila pengecualian keliru, pilih **Sertakan kembali** dan isi alasan sebelum periode ditutup. Daftar peserta, riwayat pengecualian, dan catatan harian tetap dapat ditinjau setelah penutupan, tanpa mengubah laporan final.
+Penonaktifan tidak otomatis mengubah laporan periode aktif. Untuk mengecualikan peserta nonaktif, buka detail periode aktif → **Peserta periode** → **Kecualikan**, lalu isi alasan. Catatan tetap tersimpan. Bila pengecualian keliru, pilih **Sertakan kembali** dan isi alasan sebelum periode ditutup. Daftar peserta, riwayat pengecualian, dan catatan harian tetap dapat ditinjau setelah penutupan, tanpa mengubah laporan final.
 
 ## 4. Atur Aktivitas LKS dan aturan default
 
@@ -193,7 +193,7 @@ Setelah semua benar, klik **Aktifkan** dan konfirmasi. Sistem akan mengunci konf
 
 ## 9. Setelah periode aktif
 
-- Santri Karya hanya dapat mengisi aktivitas yang berlaku untuk dirinya, pada jadwal dan tanggal yang diizinkan.
+- Santri Karya hanya dapat mengisi aktivitas yang berlaku untuk dirinya, pada jadwal dan tanggal yang diizinkan. Tanggal terjadwal yang terlewat masih bisa diisi sampai hari terakhir periode; tanggal berganti pukul 00:00 WIB.
 - Admin dapat menambahkan Santri Karya baru ke periode aktif bila diperlukan. Catatan pengguna baru dimulai dari tanggal penambahan dan tidak berlaku mundur.
 - Hari libur tetap dapat dicentang bila aktivitas dilakukan, tetapi tidak memengaruhi nilai.
 - Admin memantau hasil dari Dashboard dan Rekap; koreksi data dilakukan melalui alur koreksi yang tersedia pada Rekap, bukan dengan mengubah aturan periode.

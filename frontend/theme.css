@@ -239,10 +239,11 @@ html { scrollbar-color: var(--line-dark) var(--paper); }
 .app-shell .checklist-item > .ledger-name > .checklist-explanation { grid-row: 3; margin: -8px 0 0; padding-bottom: 12px; }
 .app-shell .checklist-item > .ledger-past,
 .app-shell .checklist-item > .ledger-today { grid-row: 1 / span 3; }
-.app-shell .checklist-item .bulk-checklist-trigger { grid-column: 4; grid-row: 1 / span 3; align-self: center; justify-self: end; justify-content: center; width: 40px; min-height: 40px; margin: 0; padding: 0; border: 1px solid var(--line-dark); border-radius: 10px; color: var(--ink); font-size: 0; }
+.app-shell .checklist-item .bulk-checklist-trigger { grid-column: 4; grid-row: 1 / span 3; align-self: center; justify-self: end; justify-content: center; width: 40px; min-height: 40px; margin: 0; padding: 0; border: 1px solid var(--line-dark); border-radius: 10px; color: var(--ink); gap: 0; }
 .app-shell .checklist-item .bulk-checklist-trigger:hover { border-color: var(--ink); background: var(--evergreen-pale); }
 .app-shell .checklist-item .bulk-checklist-trigger:active { transform: translateY(1px); }
 .app-shell .checklist-item .bulk-checklist-trigger svg { width: 18px; height: 18px; margin: 0; }
+.ledger-hint { max-width: 68ch; margin: 0; padding: 12px 0; border-top: 1px solid var(--line-dark); color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 /* Status teks tetap dibacakan (role=status); kotak di kolom tanggal sudah menampilkannya. */
 .app-shell .checklist-item > .item-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -251,7 +252,7 @@ html { scrollbar-color: var(--line-dark) var(--paper); }
   .ledger-head,
   .app-shell .checklist-item { grid-template-columns: minmax(0, 1fr) auto var(--ledger-today) 46px; }
   .ledger-cell[data-age="4"], .ledger-cell[data-age="5"], .ledger-cell[data-age="6"] { display: none; }
-  .app-shell .checklist-item > .ledger-name > * { padding-right: 8px; }
+  .app-shell .checklist-item > .ledger-name > :not(.bulk-checklist-trigger) { padding-right: 8px; }
   .app-shell .checklist-item > .ledger-name > strong { font-size: 14.5px; }
   .app-shell .checklist-item > .ledger-name > small { font-size: 12px; }
 }
@@ -596,12 +597,12 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 
 /* Aktivitas LKS: kolom Aksi sebagai kisi tombol terpisah dengan tinggi seragam. */
 @media (min-width: 1101px) { .activity-record-table .admin-record-head, .activity-record-table .admin-record-row { grid-template-columns: minmax(140px, 1fr) minmax(120px, .7fr) minmax(88px, .35fr) minmax(96px, .4fr) 18rem; } .activity-record-table .activity-record-row { padding-block: 12px; } }
-.app-shell .activity-record-row > [role="cell"]:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; margin-top: 0; text-align: left; }
-.app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action { display: inline-flex; justify-content: center; align-items: center; grid-column: auto; justify-self: stretch; min-width: 0; min-height: 34px; margin: 0; padding: 4px 8px; border: 1px solid var(--line-dark); border-radius: 8px; background: var(--surface); color: var(--evergreen-dark); line-height: 1.25; text-align: center; white-space: normal; }
+.app-shell :is(.activity-record-row, .participant-record-row) > [role="cell"]:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; margin-top: 0; text-align: left; }
+.app-shell :is(.activity-record-row, .participant-record-row) > [role="cell"]:last-child .organization-row-action { display: inline-flex; justify-content: center; align-items: center; grid-column: auto; justify-self: stretch; min-width: 0; min-height: 34px; margin: 0; padding: 4px 8px; border: 1px solid var(--line-dark); border-radius: 8px; background: var(--surface); color: var(--evergreen-dark); line-height: 1.25; text-align: center; white-space: normal; }
 .app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action:is(:first-child, :nth-child(even):last-child) { grid-column: 1 / -1; }
 .app-shell .activity-record-row > [role="cell"]:last-child [data-open-admin-modal="activity-rule-edit"] { border-color: var(--evergreen); background: var(--evergreen-pale); }
 .app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"] { color: var(--danger); }
-.app-shell .activity-record-row > [role="cell"]:last-child .organization-row-action:hover:not(:disabled) { border-color: var(--evergreen); }
+.app-shell :is(.activity-record-row, .participant-record-row) > [role="cell"]:last-child .organization-row-action:hover:not(:disabled) { border-color: var(--evergreen); }
 .app-shell .activity-record-row > [role="cell"]:last-child [data-delete-resource="activity"]:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-pale); }
 
 /* Akun saya: selebar konten seperti halaman lain; isi kartu rapat ke atas, tombol simpan sejajar di dasar kartu. */
@@ -655,3 +656,26 @@ dialog textarea:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .period-brand-threshold-row { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line, #d9ddd5); }
 .admin-annual-matrix-table tbody tr.admin-annual-matrix-brand > th { padding-top: 20px; text-align: left; font-size: 13px; font-weight: 800; color: var(--ink, #203329); border-bottom: 2px solid var(--ink, #203329); background: var(--paper); }
 .admin-annual-matrix-table tbody tr.admin-annual-matrix-brand:hover > th { background: var(--paper); }
+
+/* Peserta periode: posisi tiap aksi tetap di semua baris. Tata letak mengikuti lebar tabel: kartu, tabel dengan aksi 2 x 2, lalu satu baris. */
+.app-shell .participant-record-table { container-type: inline-size; }
+.app-shell .participant-record-table .admin-record-head { display: none; }
+.app-shell .participant-record-table .admin-record-row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 16px 0; }
+.app-shell .participant-record-row > [role="cell"]:last-child { justify-content: start; }
+.app-shell .participant-record-row > [role="cell"]:last-child .organization-row-action { min-height: 44px; }
+.app-shell .participant-record-row > [role="cell"]:last-child [data-restore-period-participant] { grid-column: span 2; }
+.app-shell .participant-record-row > [role="cell"]:last-child [data-remove-period-participant] { grid-column: -2 / -1; }
+.app-shell .participant-record-row > [role="cell"]:last-child [data-remove-period-participant]:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-pale); }
+@container (min-width: 28rem) and (max-width: 44.99rem) { .app-shell .participant-record-table .participant-record-row > [role="cell"]:last-child { grid-template-columns: 7rem 6.5rem 5.5rem 5.5rem; } }
+@container (min-width: 45rem) {
+  .app-shell .participant-record-table .admin-record-head { display: grid; }
+  .app-shell .participant-record-table .admin-record-head > :last-child { text-align: left; }
+  .app-shell .participant-record-table :is(.admin-record-head, .admin-record-row) { grid-template-columns: minmax(130px, 1fr) minmax(120px, 1fr) minmax(110px, .75fr) 15rem; }
+  .app-shell .participant-record-table .admin-record-row { padding: 12px 0; }
+}
+@container (min-width: 58rem) {
+  .app-shell .participant-record-table:not(.is-read-only) :is(.admin-record-head, .admin-record-row) { grid-template-columns: minmax(130px, 1fr) minmax(120px, 1fr) minmax(110px, .75fr) 26rem; }
+  .app-shell .participant-record-table:not(.is-read-only) .participant-record-row > [role="cell"]:last-child { grid-template-columns: 7rem 6.5rem 5.5rem 5.5rem; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) { .app-shell .participant-record-row > [role="cell"]:last-child .organization-row-action { min-height: 34px; } }
+.app-shell .period-participant-section .admin-context-note { margin-bottom: 16px; }

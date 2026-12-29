@@ -9,6 +9,7 @@ use App\Models\PeriodActivity;
 use App\Models\PeriodParticipantSnapshot;
 use App\Models\SantriProfile;
 use App\Models\User;
+use App\Support\LksClock;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class PeriodActivationService
 
         return DB::transaction(function () use ($actor, $period): LksPeriod {
             $period = LksPeriod::query()->lockForUpdate()->findOrFail($period->getKey());
-            $today = now()->startOfDay();
+            $today = LksClock::today();
 
             if ($period->status !== 'draft') {
                 throw ValidationException::withMessages(['period' => 'Hanya periode draft yang dapat diaktifkan.']);
@@ -96,7 +97,7 @@ class PeriodActivationService
 
         return DB::transaction(function () use ($actor, $period, $profile): PeriodParticipantSnapshot {
             $period = LksPeriod::query()->lockForUpdate()->findOrFail($period->getKey());
-            $today = now()->startOfDay();
+            $today = LksClock::today();
 
             if ($period->status !== 'active') {
                 throw ValidationException::withMessages(['period' => 'Peserta manual hanya dapat ditambahkan pada periode aktif.']);

@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\LksPeriod;
 use App\Models\PeriodMenstruationDispensation;
 use App\Models\PeriodParticipantSnapshot;
+use App\Support\LksClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -140,7 +141,7 @@ class MenstruationDispensationController extends Controller
 
         $start = Carbon::parse($startDate)->startOfDay();
         $end = Carbon::parse($endDate)->startOfDay();
-        $maximumDate = $participant->period->end_date->copy()->min(today())->startOfDay();
+        $maximumDate = $participant->period->end_date->copy()->min(LksClock::today())->startOfDay();
         if ($start->lt($participant->participation_start_date) || $end->gt($maximumDate)) {
             throw ValidationException::withMessages(['start_date' => 'Tanggal dispensasi harus berada dalam masa partisipasi dan tidak boleh melewati hari ini.']);
         }

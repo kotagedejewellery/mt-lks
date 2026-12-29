@@ -229,7 +229,6 @@ body.is-booting .page-progress { inset: 0; }
 .period-record-table .admin-record-head, .period-record-table .admin-record-row { grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.15fr) minmax(92px, .35fr) clamp(8rem, 18%, 13rem); }
 .period-holiday-record-table .admin-record-head, .period-holiday-record-table .admin-record-row { grid-template-columns: minmax(140px, .7fr) minmax(170px, 1.2fr) minmax(150px, .85fr) clamp(6rem, 14%, 10rem); }
 .period-holiday-section { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line-dark, #c5d0c8); }
-.participant-record-table .admin-record-head, .participant-record-table .admin-record-row { grid-template-columns: minmax(130px, 1fr) minmax(120px, 1fr) minmax(110px, .75fr) clamp(12rem, 30%, 20.5rem); }
 .period-participant-section { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line-dark, #c5d0c8); }
 .period-participant-section .organization-section-head { align-items: center; }
 .period-overview { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.2fr) auto; align-items: center; gap: 28px; padding: 4px 0 28px; border-bottom: 1px solid var(--line-dark, #c5d0c8); }
@@ -693,16 +692,12 @@ body.is-booting .page-progress { inset: 0; }
   .admin-annual-matrix-table th:nth-child(2), .admin-annual-matrix-table td:nth-child(2) { min-width: 160px; }
   .admin-annual-matrix-table th:nth-child(3), .admin-annual-matrix-table td:nth-child(3) { position: static; min-width: 130px; }
   .admin-annual-matrix-table thead th:nth-child(3) { z-index: 2; }
-  .participant-record-table .admin-record-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 15px 0; }
   .calendar-record-table .admin-record-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 15px 0; }
   .calendar-record-row > :nth-child(2), .calendar-record-row > :nth-child(3) { grid-column: 1; text-align: left; }
   .calendar-record-row > :nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
   .period-holiday-record-table .admin-record-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 15px 0; }
   .period-holiday-record-row > :nth-child(2), .period-holiday-record-row > :nth-child(3) { grid-column: 1; text-align: left; }
   .period-holiday-record-row > :nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
-  .participant-record-row > :nth-child(2) { grid-column: 1; grid-row: auto; text-align: left; }
-  .participant-record-row > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
-  .participant-record-row > :nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; }
   .period-record-row > :nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; }
   .period-overview { grid-template-columns: 1fr; gap: 18px; }
   .period-overview dl { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }

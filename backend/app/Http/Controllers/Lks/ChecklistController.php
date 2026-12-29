@@ -12,6 +12,7 @@ use App\Models\PeriodActivity;
 use App\Models\PeriodParticipantSnapshot;
 use App\Models\PeriodMenstruationDispensation;
 use App\Services\ChecklistRecordingService;
+use App\Support\LksClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -118,9 +119,9 @@ class ChecklistController extends Controller
         $this->ensureParticipantBelongsToPeriod($period, $participant);
         $participant->loadMissing('menstruationDispensations');
 
-        $date = Carbon::parse($request->validate(['date' => ['nullable', 'date']])['date'] ?? now())->startOfDay();
+        $date = Carbon::parse($request->validate(['date' => ['nullable', 'date']])['date'] ?? LksClock::today())->startOfDay();
         $minimumDate = $participant->participation_start_date->copy()->startOfDay();
-        $maximumDate = now()->startOfDay();
+        $maximumDate = LksClock::today();
         if ($period->end_date->lt($maximumDate)) {
             $maximumDate = $period->end_date->copy()->startOfDay();
         }

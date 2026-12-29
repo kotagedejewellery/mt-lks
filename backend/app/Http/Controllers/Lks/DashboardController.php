@@ -8,6 +8,7 @@ use App\Models\PeriodMenstruationDispensation;
 use App\Models\SantriProfile;
 use App\Services\ChecklistRecordingService;
 use App\Services\LksScoreCalculator;
+use App\Support\LksClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,7 +18,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request, LksScoreCalculator $calculator, ChecklistRecordingService $checklists): JsonResponse
     {
         $viewer = $request->user()->loadMissing('roles');
-        $selectedDate = Carbon::parse($request->validate(['date' => ['nullable', 'date']])['date'] ?? now())->startOfDay();
+        $selectedDate = Carbon::parse($request->validate(['date' => ['nullable', 'date']])['date'] ?? LksClock::today())->startOfDay();
         $profile = SantriProfile::query()
             ->where('user_id', $viewer->getKey())
             ->with(['department:id,name,logo_path', 'team:id,name,leader_user_id', 'team.leader:id,name'])
@@ -48,9 +49,9 @@ class DashboardController extends Controller
             ]]);
         }
 
-        $latestSelectableDate = $period->end_date->isBefore(today())
+        $latestSelectableDate = $period->end_date->isBefore(LksClock::today())
             ? $period->end_date->copy()->startOfDay()
-            : today()->startOfDay();
+            : LksClock::today();
 
         if ($selectedDate->lt($period->start_date)) {
             $selectedDate = $period->start_date->copy()->startOfDay();
@@ -58,10 +59,10 @@ class DashboardController extends Controller
             $selectedDate = $latestSelectableDate;
         }
 
-        $periodHasStarted = ! today()->startOfDay()->lt($period->start_date);
+        $periodHasStarted = ! LksClock::today()->lt($period->start_date);
         $recordingAvailable = $period->recording_enabled
             && $periodHasStarted
-            && ! today()->startOfDay()->gt($period->end_date);
+            && ! LksClock::today()->gt($period->end_date);
         if (! $periodHasStarted) {
             return response()->json(['data' => [
                 'viewer' => $viewerData,
@@ -97,7 +98,7 @@ class DashboardController extends Controller
                 ->where('is_completed', true)
                 ->whereBetween('checklist_date', [
                     $participant->participation_start_date->copy()->startOfDay(),
-                    $period->end_date->isBefore(today()) ? $period->end_date->copy()->endOfDay() : today()->endOfDay(),
+                    $period->end_date->isBefore(LksClock::today()) ? $period->end_date->copy()->endOfDay() : LksClock::today()->endOfDay(),
                 ])
                 ->orderBy('checklist_date')
                 ->get(['period_activity_id', 'checklist_date'])

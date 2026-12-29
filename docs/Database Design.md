@@ -376,7 +376,7 @@ Jika performa kelak memerlukan optimasi, tambahkan materialized view atau tabel 
 
 Keputusan berikut menjadi aturan implementasi MVP:
 
-1. Checklist tanggal lampau dapat diedit selama periode berstatus `active`.
+1. Checklist tanggal lampau dapat diedit selama periode berstatus `active`; tanggal berganti pukul 00:00 WIB.
 2. Admin dapat mengoreksi checklist milik Santri dengan alasan wajib dan audit log.
 3. Semua aktivitas memakai bobot sama pada MVP. Kolom `weight` tetap tersedia untuk evolusi berikutnya, tetapi Service menetapkan nilai `1.00` dan UI admin belum mengubahnya.
 4. Setiap tim wajib berada pada satu departemen. Validasi aplikasi memastikan departemen profil sesuai dengan departemen tim.

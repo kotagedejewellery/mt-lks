@@ -12,6 +12,7 @@ use App\Models\PeriodParticipantSnapshot;
 use App\Services\DocumentSignatories;
 use App\Services\LksParticipantRanking;
 use App\Services\LksScoreCalculator;
+use App\Support\LksClock;
 use Barryvdh\DomPDF\Facade\Pdf;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -108,7 +109,7 @@ class LksExportController extends Controller
             return Pdf::loadView('pdf.lks-scoped-summary', [
                 'period' => $period, 'title' => $title, 'report' => $report, 'rows' => $selected, 'activityColumns' => $columns,
                 'rankingGroups' => $rankingGroups, 'teamAverages' => $teamAverages,
-                'organizationName' => config('lks-export.organization_name'), 'logoPath' => $this->logoPath(), 'departmentLogoPath' => $departmentLogoPath, 'generatedAt' => now()->format('d-m-Y H:i'),
+                'organizationName' => config('lks-export.organization_name'), 'logoPath' => $this->logoPath(), 'departmentLogoPath' => $departmentLogoPath, 'generatedAt' => LksClock::now()->format('d-m-Y H:i'),
                 'signatories' => $signatories, 'signatureDate' => $this->signatureDate($period),
                 'verification' => $verification, 'verificationQrDataUri' => $verification ? $this->verificationQrDataUri(route('lks.verification.summary', $verification)) : null,
             ])->setPaper('a4', 'landscape')->download($this->fileName('rekap-lks', $period->name.'-'.$title));
@@ -143,7 +144,7 @@ class LksExportController extends Controller
             'verification' => $verification,
             'verificationQrDataUri' => $verification ? $this->verificationQrDataUri(route('lks.verification.summary', $verification)) : null,
             'signatureDate' => $this->signatureDate($period),
-            'generatedAt' => now()->format('d-m-Y H:i'),
+            'generatedAt' => LksClock::now()->format('d-m-Y H:i'),
         ])->setPaper('a4', 'landscape')->download($this->fileName('rekap-lks', $period->name));
     }
 
@@ -164,7 +165,7 @@ class LksExportController extends Controller
             'report' => $this->reportRow($score),
             'signatories' => $signatories,
             'signatureDate' => $this->signatureDate($period),
-            'generatedAt' => now()->format('d-m-Y H:i'),
+            'generatedAt' => LksClock::now()->format('d-m-Y H:i'),
             'verification' => $verification,
             'verificationQrDataUri' => $verification === null ? null : $this->verificationQrDataUri(route('lks.verification.show', $verification)),
         ])->setPaper('a4', 'portrait')->download($this->fileName('lks', $period->name.'-'.$score['name']));

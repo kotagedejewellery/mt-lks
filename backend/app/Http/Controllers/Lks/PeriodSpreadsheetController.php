@@ -8,6 +8,7 @@ use App\Services\DocumentSignatories;
 use App\Services\LksParticipantRanking;
 use App\Services\LksScoreCalculator;
 use App\Services\LksSpreadsheetWriter;
+use App\Support\LksClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -37,7 +38,7 @@ class PeriodSpreadsheetController extends Controller
             ['Organisasi', config('lks-export.organization_name')],
             ['Periode', $period->name, $period->start_date->toDateString(), $period->end_date->toDateString()],
             ['Status', $period->status === 'closed' ? 'Hasil akhir' : 'Capaian sementara'],
-            ['Dibuat', now()->format('d-m-Y H:i')],
+            ['Dibuat', LksClock::now()->format('d-m-Y H:i')],
         ];
 
         if ($report === 'all' || $report === 'department') {

@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "frontend/app.js": {
-    "mtime": 1798507024.0966783,
-    "seen": 1798507157.0313296,
-    "ast_hash": "b986c08f4de65f4ab38a7839b5da5fb8",
+    "mtime": 1798518193.8389323,
+    "seen": 1798518280.894155,
+    "ast_hash": "a12769220e3b87c4dd21c8db44691890",
     "semantic_hash": ""
   },
   ".impeccable/surfaces/frontend-index-html.md": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "docs/Panduan-Admin-Konfigurasi-LKS.md": {
-    "mtime": 1796030639.9660413,
-    "seen": 1796030774.0411942,
-    "ast_hash": "5bbf3f26bb2f4c7e6497f1341f8de38c",
+    "mtime": 1798516055.3620458,
+    "seen": 1798517771.6464424,
+    "ast_hash": "868537dff144b69ad6b5d853985419c4",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_15_000000_add_magang_targets_to_lks_rules.php": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1798506921.3720543,
-    "seen": 1798507157.031417,
-    "ast_hash": "35986debfb0763e8e407b72f1e9ba958",
+    "mtime": 1798518210.661402,
+    "seen": 1798518280.8942726,
+    "ast_hash": "bbb9a1baf57512636156672d96ce8165",
     "semantic_hash": ""
   },
   "backend/database/migrations/2026_10_16_000001_add_recording_enabled_to_lks_periods_table.php": {
@@ -1503,6 +1503,18 @@
     "mtime": 1798507024.0992067,
     "seen": 1798507157.031349,
     "ast_hash": "a39ba94ab44058aa9bd07b633de1eca5",
+    "semantic_hash": ""
+  },
+  "frontend/tests/mentor-dashboard-scope.test.cjs": {
+    "mtime": 1798507543.989717,
+    "seen": 1798508124.6206672,
+    "ast_hash": "9bcc8a427bf61d6065127662a045474c",
+    "semantic_hash": ""
+  },
+  "frontend/tests/period-participant-actions.test.cjs": {
+    "mtime": 1798518193.8389323,
+    "seen": 1798518280.8941932,
+    "ast_hash": "67ef360de8e013d352e04c46d386b248",
     "semantic_hash": ""
   }
 }
